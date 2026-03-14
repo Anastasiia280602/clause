@@ -2,15 +2,15 @@ import { SYSTEM_PROMPT } from "./prompts/system.js";
 import { buildMessages, countTokens, shouldSummarize, summarizeHistory } from "./context-manager.js";
 import { openai } from "./openai.js";
 import { TOOLS } from "./tools/index.js";
-import { checkRequisites } from "./tools/check-requisites.js";
+import { checkRequisites, type PartyInput } from "./tools/check-requisites.js";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
 async function executeToolCall(name: string, args: Record<string, unknown>): Promise<string> {
   if (name === "check_requisites") {
-    const documentText = args.document_text as string;
-    const result = await checkRequisites(documentText);
+    const parties = args.parties as PartyInput[];
+    const result = await checkRequisites(parties);
     return JSON.stringify(result, null, 2);
   }
   return JSON.stringify({ error: `Unknown tool: ${name}` });

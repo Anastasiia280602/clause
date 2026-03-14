@@ -6,16 +6,31 @@ export const TOOLS: ChatCompletionTool[] = [
     function: {
       name: "check_requisites",
       description:
-        "Проверить реквизиты (ИНН, ОГРН, КПП, БИК, расчётный счёт и др.) всех сторон в документе. Валидирует контрольные суммы и проверяет данные по ЕГРЮЛ через DaData.",
+        "Валидировать реквизиты сторон договора: проверить контрольные суммы (ИНН, ОГРН, р/с, к/с) и сверить данные с ЕГРЮЛ через DaData. Ты сам извлекаешь реквизиты из документа и передаёшь их сюда.",
       parameters: {
         type: "object",
         properties: {
-          document_text: {
-            type: "string",
-            description: "Текст документа для проверки реквизитов",
+          parties: {
+            type: "array",
+            description: "Стороны договора с их реквизитами",
+            items: {
+              type: "object",
+              properties: {
+                name: { type: "string", description: "Название стороны (например: ООО «Ромашка»)" },
+                inn: { type: "string", description: "ИНН (10 или 12 цифр)" },
+                ogrn: { type: "string", description: "ОГРН (13 цифр) или ОГРНИП (15 цифр)" },
+                kpp: { type: "string", description: "КПП (9 цифр)" },
+                bik: { type: "string", description: "БИК банка (9 цифр)" },
+                account: { type: "string", description: "Расчётный счёт (20 цифр)" },
+                corr_account: { type: "string", description: "Корреспондентский счёт (20 цифр)" },
+                address: { type: "string", description: "Юридический адрес" },
+                director: { type: "string", description: "ФИО руководителя / подписанта" },
+              },
+              required: ["name"],
+            },
           },
         },
-        required: ["document_text"],
+        required: ["parties"],
       },
     },
   },
