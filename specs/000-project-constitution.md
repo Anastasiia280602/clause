@@ -32,21 +32,18 @@
 ## Архитектура
 
 ```
-User (Word Add-in) → Chat API → Agent Router → Tools
-                                    ↓
-                        ┌───────────┼───────────┐
-                        ↓           ↓           ↓
-                   answer_question  review_doc  edit_doc
-                        ↓           ↓           ↓
-                   GPT-5.4      GPT-5.4      GPT-5.4 + docx
-                                    ↓
-                        ┌───────────┼───────────────┐
-                        ↓           ↓               ↓
-                   check_inn    check_terms    check_dates
-                   (DaData API) (fuzzy match)  (regex)
+User (Word Add-in) → Chat API → Expert Agent (GPT-5.4)
+                                      ↓
+                              Вопрос? → отвечает сам
+                              Проверка? → вызывает tools
+                                      ↓
+                        ┌─────────────┼──────────────┐
+                        ↓             ↓              ↓
+                   check_inn     check_terms    check_dates
+                   (DaData API)  (fuzzy match)  (regex)
 ```
 
-Один агент-роутер принимает сообщение пользователя, решает какие tools вызвать, возвращает результат. Контекст чата хранится в сессии.
+Один агент-эксперт: и отвечает на вопросы, и роутит на tools. Сам решает когда нужен инструмент через function calling. При вызове tool передаёт контекст, который собрал из документа. Контекст чата хранится в сессии.
 
 ## Структура проекта
 
@@ -56,10 +53,10 @@ clause/
 ├── backend/                   # API + AI agent (TypeScript, Node.js)
 │   └── src/
 │       ├── api/               # REST API (Fastify)
-│       ├── agent/             # AI chat agent с роутингом
-│       │   ├── router.ts      # главный агент-роутер
-│       │   ├── tools/         # инструменты
-│       │   └── prompts/       # системные промпты
+│       ├── agent/             # AI expert agent
+│       │   ├── agent.ts       # агент-эксперт (отвечает + tools)
+│       │   ├── tools/         # инструменты (function calling)
+│       │   └── prompts/       # системные промпты (.md файлы)
 │       ├── services/          # бизнес-логика (YooKassa, ЕГРЮЛ API)
 │       ├── jobs/              # BullMQ workers
 │       └── db/                # Drizzle ORM + миграции

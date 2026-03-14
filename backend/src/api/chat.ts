@@ -1,0 +1,207 @@
+import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import multipart from "@fastify/multipart";
+import mammoth from "mammoth";
+import { randomUUID } from "node:crypto";
+import { eq, asc } from "drizzle-orm";
+import { db } from "../db/index.js";
+import { sessions, messages } from "../db/schema.js";
+import { handleMessage, type ChatMessage } from "../agent/agent.js";
+
+// ── Types ────────────────────────────────────────────────────────────────────
+
+interface CreateSessionResponse {
+  sessionId: string;
+  documentTitle: string;
+  pageCount: number;
+}
+
+interface SendMessageBody {
+  content: string;
+}
+
+interface SessionParams {
+  sessionId: string;
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+const CHARS_PER_PAGE = 3000;
+const MAX_PAGES = 100;
+
+function estimatePageCount(text: string): number {
+  return Math.max(1, Math.ceil(text.length / CHARS_PER_PAGE));
+}
+
+function extractTitle(markdown: string, fallbackFilename: string): string {
+  const headingMatch = markdown.match(/^#+\s+(.+)$/m);
+  if (headingMatch) {
+    return headingMatch[1].trim();
+  }
+  return fallbackFilename.replace(/\.docx$/i, "");
+}
+
+// ── Plugin ───────────────────────────────────────────────────────────────────
+
+export default async function chatRoutes(app: FastifyInstance) {
+  await app.register(multipart, {
+    limits: {
+      fileSize: 50 * 1024 * 1024, // 50 MB
+    },
+  });
+
+  // POST /api/sessions — upload .docx, create session
+  app.post("/api/sessions", async (request: FastifyRequest, reply: FastifyReply) => {
+    const file = await request.file();
+
+    if (!file) {
+      return reply.status(400).send({ error: "Файл не прикреплён." });
+    }
+
+    const filename = file.filename;
+    if (!filename.toLowerCase().endsWith(".docx")) {
+      return reply
+        .status(400)
+        .send({ error: "Неверный формат файла. Поддерживается только .docx." });
+    }
+
+    const buffer = await file.toBuffer();
+    const convertToMarkdown = (mammoth as unknown as {
+      convertToMarkdown: (opts: { buffer: Buffer }) => Promise<{ value: string }>;
+    }).convertToMarkdown;
+    const result = await convertToMarkdown({ buffer });
+    const documentText = result.value.trim();
+
+    if (!documentText) {
+      return reply.status(400).send({ error: "Документ пуст." });
+    }
+
+    const pageCount = estimatePageCount(documentText);
+    if (pageCount > MAX_PAGES) {
+      return reply
+        .status(400)
+        .send({ error: "Документ слишком большой. Максимум — 100 страниц." });
+    }
+
+    const sessionId = randomUUID();
+    const documentTitle = extractTitle(documentText, filename);
+
+    await db.insert(sessions).values({
+      id: sessionId,
+      documentText,
+      documentTitle,
+    });
+
+    const response: CreateSessionResponse = { sessionId, documentTitle, pageCount };
+    return reply.status(201).send(response);
+  });
+
+  // POST /api/sessions/:sessionId/messages — send message, get SSE stream
+  app.post<{ Params: SessionParams; Body: SendMessageBody }>(
+    "/api/sessions/:sessionId/messages",
+    async (request, reply) => {
+      const { sessionId } = request.params;
+      const { content } = request.body ?? {};
+
+      if (!content || !content.trim()) {
+        return reply.status(400).send({ error: "Сообщение не может быть пустым." });
+      }
+
+      // Load session from DB
+      const [session] = await db
+        .select()
+        .from(sessions)
+        .where(eq(sessions.id, sessionId))
+        .limit(1);
+
+      if (!session) {
+        return reply.status(404).send({ error: "Сессия не найдена." });
+      }
+
+      // Load chat history from DB
+      const dbMessages = await db
+        .select()
+        .from(messages)
+        .where(eq(messages.sessionId, sessionId))
+        .orderBy(asc(messages.createdAt));
+
+      const chatHistory: ChatMessage[] = dbMessages.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
+      // Save user message to DB
+      const userContent = content.trim();
+      await db.insert(messages).values({
+        sessionId,
+        role: "user",
+        content: userContent,
+      });
+
+      // Set up SSE
+      reply.raw.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      });
+
+      let fullResponse = "";
+
+      try {
+        for await (const chunk of handleMessage(
+          session.documentText,
+          chatHistory,
+          userContent,
+        )) {
+          fullResponse += chunk;
+          reply.raw.write(`data: ${JSON.stringify({ delta: chunk })}\n\n`);
+        }
+      } catch (err) {
+        reply.raw.write(
+          `data: ${JSON.stringify({ error: "Ошибка при генерации ответа." })}\n\n`,
+        );
+      }
+
+      // Final event
+      reply.raw.write(
+        `data: ${JSON.stringify({ done: true, toolsUsed: ["answer_question"] })}\n\n`,
+      );
+
+      // Save assistant message to DB
+      await db.insert(messages).values({
+        sessionId,
+        role: "assistant",
+        content: fullResponse,
+        toolsUsed: ["answer_question"],
+      });
+
+      reply.raw.end();
+    },
+  );
+
+  // GET /api/sessions/:sessionId/messages — get chat history
+  app.get<{ Params: SessionParams }>(
+    "/api/sessions/:sessionId/messages",
+    async (request, reply) => {
+      const { sessionId } = request.params;
+
+      // Verify session exists
+      const [session] = await db
+        .select({ id: sessions.id })
+        .from(sessions)
+        .where(eq(sessions.id, sessionId))
+        .limit(1);
+
+      if (!session) {
+        return reply.status(404).send({ error: "Сессия не найдена." });
+      }
+
+      const dbMessages = await db
+        .select()
+        .from(messages)
+        .where(eq(messages.sessionId, sessionId))
+        .orderBy(asc(messages.createdAt));
+
+      return reply.send({ messages: dbMessages });
+    },
+  );
+}

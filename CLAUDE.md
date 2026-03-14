@@ -25,17 +25,34 @@ golden/         — тестовые документы
 infra/          — Docker Compose
 ```
 
-## Команды
+## Запуск
 
 ```bash
-pnpm install              # установить зависимости
-pnpm build                # собрать все пакеты
-pnpm dev                  # dev режим
-pnpm lint                 # biome check
-pnpm lint:fix             # biome check --fix
-pnpm test                 # все тесты
-pnpm --filter backend dev # только backend
+make install        # установить зависимости
+make db-up          # поднять PostgreSQL + Redis
+make db-migrate     # сгенерировать и применить миграции
+make dev            # запустить backend (поднимет БД если не запущена)
 ```
+
+## База данных
+
+PostgreSQL через Docker Compose (`infra/docker-compose.yml`). ORM — Drizzle. Схема в `backend/src/db/schema.ts`.
+
+```bash
+make db-up          # поднять PostgreSQL + Redis
+make db-migrate     # сгенерировать и применить миграции
+make db-studio      # веб-интерфейс Drizzle Studio
+make db-down        # остановить
+```
+
+## Тестирование
+
+```bash
+make test           # все тесты (Vitest)
+make test-golden    # прогнать golden dataset через API
+```
+
+Golden dataset в `golden/` — .docx файлы + `dataset.json` с вопросами и ожидаемыми ответами.
 
 ## Код
 
@@ -52,4 +69,6 @@ pnpm --filter backend dev # только backend
 2. Если что-то неясно — задай вопрос пользователю
 3. После реализации обнови статус спеки
 
-## Переменные окружения в `.env` и заполнить.
+## Переменные окружения
+
+`.env.example` → скопировать в `.env` и заполнить ключи.
