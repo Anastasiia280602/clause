@@ -4,34 +4,10 @@
  */
 
 import { extractRequisites, validateInn, validateOgrn } from "./check-inn.js";
+import { lookupCompany, lookupBank, type CompanyData, type BankData } from "../../services/dadata.js";
 
-export interface DaDataCompanyResult {
-  name: { full_with_opf: string; short_with_opf: string };
-  address: { value: string };
-  management?: { name: string; post: string };
-  state: { status: string; actuality_date: number };
-  ogrn: string;
-  kpp: string;
-}
-
-export interface DaDataBankResult {
-  name: { payment: string };
-  correspondent_account: string;
-  state: { status: string };
-}
-
-// DaData stubs — will be replaced when services/dadata.ts is created
-let lookupCompany: (inn: string) => Promise<DaDataCompanyResult | null> = async () => null;
-let lookupBank: (bik: string) => Promise<DaDataBankResult | null> = async () => null;
-
-try {
-  // @ts-ignore — module may not exist yet
-  const dadata = await import("../services/dadata.js");
-  if (dadata.lookupCompany) lookupCompany = dadata.lookupCompany;
-  if (dadata.lookupBank) lookupBank = dadata.lookupBank;
-} catch {
-  // DaData service not available, using stubs
-}
+export type DaDataCompanyResult = CompanyData;
+export type DaDataBankResult = BankData;
 
 // --- Public types ---
 
@@ -216,12 +192,12 @@ export async function checkRequisites(documentText: string): Promise<RequisiteCh
     // Cross-check with DaData if we have company data
     if (companyData && innReq) {
       // Check company status
-      if (companyData.state.status !== "ACTIVE") {
+      if (companyData.status && companyData.status !== "ACTIVE") {
         statuses.push({
           type: "Статус компании",
-          value: companyData.state.status,
+          value: companyData.status,
           status: "invalid",
-          message: `Компания не является действующей (статус: ${companyData.state.status})`,
+          message: `Компания не является действующей (статус: ${companyData.status})`,
         });
         total++;
         invalid++;
@@ -259,24 +235,24 @@ export async function checkRequisites(documentText: string): Promise<RequisiteCh
     // Cross-check bank corr account
     if (bankData && bik) {
       const corrReq = reqs.find((r) => r.type === "Корр. счёт");
-      if (corrReq && bankData.correspondent_account && corrReq.value !== bankData.correspondent_account) {
+      if (corrReq && bankData.correspondentAccount && corrReq.value !== bankData.correspondentAccount) {
         statuses.push({
           type: "Корр. счёт (DaData)",
           value: corrReq.value,
           status: "invalid",
           message: `Корр. счёт не совпадает с данными банка по БИК`,
-          expected: bankData.correspondent_account,
+          expected: bankData.correspondentAccount,
         });
         total++;
         invalid++;
       }
 
-      if (bankData.state.status !== "ACTIVE") {
+      if (bankData.status && bankData.status !== "ACTIVE") {
         statuses.push({
           type: "Статус банка",
-          value: bankData.state.status,
+          value: bankData.status,
           status: "invalid",
-          message: `Банк не является действующим (статус: ${bankData.state.status})`,
+          message: `Банк не является действующим (статус: ${bankData.status})`,
         });
         total++;
         invalid++;

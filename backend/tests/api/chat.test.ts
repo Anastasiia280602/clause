@@ -11,7 +11,7 @@ describeWithDb("Chat API (requires DB)", () => {
     const fastify = (await import("fastify")).default;
     app = fastify();
 
-    const chatRoutes = (await import("../../src/api/chat.js")).default;
+    const { chatRoutes } = await import("../../src/api/chat.js");
     await app.register(chatRoutes);
     await app.ready();
   });

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--viewport-size",
+        "320,768"
+      ],
+      "env": {}
+    }
+  }
+}
