@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
-import chatRoutes from "./api/chat.js";
+import { chatRoutes } from "./api/chat.js";
 
 async function main() {
   const app = Fastify({ logger: true });

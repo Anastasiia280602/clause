@@ -3,7 +3,7 @@ import multipart from "@fastify/multipart";
 import mammoth from "mammoth";
 import { randomUUID } from "node:crypto";
 import { eq, asc } from "drizzle-orm";
-import { db } from "../db/index.js";
+import { getDb } from "../db/index.js";
 import { sessions, messages } from "../db/schema.js";
 import { handleMessage, type ChatMessage } from "../agent/agent.js";
 
@@ -42,7 +42,7 @@ function extractTitle(markdown: string, fallbackFilename: string): string {
 
 // ── Plugin ───────────────────────────────────────────────────────────────────
 
-export default async function chatRoutes(app: FastifyInstance) {
+export async function chatRoutes(app: FastifyInstance) {
   await app.register(multipart, {
     limits: {
       fileSize: 50 * 1024 * 1024, // 50 MB
@@ -65,10 +65,7 @@ export default async function chatRoutes(app: FastifyInstance) {
     }
 
     const buffer = await file.toBuffer();
-    const convertToMarkdown = (mammoth as unknown as {
-      convertToMarkdown: (opts: { buffer: Buffer }) => Promise<{ value: string }>;
-    }).convertToMarkdown;
-    const result = await convertToMarkdown({ buffer });
+    const result = await (mammoth as unknown as { convertToMarkdown: typeof mammoth.convertToHtml }).convertToMarkdown({ buffer });
     const documentText = result.value.trim();
 
     if (!documentText) {
@@ -85,7 +82,7 @@ export default async function chatRoutes(app: FastifyInstance) {
     const sessionId = randomUUID();
     const documentTitle = extractTitle(documentText, filename);
 
-    await db.insert(sessions).values({
+    await getDb().insert(sessions).values({
       id: sessionId,
       documentText,
       documentTitle,
@@ -107,7 +104,7 @@ export default async function chatRoutes(app: FastifyInstance) {
       }
 
       // Load session from DB
-      const [session] = await db
+      const [session] = await getDb()
         .select()
         .from(sessions)
         .where(eq(sessions.id, sessionId))
@@ -118,7 +115,7 @@ export default async function chatRoutes(app: FastifyInstance) {
       }
 
       // Load chat history from DB
-      const dbMessages = await db
+      const dbMessages = await getDb()
         .select()
         .from(messages)
         .where(eq(messages.sessionId, sessionId))
@@ -131,7 +128,7 @@ export default async function chatRoutes(app: FastifyInstance) {
 
       // Save user message to DB
       const userContent = content.trim();
-      await db.insert(messages).values({
+      await getDb().insert(messages).values({
         sessionId,
         role: "user",
         content: userContent,
@@ -167,7 +164,7 @@ export default async function chatRoutes(app: FastifyInstance) {
       );
 
       // Save assistant message to DB
-      await db.insert(messages).values({
+      await getDb().insert(messages).values({
         sessionId,
         role: "assistant",
         content: fullResponse,
@@ -185,7 +182,7 @@ export default async function chatRoutes(app: FastifyInstance) {
       const { sessionId } = request.params;
 
       // Verify session exists
-      const [session] = await db
+      const [session] = await getDb()
         .select({ id: sessions.id })
         .from(sessions)
         .where(eq(sessions.id, sessionId))
@@ -195,7 +192,7 @@ export default async function chatRoutes(app: FastifyInstance) {
         return reply.status(404).send({ error: "Сессия не найдена." });
       }
 
-      const dbMessages = await db
+      const dbMessages = await getDb()
         .select()
         .from(messages)
         .where(eq(messages.sessionId, sessionId))

@@ -1,1 +1,1 @@
-export type ChatMessage = { role: 'user' | 'assistant'; content: string; };
+// Shared types will be added here as needed.

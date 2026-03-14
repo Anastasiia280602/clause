@@ -1,12 +1,13 @@
-import { encoding_for_model } from "tiktoken";
-import OpenAI from "openai";
+import { get_encoding } from "tiktoken";
+import type OpenAI from "openai";
 import type { ChatMessage } from "./agent.js";
+import { openai } from "./openai.js";
 
 export const MAX_CONTEXT_TOKENS = 400_000;
 export const RESPONSE_RESERVE_RATIO = 0.2;
 export const SUMMARIZE_THRESHOLD = 0.7;
 
-const enc = encoding_for_model("gpt-4o" as Parameters<typeof encoding_for_model>[0]);
+const enc = get_encoding("cl100k_base");
 
 export function countTokens(text: string): number {
   return enc.encode(text).length;
@@ -48,8 +49,6 @@ export function shouldSummarize(
   if (availableForHistory <= 0) return true;
   return historyTokens / availableForHistory >= SUMMARIZE_THRESHOLD;
 }
-
-const openai = new OpenAI();
 
 export async function summarizeHistory(
   messages: ChatMessage[],

@@ -39,13 +39,11 @@ db-studio:
 
 # ── Testing ──────────────────────────────────────────────────────────────────
 
+test-unit:
+	pnpm --filter backend test
+
 test-golden:
-	@echo "Testing with golden dataset..."
-	@for f in golden/files/*.docx; do \
-		echo "\n📄 Testing: $$f"; \
-		curl -s -F "file=@$$f" http://localhost:3001/api/sessions; \
-		echo ""; \
-	done
+	pnpm --filter backend test:golden
 
 # ── Cleanup ──────────────────────────────────────────────────────────────────
 

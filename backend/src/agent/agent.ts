@@ -1,10 +1,8 @@
-import OpenAI from "openai";
 import { SYSTEM_PROMPT } from "./prompts/system.js";
 import { buildMessages, countTokens, shouldSummarize, summarizeHistory } from "./context-manager.js";
+import { openai } from "./openai.js";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
-
-const openai = new OpenAI();
 
 export async function* handleMessage(
   documentText: string,
