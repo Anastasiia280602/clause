@@ -153,6 +153,7 @@ export async function chatRoutes(app: FastifyInstance) {
           reply.raw.write(`data: ${JSON.stringify({ delta: chunk })}\n\n`);
         }
       } catch (err) {
+        console.error("Agent error:", err);
         reply.raw.write(
           `data: ${JSON.stringify({ error: "Ошибка при генерации ответа." })}\n\n`,
         );
