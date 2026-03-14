@@ -1,0 +1,9 @@
+{
+  "name": "@clause/landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo TODO",
+    "build": "echo TODO"
+  }
+}

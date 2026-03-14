@@ -1,0 +1,317 @@
+{
+  "version": "0.1",
+  "documents": [
+    {
+      "id": "service-agreement-01",
+      "file": "files/service-agreement-01.docx",
+      "type": "Договор возмездного оказания услуг",
+      "source": "https://gazdv.ru/media/uploads/about/urlic/типовой_договор_возмездного_оказания_услуг.docx",
+      "stats": {
+        "pages": null,
+        "tokens": null
+      },
+      "questions": [
+        {
+          "id": "sa01-q01",
+          "question": "Кто является заказчиком по договору и кто его представляет?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q02",
+          "question": "Какой ИНН и КПП у заказчика?",
+          "category": "requisites",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q03",
+          "question": "В каком банке открыт расчётный счёт заказчика и каков номер счёта?",
+          "category": "requisites",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q04",
+          "question": "Каков юридический адрес заказчика?",
+          "category": "requisites",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q05",
+          "question": "В какой срок заказчик обязан оплатить оказанные услуги после подписания акта?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q06",
+          "question": "Каков размер неустойки (пени) за нарушение сроков оказания услуг исполнителем?",
+          "category": "penalties",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q07",
+          "question": "Каков размер неустойки за нарушение сроков оплаты заказчиком?",
+          "category": "penalties",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q08",
+          "question": "В какой срок заказчик должен подписать акт приёмки-сдачи или представить мотивированный отказ?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q09",
+          "question": "В какой срок сторона обязана уведомить другую сторону о наступлении форс-мажорных обстоятельств?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q10",
+          "question": "При какой продолжительности форс-мажора стороны вправе расторгнуть договор в одностороннем порядке?",
+          "category": "termination",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q11",
+          "question": "В какой суд передаётся спор при невозможности урегулирования в претензионном порядке?",
+          "category": "special_conditions",
+          "answer": "TODO"
+        },
+        {
+          "id": "sa01-q12",
+          "question": "В какой срок исполнитель обязан предоставить информацию о цепочке собственников и бенефициаров?",
+          "category": "obligations",
+          "answer": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "lease-agreement-01",
+      "file": "files/lease-agreement-01.docx",
+      "type": "Договор аренды нежилого помещения",
+      "source": "https://www.lawtrend.org/wp-content/uploads/2023/12/Obrazets-dogovora-arendy-nezhilogo-pomeshheniya.docx",
+      "stats": {
+        "pages": null,
+        "tokens": null
+      },
+      "questions": [
+        {
+          "id": "la01-q01",
+          "question": "Кто стороны договора аренды?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q02",
+          "question": "Каков предмет аренды (что именно сдаётся в аренду)?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q03",
+          "question": "В какой срок арендодатель обязан передать помещение арендатору после подписания договора?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q04",
+          "question": "Каков размер арендной платы и в каких единицах она выражена?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q05",
+          "question": "Какие дополнительные платежи помимо арендной платы обязан вносить арендатор?",
+          "category": "obligations",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q06",
+          "question": "До какого числа месяца арендатор обязан вносить арендную плату?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q07",
+          "question": "Каков размер пени за просрочку оплаты арендатором?",
+          "category": "penalties",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q08",
+          "question": "В каких случаях арендодатель вправе досрочно расторгнуть договор в одностороннем порядке?",
+          "category": "termination",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q09",
+          "question": "Сколько раз подряд арендатор может не внести плату, прежде чем арендодатель сможет расторгнуть договор?",
+          "category": "termination",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q10",
+          "question": "Имеет ли арендатор право на субаренду и при каких условиях?",
+          "category": "special_conditions",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q11",
+          "question": "Имеет ли арендатор преимущественное право на заключение договора на новый срок?",
+          "category": "special_conditions",
+          "answer": "TODO"
+        },
+        {
+          "id": "la01-q12",
+          "question": "Кто несёт расходы на текущий ремонт помещения?",
+          "category": "obligations",
+          "answer": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "supply-agreement-01",
+      "file": "files/supply-agreement-01.docx",
+      "type": "Договор поставки товара",
+      "source": "https://kub-24.ru/wp-content/uploads/DOGOVOR-POSTAVKI-TOVARA.doc",
+      "stats": {
+        "pages": null,
+        "tokens": null
+      },
+      "questions": [
+        {
+          "id": "sp01-q01",
+          "question": "Кто стороны договора поставки?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q02",
+          "question": "Каков порядок поставки товаров внутри квартала?",
+          "category": "obligations",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q03",
+          "question": "За сколько дней до начала квартала покупатель должен выслать поставщику разнарядки?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q04",
+          "question": "Каков порядок расчётов за товары?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q05",
+          "question": "Каким нормативным документам должно соответствовать качество, маркировка и упаковка товара?",
+          "category": "obligations",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q06",
+          "question": "Какой штраф уплачивает поставщик за каждый невысланный своевременно счёт?",
+          "category": "penalties",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q07",
+          "question": "За сколько месяцев до начала производства поставщик обязан уведомить покупателя о выпуске новых товаров?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q08",
+          "question": "Каков порядок приёмки товаров по количеству и качеству?",
+          "category": "obligations",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q09",
+          "question": "При какой сумме недостачи или недоброкачественности товара грузополучатель обязан известить поставщика?",
+          "category": "special_conditions",
+          "answer": "TODO"
+        },
+        {
+          "id": "sp01-q10",
+          "question": "Какие минимальные нормы отгрузки установлены договором (вагон, контейнер)?",
+          "category": "special_conditions",
+          "answer": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "construction-contract-01",
+      "file": "files/construction-contract-01.docx",
+      "type": "Договор подряда",
+      "source": "https://kub-24.ru/wp-content/uploads/Dogovor-podryada-blank1.doc",
+      "stats": {
+        "pages": null,
+        "tokens": null
+      },
+      "questions": [
+        {
+          "id": "cc01-q01",
+          "question": "Кто стороны договора подряда?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q02",
+          "question": "Какие работы обязуется выполнить подрядчик?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q03",
+          "question": "Каков срок выполнения работ?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q04",
+          "question": "Какова стоимость работ по договору?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q05",
+          "question": "В какие сроки заказчик оплачивает выполненные работы?",
+          "category": "deadlines",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q06",
+          "question": "Каков срок действия договора?",
+          "category": "basic_info",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q07",
+          "question": "Какие реквизиты подрядчика указаны в договоре (наименование, адрес, ИНН)?",
+          "category": "requisites",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q08",
+          "question": "Какие реквизиты заказчика указаны в договоре (наименование, адрес, ИНН)?",
+          "category": "requisites",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q09",
+          "question": "Какие банковские реквизиты указаны для сторон?",
+          "category": "requisites",
+          "answer": "TODO"
+        },
+        {
+          "id": "cc01-q10",
+          "question": "Какими нормативными актами руководствуются стороны в вопросах, не предусмотренных договором?",
+          "category": "special_conditions",
+          "answer": "TODO"
+        }
+      ]
+    }
+  ]
+}
