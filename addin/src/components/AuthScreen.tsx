@@ -69,17 +69,22 @@ export function AuthScreen({ onLogin, onEmailAuth }: AuthScreenProps) {
         <img src="/logo-full.svg" alt="Clause" className="auth-screen__logo" />
         <p className="auth-screen__overline">Вторая пара глаз в каждом договоре</p>
 
-        {error && <div className="auth-screen__error">{error}</div>}
+        {error && <div className="auth-screen__error" aria-live="polite">{error}</div>}
 
         <form className="auth-screen__form" onSubmit={handleSubmit}>
           {isSignUp && (
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Имя" className="auth-input" disabled={loading} required autoComplete="name" />
+            <div className="auth-field">
+              <label className="auth-input__label">Имя</label>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Имя" className="auth-input" disabled={loading} required autoComplete="name" />
+            </div>
           )}
           <div className="auth-field">
+            <label className="auth-input__label">Email</label>
             <input ref={emailRef} type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} onBlur={() => setEmailTouched(true)} placeholder="Email" className={`auth-input ${emailError ? "auth-input--error" : ""}`} disabled={loading} required autoComplete="email" />
             {emailError && <div className="auth-input__hint auth-input__hint--error">{emailError}</div>}
           </div>
           <div className="auth-field">
+            <label className="auth-input__label">Пароль</label>
             <div className="auth-input-wrapper">
               <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} placeholder="Пароль" className="auth-input auth-input--with-toggle" disabled={loading} required autoComplete={isSignUp ? "new-password" : "current-password"} />
               <button type="button" className="auth-input__toggle" onClick={() => setShowPassword(!showPassword)} tabIndex={-1}>

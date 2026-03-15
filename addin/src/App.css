@@ -999,6 +999,15 @@
   color: var(--text-secondary);
 }
 
+/* Labels */
+.auth-input__label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
 /* Hints */
 .auth-input__hint {
   font-family: var(--font-body);

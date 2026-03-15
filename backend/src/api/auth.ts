@@ -228,16 +228,10 @@ async function googleExchangeCode(code: string): Promise<OAuthUserInfo> {
 // ── Plugin ───────────────────────────────────────────────────────────────────
 
 export async function authRoutes(app: FastifyInstance) {
-  // TODO: install @fastify/rate-limit — `pnpm add @fastify/rate-limit`
-  // await app.register(import('@fastify/rate-limit'), {
-  //   max: 5,
-  //   timeWindow: '1 minute',
-  //   keyGenerator: (req) => req.ip,
-  // });
-
   // POST /api/auth/register — email + password + name
   app.post<{ Body: { email: string; password: string; name?: string; newsletterConsent?: boolean } }>(
     "/api/auth/register",
+    { config: { rateLimit: { max: 3, timeWindow: "1 minute" } } },
     async (request, reply) => {
       const { email, password, name, newsletterConsent } = request.body ?? {};
       if (!email?.trim() || !password) {
@@ -276,6 +270,7 @@ export async function authRoutes(app: FastifyInstance) {
   // POST /api/auth/login — email + password
   app.post<{ Body: { email: string; password: string } }>(
     "/api/auth/login",
+    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
     async (request, reply) => {
       const { email, password } = request.body ?? {};
       if (!email?.trim() || !password) {
@@ -403,6 +398,7 @@ export async function authRoutes(app: FastifyInstance) {
   // POST /api/auth/refresh
   app.post<{ Body: { refreshToken: string; accessToken: string } }>(
     "/api/auth/refresh",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (request, reply) => {
       const { refreshToken, accessToken } = request.body ?? {};
       if (!refreshToken || !accessToken) {

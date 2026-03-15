@@ -17,7 +17,20 @@ export function App() {
   const { user, isLoading: isAuthLoading, login, loginWithEmail, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
+  const isLoginRoute = window.location.pathname.startsWith('/login');
+
   if (isAuthLoading) return <LoadingScreen />;
+
+  // /login route: show auth if not logged in, redirect to /addin if logged in
+  if (isLoginRoute) {
+    if (user) {
+      window.location.href = '/addin/';
+      return <LoadingScreen />;
+    }
+    return <AuthScreen onLogin={login} onEmailAuth={loginWithEmail} />;
+  }
+
+  // Normal add-in flow
   if (!user) return <AuthScreen onLogin={login} onEmailAuth={loginWithEmail} />;
 
   return <AuthenticatedApp user={user} logout={logout} theme={theme} toggleTheme={toggleTheme} />;
