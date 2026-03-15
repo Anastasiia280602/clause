@@ -105,7 +105,7 @@
   position: absolute;
   inset: -6px -10px;
   z-index: -1;
-  background: url('/marker-stroke.svg') no-repeat center / 100% 100%;
+  background: url('/highlight.svg') no-repeat center / 100% 100%;
 }
 .btn-cta:hover { transform: scale(1.03); }
 
