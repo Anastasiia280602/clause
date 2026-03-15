@@ -91,16 +91,21 @@
 /* ===== BUTTONS ===== */
 .btn-cta {
   display: inline-flex; align-items: center; justify-content: center;
-  background-color: var(--c-yellow);
+  position: relative;
+  background: none;
   color: var(--c-btn-text);
   border: none;
-  padding: 0.75rem 2rem;
+  padding: 1rem 2.5rem;
   font-weight: 500; cursor: pointer;
   transition: transform 0.15s ease;
-  clip-path: polygon(
-    2% 15%, 5% 4%, 12% 0%, 20% 2%, 35% 0%, 50% 1%, 65% 0%, 80% 3%, 90% 0%, 95% 5%, 98% 15%,
-    100% 30%, 99% 50%, 100% 70%, 98% 85%, 96% 95%, 90% 100%, 78% 98%, 60% 100%, 45% 99%, 30% 100%, 15% 97%, 8% 100%, 3% 95%, 0% 82%, 1% 60%, 0% 35%, 1% 20%
-  );
+  z-index: 1;
+}
+.btn-cta::before {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  z-index: -1;
+  background: url('/marker-stroke.svg') no-repeat center / 100% 100%;
 }
 .btn-cta:hover { transform: scale(1.03); }
 
