@@ -109,6 +109,10 @@
 }
 .btn-cta:hover { transform: scale(1.03); }
 
+/* Theme toggle hover circle */
+.theme-toggle-btn:hover { background-color: var(--c-border); }
+[data-theme="dark"] .theme-toggle-btn:hover { background-color: rgba(255, 224, 102, 0.15); }
+
 .btn-ghost { border: none; background: none; cursor: pointer; }
 .btn-ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
 

@@ -98,13 +98,15 @@ const {
         reveals.forEach((el) => observer.observe(el));
       }
     </script>
-    <!-- Scroll to bottom if returning from legal pages -->
+    <!-- Scroll to bottom if returning from legal pages (no animation) -->
     <script>
       if (sessionStorage.getItem('scrollToBottom') === '1') {
         sessionStorage.removeItem('scrollToBottom');
+        document.documentElement.style.scrollBehavior = 'auto';
         document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
         requestAnimationFrame(() => {
           window.scrollTo(0, document.body.scrollHeight);
+          setTimeout(() => { document.documentElement.style.scrollBehavior = ''; }, 100);
         });
       }
     </script>
