@@ -52,7 +52,7 @@ const tiers = [
 
 <section id="pricing" class="py-20 lg:py-32 reveal">
   <div class="max-w-5xl mx-auto px-6">
-    <h2 class="font-display text-3xl lg:text-4xl text-center text-burgundy-900 font-bold mb-12">
+    <h2 class="font-display text-3xl lg:text-4xl text-center font-bold mb-12" style="color: var(--c-text)">
       Тарифы
     </h2>
 
@@ -63,47 +63,48 @@ const tiers = [
           class:list={[
             "rounded-2xl p-6 flex flex-col relative",
             tier.recommended
-              ? "pricing-pro-card text-white ring-2 ring-yellow-500/50 shadow-lg"
-              : "bg-white border border-gray-200",
+              ? "accent-block-pro"
+              : "",
           ]}
+          style={tier.recommended ? undefined : `background-color: var(--c-surface); border: 1px solid var(--c-border)`}
         >
           {tier.recommended && (
-            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-500 text-burgundy-900 text-xs font-bold px-3 py-0.5 rounded-full">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold px-3 py-0.5 rounded-full" style="background-color: var(--c-yellow); color: var(--c-bg)">
               Популярный
             </span>
           )}
 
-          <p class:list={["font-semibold text-base", tier.recommended ? "text-white" : "text-burgundy-900"]}>
+          <p class="font-semibold text-base" style={tier.recommended ? "color: #FFFFFF" : "color: var(--c-text)"}>
             {tier.name}
           </p>
-          <p class:list={["text-sm mt-1", tier.recommended ? "text-white/60" : "text-gray-500"]}>
+          <p class="text-sm mt-1" style={tier.recommended ? "color: rgba(255,255,255,0.6)" : "color: var(--c-text-3)"}>
             {tier.files}
           </p>
 
           <div class="mt-4">
-            <span class:list={["font-display text-4xl font-bold", tier.recommended ? "text-white" : "text-burgundy-900"]}>
+            <span class="font-display text-4xl font-bold" style={tier.recommended ? "color: #FFFFFF" : "color: var(--c-text)"}>
               {tier.price}
             </span>
-            <span class:list={["text-sm ml-0.5", tier.recommended ? "text-white/60" : "text-gray-400"]}>
+            <span class="text-sm ml-0.5" style={tier.recommended ? "color: rgba(255,255,255,0.6)" : "color: var(--c-text-4)"}>
               {tier.currency}{tier.period}
             </span>
           </div>
 
-          <div class:list={["border-t my-4", tier.recommended ? "border-white/20" : "border-gray-100"]} />
+          <div class="my-4" style={tier.recommended ? "border-top: 1px solid rgba(255,255,255,0.2)" : "border-top: 1px solid var(--c-border-subtle)"} />
 
           <ul class="space-y-2 text-sm flex-1">
             {features.map((feature, i) => (
               <li class="flex items-center gap-2">
                 {i < tier.included ? (
-                  <span class={tier.recommended ? "text-yellow-500" : "text-coral-500"}>✓</span>
+                  <span style={tier.recommended ? "color: var(--c-yellow)" : "color: var(--c-coral)"}>✓</span>
                 ) : (
-                  <span class={tier.recommended ? "text-white/20" : "text-gray-300"}>–</span>
+                  <span style={tier.recommended ? "color: rgba(255,255,255,0.2)" : "color: var(--c-text-4)"}>–</span>
                 )}
-                <span class:list={[
+                <span style={
                   i < tier.included
-                    ? (tier.recommended ? "text-white/90" : "text-gray-700")
-                    : (tier.recommended ? "text-white/30" : "text-gray-400"),
-                ]}>
+                    ? (tier.recommended ? "color: rgba(255,255,255,0.9)" : "color: var(--c-text-2)")
+                    : (tier.recommended ? "color: rgba(255,255,255,0.3)" : "color: var(--c-text-4)")
+                }>
                   {feature}
                 </span>
               </li>
@@ -111,13 +112,11 @@ const tiers = [
           </ul>
 
           {tier.recommended ? (
-            <button
-              style="background-color:#FFC800;border:none;border-radius:4px 12px 5px 10px;transform:rotate(-0.3deg)" class="btn-cta w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:scale-[1.02]"
-            >
+            <button class="btn-cta w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer hover:scale-[1.02]">
               {tier.cta}
             </button>
           ) : (
-            <button class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:opacity-80 bg-transparent border-none underline underline-offset-4" style="text-decoration-color: rgba(58, 3, 45, 0.3);">
+            <button class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer hover:opacity-80 bg-transparent border-none underline underline-offset-4" style="color: var(--c-text); text-decoration-color: var(--c-border)">
               {tier.cta}
             </button>
           )}
@@ -127,14 +126,14 @@ const tiers = [
     </div>
 
     <!-- Enterprise — separate row -->
-    <div class="mt-6 bg-white border border-gray-200 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="mt-6 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6" style="background-color: var(--c-surface); border: 1px solid var(--c-border)">
       <div>
-        <p class="font-semibold text-lg text-burgundy-900">Enterprise</p>
-        <p class="text-sm text-gray-500 mt-1">Для команд от 10 юристов. Без лимитов, SLA, интеграция с CRM, выделенная поддержка.</p>
+        <p class="font-semibold text-lg" style="color: var(--c-text)">Enterprise</p>
+        <p class="text-sm mt-1" style="color: var(--c-text-3)">Для команд от 10 юристов. Без лимитов, SLA, интеграция с CRM, выделенная поддержка.</p>
       </div>
       <a
         href="mailto:hello@getclause.ru"
-        style="background-color:#FFC800;border:none;border-radius:4px 12px 5px 10px;transform:rotate(-0.3deg)" class="btn-cta shrink-0 inline-flex items-center px-6 py-2.5 text-sm font-semibold text-burgundy-900 transition-all hover:scale-[1.02]"
+        class="btn-cta shrink-0 inline-flex items-center px-6 py-2.5 text-sm font-semibold transition-all hover:scale-[1.02]"
       >
         Связаться с нами
       </a>

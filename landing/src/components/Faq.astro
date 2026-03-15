@@ -37,18 +37,18 @@ const faqs = [
 
 <section id="faq" class="reveal py-20 lg:py-32">
   <div class="mx-auto max-w-3xl px-6">
-    <h2 class="font-display text-3xl lg:text-4xl font-bold text-burgundy-900 text-center mb-12">
+    <h2 class="font-display text-3xl lg:text-4xl font-bold text-center mb-12" style="color: var(--c-text)">
       Частые вопросы
     </h2>
 
-    <div class="divide-y divide-gray-200">
+    <div class="divide-y" style="border-color: var(--c-border)">
       {faqs.map((faq) => (
         <details class="faq-item group">
-          <summary class="flex cursor-pointer items-center justify-between py-4 font-medium text-burgundy-900">
+          <summary class="flex cursor-pointer items-center justify-between py-4 font-medium" style="color: var(--c-text)">
             <span>{faq.q}</span>
             <span class="faq-icon ml-4 flex-shrink-0 text-xl leading-none transition-transform duration-200 group-open:rotate-45">+</span>
           </summary>
-          <p class="pb-4 text-base leading-relaxed text-gray-600">{faq.a}</p>
+          <p class="pb-4 text-base leading-relaxed" style="color: var(--c-text-2)">{faq.a}</p>
         </details>
       ))}
     </div>

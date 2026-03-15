@@ -12,16 +12,17 @@
 
     <!-- Desktop Nav -->
     <nav class="hidden md:flex items-center gap-8">
-      <a href="#features" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">
+      <a href="#features" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--c-text)">
         Возможности
       </a>
-      <a href="#pricing" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">
+      <a href="#pricing" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" style="color: var(--c-text)">
         Цены
       </a>
       <!-- Theme toggle -->
       <button
         id="theme-toggle"
-        class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+        class="w-8 h-8 flex items-center justify-center rounded-full transition-colors cursor-pointer"
+        style="color: var(--c-text)"
         aria-label="Переключить тему"
       >
         <!-- Hand-drawn sun (shown in dark mode) -->
@@ -36,7 +37,7 @@
       </button>
       <a
         href="#cta"
-        style="background-color:#FFC800;border:none;border-radius:4px 12px 5px 10px;transform:rotate(-0.3deg)" class="btn-cta inline-flex items-center px-5 py-2 text-sm font-medium text-burgundy-900 transition-all hover:scale-[1.02]"
+        class="btn-cta inline-flex items-center px-5 py-2 text-sm font-medium transition-all hover:scale-[1.02]"
       >
         Попробовать
       </a>
@@ -46,23 +47,23 @@
     <div class="md:hidden">
       <input type="checkbox" id="mobile-menu-toggle" class="peer sr-only" aria-label="Открыть меню" />
       <label for="mobile-menu-toggle" class="flex flex-col justify-center items-center w-10 h-10 cursor-pointer gap-1.5">
-        <span class="block w-5 h-0.5 bg-burgundy-900 rounded-full transition-all duration-300 peer-checked:translate-y-[4px] peer-checked:rotate-45 origin-center"></span>
-        <span class="block w-5 h-0.5 bg-burgundy-900 rounded-full transition-all duration-300 peer-checked:opacity-0"></span>
-        <span class="block w-5 h-0.5 bg-burgundy-900 rounded-full transition-all duration-300 peer-checked:-translate-y-[4px] peer-checked:-rotate-45 origin-center"></span>
+        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 peer-checked:translate-y-[4px] peer-checked:rotate-45 origin-center" style="background-color: var(--c-text)"></span>
+        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 peer-checked:opacity-0" style="background-color: var(--c-text)"></span>
+        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 peer-checked:-translate-y-[4px] peer-checked:-rotate-45 origin-center" style="background-color: var(--c-text)"></span>
       </label>
 
       <!-- Mobile menu dropdown -->
-      <div class="mobile-menu-dropdown fixed inset-x-0 top-16 backdrop-blur-lg shadow-sm border-b border-cream-200 opacity-0 -translate-y-2 pointer-events-none transition-all duration-300 peer-checked:opacity-100 peer-checked:translate-y-0 peer-checked:pointer-events-auto">
+      <div class="mobile-menu-dropdown fixed inset-x-0 top-16 backdrop-blur-lg shadow-sm opacity-0 -translate-y-2 pointer-events-none transition-all duration-300 peer-checked:opacity-100 peer-checked:translate-y-0 peer-checked:pointer-events-auto" style="border-bottom: 1px solid var(--c-border)">
         <nav class="flex flex-col px-6 py-6 gap-4">
-          <a href="#features" class="text-base font-medium text-burgundy-900" onclick="document.getElementById('mobile-menu-toggle').checked=false">
+          <a href="#features" class="text-base font-medium" style="color: var(--c-text)" onclick="document.getElementById('mobile-menu-toggle').checked=false">
             Возможности
           </a>
-          <a href="#pricing" class="text-base font-medium text-burgundy-900" onclick="document.getElementById('mobile-menu-toggle').checked=false">
+          <a href="#pricing" class="text-base font-medium" style="color: var(--c-text)" onclick="document.getElementById('mobile-menu-toggle').checked=false">
             Цены
           </a>
           <a
             href="#cta"
-            style="background-color:#FFC800;border:none;border-radius:4px 12px 5px 10px;transform:rotate(-0.3deg)" class="btn-cta inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-burgundy-900 transition-all"
+            class="btn-cta inline-flex items-center justify-center px-5 py-3 text-sm font-medium transition-all"
             onclick="document.getElementById('mobile-menu-toggle').checked=false"
           >
             Попробовать
@@ -98,10 +99,10 @@
 
 <style>
   .header-scrolled {
-    background-color: color-mix(in srgb, var(--bg-page) 90%, transparent);
+    background-color: color-mix(in srgb, var(--c-bg) 90%, transparent);
   }
   .mobile-menu-dropdown {
-    background-color: color-mix(in srgb, var(--bg-page) 95%, transparent);
+    background-color: color-mix(in srgb, var(--c-bg) 95%, transparent);
   }
   /* Peer selectors for the checkbox burger — Tailwind peer works within the same parent */
   #mobile-menu-toggle:checked ~ label span:first-child {

@@ -1,375 +1,129 @@
 @import "tailwindcss";
 
-/* ===== DESIGN TOKENS (Tailwind v4 @theme) ===== */
+/* ===== DESIGN TOKENS ===== */
 @theme {
-  /* Colors — Primitive */
   --color-burgundy-900: #3A032D;
-  --color-burgundy-800: #4D0A3D;
-  --color-burgundy-700: #61124D;
-  --color-burgundy-100: #F5E6F0;
-
   --color-coral-500: #FE5537;
   --color-coral-600: #E54A2F;
   --color-coral-400: #FF7A62;
   --color-coral-100: #FFE8E3;
-
   --color-yellow-500: #FFC800;
   --color-yellow-400: #FFD633;
   --color-yellow-100: #FFF5CC;
-  --color-yellow-600: #E0B000;
-
   --color-cream-50: #FAF7F2;
   --color-cream-100: #F3EBDD;
   --color-cream-200: #E8DCC8;
 
-  /* Font families */
   --font-display: 'Lora', 'Georgia', serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
 
-  /* Shadows */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-card: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.03);
-  --shadow-float: 0 10px 15px rgba(0, 0, 0, 0.06), 0 4px 6px rgba(0, 0, 0, 0.03);
   --shadow-hero: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.04);
-
-  /* Animation */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ===== SEMANTIC TOKENS — Light ===== */
+/* ===== SEMANTIC COLOR SYSTEM =====
+   ALL colors on the page come from these variables.
+   Dark mode = just remap these. Zero class overrides needed.
+*/
 :root {
-  --bg-page: var(--color-cream-50);
-  --bg-surface: #FFFFFF;
-  --bg-surface-hover: #F5F5F0;
-  --bg-inverse: var(--color-burgundy-900);
-  --text-primary: #1A1A17;
-  --text-secondary: #545450;
-  --text-muted: #A3A39A;
-  --text-inverse: #FFFFFF;
-  --border-default: #E5E5E0;
-  --border-subtle: #F3F3F0;
-  --shadow-color: rgba(0, 0, 0, 0.08);
+  --c-bg: #FAF7F2;
+  --c-surface: #FFFFFF;
+  --c-surface-hover: #F5F5F0;
+  --c-accent: #3A032D;       /* burgundy — headings, accent blocks, pro card */
+  --c-accent-subtle: #252030; /* used in dark for accent blocks */
+  --c-text: #1A1A17;
+  --c-text-2: #545450;
+  --c-text-3: #A3A39A;
+  --c-text-4: #D4D4CC;       /* disabled/placeholder */
+  --c-border: #E5E5E0;
+  --c-border-subtle: #F3F3F0;
+  --c-coral: #FE5537;
+  --c-yellow: #FFC800;
+  --c-yellow-hover: #FFD633;
 }
 
-/* ===== SEMANTIC TOKENS — Dark (Lilac-tinted palette) ===== */
 [data-theme="dark"] {
   color-scheme: dark;
-
-  --bg-page: #141018;
-  --bg-surface: #1E1A24;
-  --bg-surface-hover: #28242E;
-  --bg-inverse: #0E0B12;
-  --text-primary: #EEEAF0;
-  --text-secondary: #B8B0C0;
-  --text-muted: #807088;
-  --text-inverse: #141018;
-  --border-default: #383040;
-  --border-subtle: #2A2432;
-  --shadow-color: rgba(0, 0, 0, 0.35);
-
-  /* Override primitive tokens */
-  --color-cream-50: #141018;
-  --color-cream-100: #1E1A24;
-  --color-cream-200: #383040;
-  /* Burgundy-900 in dark = light text */
-  --color-burgundy-900: #EEEAF0;
-  --color-coral-100: #2A1520;
-  --color-yellow-100: #2A2510;
-
-  /* Vivid accents */
-  --color-coral-500: #FF6B4F;
-  --color-coral-600: #FE5537;
-  --color-yellow-500: #FFD633;
+  --c-bg: #141018;
+  --c-surface: #1E1A24;
+  --c-surface-hover: #28242E;
+  --c-accent: #2A2435;        /* lilac — accent blocks in dark */
+  --c-text: #EEEAF0;
+  --c-text-2: #B8B0C0;
+  --c-text-3: #807088;
+  --c-text-4: #504560;
+  --c-border: #383040;
+  --c-border-subtle: #2A2432;
+  --c-coral: #FF6B4F;
+  --c-yellow: #FFC800;
+  --c-yellow-hover: #FFD633;
 }
 
-/* ===== BASE STYLES ===== */
+/* ===== BASE ===== */
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
   body {
     font-family: var(--font-body);
-    background-color: var(--bg-page);
-    color: var(--text-primary);
+    background-color: var(--c-bg);
+    color: var(--c-text);
     overflow-wrap: anywhere;
-    word-break: break-word;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
 
 /* ===== TEXT SELECTION ===== */
-::selection {
-  background: rgba(255, 200, 0, 0.35);
-  color: inherit;
-}
-[data-theme="dark"] ::selection {
-  background: rgba(255, 200, 0, 0.25);
-}
-
-/* ===== DARK THEME — Tailwind class overrides ===== */
-/* These use !important to override Tailwind v4 @layer specificity. */
-
-/* --- Backgrounds --- */
-[data-theme="dark"] .bg-white {
-  background-color: var(--bg-surface) !important;
-}
-[data-theme="dark"] .bg-white.border {
-  background-color: var(--bg-surface) !important;
-  border-color: var(--border-default) !important;
-}
-[data-theme="dark"] .bg-cream-50 {
-  background-color: var(--bg-page) !important;
-}
-[data-theme="dark"] .bg-gray-50 {
-  background-color: #1E1220 !important;
-}
-[data-theme="dark"] .bg-gray-100 {
-  background-color: #221520 !important;
-}
-[data-theme="dark"] .bg-burgundy-900 {
-  background-color: var(--text-primary) !important;
-}
-/* Burgundy-900 sections (CTA, footer, pricing enterprise) stay deep dark */
-[data-theme="dark"] footer.bg-burgundy-900,
-[data-theme="dark"] #cta .bg-burgundy-900,
-[data-theme="dark"] .bg-burgundy-900:not(header .bg-burgundy-900) {
-  background-color: #1A1620 !important;
-}
-[data-theme="dark"] .bg-yellow-100 {
-  background-color: rgba(255, 200, 0, 0.12) !important;
-}
-[data-theme="dark"] .trust-bar {
-  background-color: #1A1620 !important;
-}
-
-/* --- Text --- */
-[data-theme="dark"] .text-burgundy-900 {
-  color: var(--text-primary) !important;
-}
-[data-theme="dark"] .text-gray-900,
-[data-theme="dark"] .text-gray-800,
-[data-theme="dark"] .text-gray-700 {
-  color: var(--text-primary) !important;
-}
-[data-theme="dark"] .text-gray-600 {
-  color: var(--text-secondary) !important;
-}
-[data-theme="dark"] .text-gray-500 {
-  color: var(--text-muted) !important;
-}
-[data-theme="dark"] .text-gray-400,
-[data-theme="dark"] .text-gray-300 {
-  color: #605068 !important;
-}
-[data-theme="dark"] .text-coral-500 {
-  color: #FF6B4F !important;
-}
-[data-theme="dark"] .text-yellow-500 {
-  color: #FFD633 !important;
-}
-[data-theme="dark"] .text-yellow-600 {
-  color: #FFD633 !important;
-}
-
-/* --- Borders & dividers --- */
-[data-theme="dark"] .border-gray-100 {
-  border-color: var(--border-subtle) !important;
-}
-[data-theme="dark"] .border-gray-200,
-[data-theme="dark"] .border-gray-300 {
-  border-color: var(--border-default) !important;
-}
-[data-theme="dark"] .divide-gray-200 > * + * {
-  border-color: var(--border-default) !important;
-}
-
-/* --- Shadows --- */
-[data-theme="dark"] .shadow-hero {
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 8px 16px rgba(0, 0, 0, 0.15) !important;
-}
-[data-theme="dark"] .shadow-card {
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-}
-
-/* ===== DARK THEME — Buttons ===== */
-/* Yellow CTA buttons keep dark text in dark mode */
-[data-theme="dark"] .btn-cta {
-  color: #1A0A15 !important;
-  background-color: #FFC800 !important;
-}
-[data-theme="dark"] .btn-cta:hover {
-  background-color: #FFD633 !important;
-}
-
-/* CTA card — always dark bg */
-.cta-card-bg {
-  background-color: #3A032D;
-}
-[data-theme="dark"] .cta-card-bg {
-  background-color: #252030 !important;
-}
-
-/* Trust bar — always dark bg, adapts to theme */
-.trust-bar-bg {
-  background-color: #3A032D;
-}
-[data-theme="dark"] .trust-bar-bg {
-  background-color: #252030 !important;
-}
-
-/* ===== DARK THEME — Pricing ===== */
-.pricing-pro-card {
-  background-color: #3A032D;
-}
-[data-theme="dark"] .pricing-pro-card {
-  background-color: #302840 !important;
-  box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
-}
-[data-theme="dark"] .pricing-pro-card .text-white {
-  color: #F0E8EC !important;
-}
+::selection { background: rgba(255, 200, 0, 0.35); color: inherit; }
 
 /* ===== MARKER HIGHLIGHT ===== */
 .marker-highlight {
-  background-image: linear-gradient(
-    to right,
-    rgba(255, 200, 0, 0) 0%,
-    rgba(255, 200, 0, 0.45) 4%,
-    rgba(255, 200, 0, 0.45) 96%,
-    rgba(255, 200, 0, 0) 100%
-  );
-  padding: 0.05em 6px;
-  margin: 0 -6px;
+  background-image: linear-gradient(to right, rgba(255,200,0,0) 0%, rgba(255,200,0,0.4) 4%, rgba(255,200,0,0.4) 96%, rgba(255,200,0,0) 100%);
+  padding: 0.05em 6px; margin: 0 -6px;
   border-radius: 3px 7px 5px 8px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-[data-theme="dark"] .marker-highlight {
-  background-image: linear-gradient(
-    to right,
-    rgba(255, 200, 0, 0) 0%,
-    rgba(255, 200, 0, 0.25) 4%,
-    rgba(255, 200, 0, 0.25) 96%,
-    rgba(255, 200, 0, 0) 100%
-  );
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
 
-/* ===== CTA BUTTON ===== */
+/* ===== BUTTONS ===== */
 .btn-cta {
-  background-color: #FFC800 !important;
-  border: none !important;
-  border-radius: 4px 12px 5px 10px !important;
+  display: inline-flex; align-items: center;
+  background-color: var(--c-yellow); color: var(--c-bg);
+  border: none; border-radius: 4px 12px 5px 10px;
   transform: rotate(-0.3deg);
   transition: transform 0.15s ease, background-color 0.15s ease;
+  font-weight: 500; cursor: pointer;
 }
-.btn-cta:hover {
-  background-color: #FFD633 !important;
-  transform: rotate(0.2deg) scale(1.02);
+.btn-cta:hover { background-color: var(--c-yellow-hover); transform: rotate(0.2deg) scale(1.02); }
+
+.btn-ghost { border: none; background: none; cursor: pointer; }
+.btn-ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ===== ACCENT BLOCKS (trust bar, CTA card, pricing pro) ===== */
+.accent-block { background-color: var(--c-accent); color: #FFFFFF; }
+.accent-block-pro {
+  background-color: var(--c-accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
-/* ===== GHOST BUTTON ===== */
-.btn-ghost {
-  border: none !important;
-  background: none !important;
-}
-.btn-ghost:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* ===== SCROLL-TRIGGERED REVEALS ===== */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* ===== SCROLL REVEALS ===== */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
 .reveal-delay-1 { transition-delay: 100ms; }
 .reveal-delay-2 { transition-delay: 200ms; }
 .reveal-delay-3 { transition-delay: 300ms; }
 .reveal-delay-4 { transition-delay: 400ms; }
 
 /* ===== HERO ANIMATION ===== */
-/* Cycle: 8s. Phases:
-   0-1s: scan line sweeps
-   1-2s: highlight 1 + annotation 1
-   2-3s: highlight 2 + annotation 2
-   3-4s: highlight 3 + annotation 3
-   4.5-5s: counter appears
-   5-6.5s: hold
-   6.5-8s: fade out
-*/
-
-@keyframes scan-line {
-  0% { transform: translateY(0px); opacity: 0; }
-  3% { opacity: 0.8; }
-  15% { transform: translateY(420px); opacity: 0.8; }
-  18% { opacity: 0; }
-  100% { opacity: 0; transform: translateY(420px); }
-}
-
-@keyframes highlight-1 {
-  0%, 12% { fill: transparent; background-color: transparent; }
-  18% { fill: var(--color-coral-100); background-color: var(--color-coral-100); }
-  82% { fill: var(--color-coral-100); background-color: var(--color-coral-100); }
-  88% { fill: transparent; background-color: transparent; }
-  100% { fill: transparent; background-color: transparent; }
-}
-
-@keyframes highlight-2 {
-  0%, 22% { fill: transparent; background-color: transparent; }
-  28% { fill: var(--color-yellow-100); background-color: var(--color-yellow-100); }
-  82% { fill: var(--color-yellow-100); background-color: var(--color-yellow-100); }
-  88% { fill: transparent; background-color: transparent; }
-  100% { fill: transparent; background-color: transparent; }
-}
-
-@keyframes highlight-3 {
-  0%, 32% { fill: transparent; background-color: transparent; }
-  38% { fill: var(--color-coral-100); background-color: var(--color-coral-100); }
-  82% { fill: var(--color-coral-100); background-color: var(--color-coral-100); }
-  88% { fill: transparent; background-color: transparent; }
-  100% { fill: transparent; background-color: transparent; }
-}
-
-@keyframes annotation-1 {
-  0%, 14% { opacity: 0; transform: translateY(4px); }
-  20% { opacity: 1; transform: translateY(0); }
-  82% { opacity: 1; }
-  88% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-@keyframes annotation-2 {
-  0%, 24% { opacity: 0; transform: translateY(4px); }
-  30% { opacity: 1; transform: translateY(0); }
-  82% { opacity: 1; }
-  88% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-@keyframes annotation-3 {
-  0%, 34% { opacity: 0; transform: translateY(4px); }
-  40% { opacity: 1; transform: translateY(0); }
-  82% { opacity: 1; }
-  88% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-@keyframes counter-appear {
-  0%, 50% { opacity: 0; transform: translateY(4px); }
-  58% { opacity: 1; transform: translateY(0); }
-  82% { opacity: 1; }
-  88% { opacity: 0; }
-  100% { opacity: 0; }
-}
+@keyframes scan-line { 0% { transform: translateY(0); opacity: 0; } 3% { opacity: 0.8; } 15% { transform: translateY(420px); opacity: 0.8; } 18% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes highlight-1 { 0%,12% { fill: transparent; } 18% { fill: var(--color-coral-100); } 82% { fill: var(--color-coral-100); } 88%,100% { fill: transparent; } }
+@keyframes highlight-2 { 0%,22% { fill: transparent; } 28% { fill: var(--color-yellow-100); } 82% { fill: var(--color-yellow-100); } 88%,100% { fill: transparent; } }
+@keyframes highlight-3 { 0%,32% { fill: transparent; } 38% { fill: var(--color-coral-100); } 82% { fill: var(--color-coral-100); } 88%,100% { fill: transparent; } }
+@keyframes annotation-1 { 0%,14% { opacity: 0; transform: translateY(4px); } 20% { opacity: 1; transform: translateY(0); } 82% { opacity: 1; } 88%,100% { opacity: 0; } }
+@keyframes annotation-2 { 0%,24% { opacity: 0; transform: translateY(4px); } 30% { opacity: 1; transform: translateY(0); } 82% { opacity: 1; } 88%,100% { opacity: 0; } }
+@keyframes annotation-3 { 0%,34% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; transform: translateY(0); } 82% { opacity: 1; } 88%,100% { opacity: 0; } }
+@keyframes counter-appear { 0%,50% { opacity: 0; transform: translateY(4px); } 58% { opacity: 1; transform: translateY(0); } 82% { opacity: 1; } 88%,100% { opacity: 0; } }
 
 .hero-scan-line { animation: scan-line 8s ease-out infinite; }
 .hero-highlight-1 { animation: highlight-1 8s ease-out infinite; }
@@ -381,30 +135,14 @@
 .hero-counter { animation: counter-appear 8s ease-out infinite; }
 
 /* ===== REVIEWS CAROUSEL ===== */
-@keyframes scroll-reviews {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.reviews-track {
-  animation: scroll-reviews 45s linear infinite;
-}
-.reviews-track:hover {
-  animation-play-state: paused;
-}
+@keyframes scroll-reviews { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.reviews-track { animation: scroll-reviews 45s linear infinite; }
+.reviews-track:hover { animation-play-state: paused; }
 
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
-  .hero-annotation-1, .hero-annotation-2, .hero-annotation-3 { opacity: 1; transform: none; }
-  .hero-counter { opacity: 1; transform: none; }
-  .hero-highlight-1, .hero-highlight-2, .hero-highlight-3 {
-    background-color: var(--color-coral-100) !important;
-    fill: var(--color-coral-100) !important;
-  }
+  .hero-annotation-1, .hero-annotation-2, .hero-annotation-3, .hero-counter { opacity: 1; transform: none; }
+  .hero-highlight-1, .hero-highlight-2, .hero-highlight-3 { fill: var(--color-coral-100) !important; }
 }

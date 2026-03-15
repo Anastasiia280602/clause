@@ -2,34 +2,35 @@
 // Hero section — Split-view: Document + Chat Panel
 ---
 
-<section class="bg-cream-50 min-h-[calc(100dvh-44px)] flex flex-col">
+<section class="min-h-[calc(100dvh-44px)] flex flex-col" style="background-color: var(--c-bg)">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-20 pb-4 lg:pt-24 lg:pb-6 flex-1 flex items-center">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
 
       <!-- Left: Text -->
       <div class="flex flex-col gap-6">
-        <p class="uppercase text-xs font-semibold tracking-widest text-gray-500">
+        <p class="uppercase text-xs font-semibold tracking-widest" style="color: var(--c-text-3)">
           Вторая пара глаз в каждом договоре
         </p>
 
-        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-burgundy-900">
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight" style="color: var(--c-text)">
           Не&nbsp;пропустите то, что&nbsp;стоит <span class="marker-highlight">миллионы</span>
         </h1>
 
-        <p class="text-lg text-gray-600 max-w-lg">
+        <p class="text-lg max-w-lg" style="color: var(--c-text-2)">
           Clause проверяет договоры прямо в&nbsp;Word: реквизиты, сроки, противоречия&nbsp;&mdash; до&nbsp;того, как&nbsp;они станут проблемой.
         </p>
 
         <div class="flex flex-wrap items-center gap-4 pt-2">
           <a
             href="#cta"
-            style="background-color:#FFC800;border:none;border-radius:4px 12px 5px 10px;transform:rotate(-0.3deg)" class="btn-cta inline-flex items-center px-8 py-3 text-base font-medium text-burgundy-900 transition-all hover:scale-[1.02]"
+            class="btn-cta inline-flex items-center px-8 py-3 text-base font-medium transition-all hover:scale-[1.02]"
           >
             Попробовать бесплатно
           </a>
           <a
             href="#features"
-            class="btn-ghost inline-flex items-center px-6 py-3 text-base font-medium text-burgundy-900 rounded-full transition-colors"
+            class="btn-ghost inline-flex items-center px-6 py-3 text-base font-medium rounded-full transition-colors"
+            style="color: var(--c-text)"
           >
             Как это работает
           </a>
@@ -45,7 +46,7 @@
           <svg viewBox="0 0 520 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto drop-shadow-xl">
 
             <!-- ========== WINDOW FRAME ========== -->
-            <rect x="2" y="2" width="516" height="396" rx="8" fill="var(--bg-surface)" stroke="currentColor" stroke-width="0.5" opacity="0.95"/>
+            <rect x="2" y="2" width="516" height="396" rx="8" fill="var(--c-surface)" stroke="currentColor" stroke-width="0.5" opacity="0.95"/>
 
             <!-- ========== TITLE BAR ========== -->
             <rect x="2" y="2" width="516" height="28" rx="8" class="hero-svg-titlebar" fill="#2B579A"/>
@@ -75,7 +76,7 @@
             <!-- Tabs -->
             <text x="18" y="44" font-size="8" fill="white" opacity="0.6" font-family="Segoe UI, sans-serif">Файл</text>
             <!-- Active tab -->
-            <rect x="44" y="30" width="56" height="20" fill="var(--bg-surface)" opacity="0.95"/>
+            <rect x="44" y="30" width="56" height="20" fill="var(--c-surface)" opacity="0.95"/>
             <text x="52" y="44" font-size="8" fill="#2B579A" font-weight="600" font-family="Segoe UI, sans-serif">Главная</text>
             <text x="112" y="44" font-size="8" fill="white" opacity="0.6" font-family="Segoe UI, sans-serif">Вставка</text>
             <text x="154" y="44" font-size="8" fill="white" opacity="0.6" font-family="Segoe UI, sans-serif">Макет</text>
@@ -86,12 +87,12 @@
             <line x1="2" y1="76" x2="518" y2="76" stroke="currentColor" stroke-width="0.5" opacity="0.12"/>
 
             <!-- Font selector -->
-            <rect x="12" y="55" width="58" height="16" rx="3" stroke="currentColor" stroke-width="0.6" opacity="0.2" fill="var(--bg-surface)"/>
+            <rect x="12" y="55" width="58" height="16" rx="3" stroke="currentColor" stroke-width="0.6" opacity="0.2" fill="var(--c-surface)"/>
             <text x="18" y="66" font-size="7.5" fill="currentColor" opacity="0.4" font-family="sans-serif">Calibri</text>
             <path d="M62 60l3 3.5-3 3.5" stroke="currentColor" stroke-width="0.6" opacity="0.25" fill="none"/>
 
             <!-- Font size -->
-            <rect x="75" y="55" width="22" height="16" rx="3" stroke="currentColor" stroke-width="0.6" opacity="0.2" fill="var(--bg-surface)"/>
+            <rect x="75" y="55" width="22" height="16" rx="3" stroke="currentColor" stroke-width="0.6" opacity="0.2" fill="var(--c-surface)"/>
             <text x="86" y="66" font-size="8" fill="currentColor" text-anchor="middle" opacity="0.4">11</text>
 
             <!-- Divider -->
@@ -117,7 +118,7 @@
             <!-- ========== DOCUMENT AREA (left: x=2 to x=314) ========== -->
 
             <!-- Page background -->
-            <rect x="2" y="76" width="312" height="322" fill="var(--bg-surface)"/>
+            <rect x="2" y="76" width="312" height="322" fill="var(--c-surface)"/>
 
             <!-- Subtle margin lines for document feel -->
             <line x1="18" y1="76" x2="18" y2="398" stroke="currentColor" stroke-width="0.3" opacity="0.04"/>
@@ -234,7 +235,7 @@
             </g>
 
             <!-- Chat input -->
-            <rect x="324" y="374" width="186" height="20" rx="10" stroke="currentColor" stroke-width="0.6" opacity="0.12" fill="var(--bg-surface)"/>
+            <rect x="324" y="374" width="186" height="20" rx="10" stroke="currentColor" stroke-width="0.6" opacity="0.12" fill="var(--c-surface)"/>
             <text x="336" y="387" font-size="7" fill="currentColor" opacity="0.2" font-family="sans-serif">Спросите о документе...</text>
             <!-- Send button -->
             <circle cx="500" cy="384" r="7" fill="var(--color-coral-500)" opacity="0.15"/>

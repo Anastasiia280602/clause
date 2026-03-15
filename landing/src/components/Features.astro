@@ -293,7 +293,7 @@ const svgs = [svg1, svg2, svg3]
 
 <section id="features" class="py-20 lg:py-32">
   <div class="mx-auto max-w-6xl px-6">
-    <h2 class="reveal font-display text-3xl lg:text-4xl font-bold text-burgundy-900 text-center mb-16 lg:mb-24">
+    <h2 class="reveal font-display text-3xl lg:text-4xl font-bold text-center mb-16 lg:mb-24" style="color: var(--c-text)">
       Как это работает
     </h2>
 
@@ -308,15 +308,16 @@ const svgs = [svg1, svg2, svg3]
             {/* Text block */}
             <div class:list={[isEven ? 'lg:order-last' : '']}>
               <!-- overline removed per feedback -->
-              <h3 class="font-display text-xl lg:text-2xl font-bold text-burgundy-900 mb-4">{scene.title}</h3>
-              <p class="text-gray-600 text-base leading-relaxed max-w-md">{scene.body}</p>
+              <h3 class="font-display text-xl lg:text-2xl font-bold mb-4" style="color: var(--c-text)">{scene.title}</h3>
+              <p class="text-base leading-relaxed max-w-md" style="color: var(--c-text-2)">{scene.body}</p>
             </div>
             {/* SVG illustration */}
             <div
               class:list={[
-                'reveal-delay-1 text-burgundy-900',
+                'reveal-delay-1',
                 isEven ? 'lg:order-first' : '',
               ]}
+              style="color: var(--c-text)"
               set:html={svgs[i]}
             />
           </div>
