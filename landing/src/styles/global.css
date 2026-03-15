@@ -58,22 +58,22 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-page: #1A0A15;
-  --bg-surface: #271520;
-  --bg-surface-hover: #321A28;
-  --bg-inverse: #1A0E18;
-  --text-primary: #F0E8EC;
-  --text-secondary: #B8A8B0;
-  --text-muted: #7A6872;
-  --text-inverse: #1A0A15;
-  --border-default: #3D2535;
-  --border-subtle: #2E1825;
+  --bg-page: #150A12;
+  --bg-surface: #2A1822;
+  --bg-surface-hover: #382230;
+  --bg-inverse: #100810;
+  --text-primary: #F2ECF0;
+  --text-secondary: #C0B0B8;
+  --text-muted: #887080;
+  --text-inverse: #150A12;
+  --border-default: #4A2E40;
+  --border-subtle: #352030;
   --shadow-color: rgba(0, 0, 0, 0.35);
 
   /* Override primitive tokens for dark */
-  --color-cream-50: #1A0A15;
-  --color-cream-100: #271520;
-  --color-cream-200: #3D2535;
+  --color-cream-50: #150A12;
+  --color-cream-100: #2A1822;
+  --color-cream-200: #4A2E40;
   --color-burgundy-900: #F0E8EC;
   --color-coral-100: #3A1520;
   --color-yellow-100: #332210;
@@ -137,13 +137,13 @@
 [data-theme="dark"] footer.bg-burgundy-900,
 [data-theme="dark"] #cta .bg-burgundy-900,
 [data-theme="dark"] .bg-burgundy-900:not(header .bg-burgundy-900) {
-  background-color: #1A0E18 !important;
+  background-color: #1E1018 !important;
 }
 [data-theme="dark"] .bg-yellow-100 {
   background-color: rgba(255, 200, 0, 0.12) !important;
 }
 [data-theme="dark"] .trust-bar {
-  background-color: #1A0E18 !important;
+  background-color: #1E1018 !important;
 }
 
 /* --- Text --- */
@@ -210,7 +210,7 @@
   background-color: #3A032D;
 }
 [data-theme="dark"] .pricing-pro-card {
-  background-color: #4A1D40 !important;
+  background-color: #552248 !important;
   box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
 }
 [data-theme="dark"] .pricing-pro-card .text-white {
