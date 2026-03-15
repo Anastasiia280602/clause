@@ -32,34 +32,37 @@
   --c-bg: #FAF7F2;
   --c-surface: #FFFFFF;
   --c-surface-hover: #F5F5F0;
-  --c-accent: #3A032D;       /* burgundy — headings, accent blocks, pro card */
-  --c-accent-subtle: #252030; /* used in dark for accent blocks */
-  --c-text: #1A1A17;
+  --c-accent: #3A032D;        /* burgundy — accent blocks, pro card, footer */
+  --c-heading: #3A032D;       /* burgundy — headings */
+  --c-text: #1A1A17;          /* body text */
   --c-text-2: #545450;
   --c-text-3: #A3A39A;
-  --c-text-4: #D4D4CC;       /* disabled/placeholder */
+  --c-text-4: #D4D4CC;
   --c-border: #E5E5E0;
   --c-border-subtle: #F3F3F0;
   --c-coral: #FE5537;
-  --c-yellow: #FFC800;
-  --c-yellow-hover: #FFD633;
+  --c-yellow: #E8B800;        /* softer yellow */
+  --c-yellow-hover: #F0C420;
+  --c-btn-text: #3A032D;      /* always dark text on yellow buttons */
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #141018;
-  --c-surface: #1E1A24;
-  --c-surface-hover: #28242E;
-  --c-accent: #2A2435;        /* lilac — accent blocks in dark */
-  --c-text: #EEEAF0;
-  --c-text-2: #B8B0C0;
-  --c-text-3: #807088;
-  --c-text-4: #504560;
-  --c-border: #383040;
-  --c-border-subtle: #2A2432;
+  --c-bg: #18101A;            /* dark with burgundy/purple tint */
+  --c-surface: #221828;
+  --c-surface-hover: #2C2030;
+  --c-accent: #2E1E30;        /* muted purple for accent blocks */
+  --c-heading: #F0E8EC;       /* light cream for headings */
+  --c-text: #E8E0E8;
+  --c-text-2: #B0A0B8;
+  --c-text-3: #786878;
+  --c-text-4: #504050;
+  --c-border: #3A2A3E;
+  --c-border-subtle: #2A1C2E;
   --c-coral: #FF6B4F;
-  --c-yellow: #FFC800;
-  --c-yellow-hover: #FFD633;
+  --c-yellow: #E8B800;
+  --c-yellow-hover: #F0C420;
+  --c-btn-text: #18101A;      /* dark text on yellow buttons in dark mode */
 }
 
 /* ===== BASE ===== */
@@ -88,7 +91,7 @@
 /* ===== BUTTONS ===== */
 .btn-cta {
   display: inline-flex; align-items: center;
-  background-color: var(--c-yellow); color: var(--c-bg);
+  background-color: var(--c-yellow); color: var(--c-btn-text);
   border: none; border-radius: 4px 12px 5px 10px;
   transform: rotate(-0.3deg);
   transition: transform 0.15s ease, background-color 0.15s ease;
@@ -104,7 +107,6 @@
 .accent-block-pro {
   background-color: var(--c-accent);
   color: #FFFFFF;
-  box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
 /* ===== SCROLL REVEALS ===== */

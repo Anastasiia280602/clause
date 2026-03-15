@@ -52,7 +52,7 @@ const tiers = [
 
 <section id="pricing" class="py-20 lg:py-32 reveal">
   <div class="max-w-5xl mx-auto px-6">
-    <h2 class="font-display text-3xl lg:text-4xl text-center font-bold mb-12" style="color: var(--c-text)">
+    <h2 class="font-display text-3xl lg:text-4xl text-center font-bold mb-12" style="color: var(--c-heading)">
       Тарифы
     </h2>
 
@@ -74,7 +74,7 @@ const tiers = [
             </span>
           )}
 
-          <p class="font-semibold text-base" style={tier.recommended ? "color: #FFFFFF" : "color: var(--c-text)"}>
+          <p class="font-semibold text-base" style={tier.recommended ? "color: #FFFFFF" : "color: var(--c-heading)"}>
             {tier.name}
           </p>
           <p class="text-sm mt-1" style={tier.recommended ? "color: rgba(255,255,255,0.6)" : "color: var(--c-text-3)"}>
@@ -82,7 +82,7 @@ const tiers = [
           </p>
 
           <div class="mt-4">
-            <span class="font-display text-4xl font-bold" style={tier.recommended ? "color: #FFFFFF" : "color: var(--c-text)"}>
+            <span class="font-display text-4xl font-bold" style={tier.recommended ? "color: #FFFFFF" : "color: var(--c-heading)"}>
               {tier.price}
             </span>
             <span class="text-sm ml-0.5" style={tier.recommended ? "color: rgba(255,255,255,0.6)" : "color: var(--c-text-4)"}>
@@ -112,7 +112,7 @@ const tiers = [
           </ul>
 
           {tier.recommended ? (
-            <button class="btn-cta w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer hover:scale-[1.02]">
+            <button class="btn-cta w-full mt-6 py-2.5 justify-center text-sm font-semibold transition cursor-pointer hover:scale-[1.02]">
               {tier.cta}
             </button>
           ) : (
@@ -128,7 +128,7 @@ const tiers = [
     <!-- Enterprise — separate row -->
     <div class="mt-6 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6" style="background-color: var(--c-surface); border: 1px solid var(--c-border)">
       <div>
-        <p class="font-semibold text-lg" style="color: var(--c-text)">Enterprise</p>
+        <p class="font-semibold text-lg" style="color: var(--c-heading)">Enterprise</p>
         <p class="text-sm mt-1" style="color: var(--c-text-3)">Для команд от 10 юристов. Без лимитов, SLA, интеграция с CRM, выделенная поддержка.</p>
       </div>
       <a
