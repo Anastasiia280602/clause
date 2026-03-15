@@ -52,7 +52,7 @@
   --c-surface: #221828;
   --c-surface-hover: #2C2030;
   --c-accent: #3A032D;        /* SAME as light — not remapped */
-  --c-heading: #3A032D;       /* SAME as light — not remapped */
+  --c-heading: #E8E0E8;       /* light — readable on dark bg */
   --c-text: #E8E0E8;
   --c-text-2: #B0A0B8;
   --c-text-3: #786878;
