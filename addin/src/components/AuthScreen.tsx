@@ -9,6 +9,16 @@ interface AuthScreenProps {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function getPasswordStrength(pw: string): "weak" | "medium" | "strong" {
+  const hasNumber = /\d/.test(pw);
+  const hasMixed = /[a-z]/.test(pw) && /[A-Z]/.test(pw);
+  if (pw.length >= 12 && hasNumber && hasMixed) return "strong";
+  if (pw.length >= 8 && hasNumber) return "medium";
+  return "weak";
+}
+
+const strengthLabels = { weak: "Слабый", medium: "Средний", strong: "Надёжный" } as const;
+
 export function AuthScreen({ onLogin, onEmailAuth }: AuthScreenProps) {
   const [newsletter, setNewsletter] = useState(true);
   const [email, setEmail] = useState("");
@@ -92,6 +102,15 @@ export function AuthScreen({ onLogin, onEmailAuth }: AuthScreenProps) {
               </button>
             </div>
             {password.length > 0 && password.length < 8 && <div className="auth-input__hint">Минимум 8 символов</div>}
+            {isSignUp && password.length > 0 && (() => {
+              const strength = getPasswordStrength(password);
+              return (
+                <div className="password-strength-row">
+                  <div className={`password-strength password-strength--${strength}`} />
+                  <span className={`password-strength-label password-strength-label--${strength}`}>{strengthLabels[strength]}</span>
+                </div>
+              );
+            })()}
           </div>
           <button type="submit" className="auth-btn auth-btn--primary" disabled={loading}>
             {loading ? <span className="auth-btn__spinner" /> : isSignUp ? "Создать аккаунт" : "Войти"}

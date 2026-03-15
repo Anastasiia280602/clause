@@ -8,6 +8,7 @@ import { LoadingScreen } from "./components/LoadingScreen";
 import { MessageList } from "./components/MessageList";
 import { SuggestedPrompts } from "./components/SuggestedPrompts";
 import { Toast } from "./components/Toast";
+import { VerifyScreen } from "./components/VerifyScreen";
 import { useAuth } from "./hooks/useAuth";
 import { useChat } from "./hooks/useChat";
 import { useDocumentHash } from "./hooks/useDocumentHash";
@@ -16,10 +17,32 @@ import { useTheme } from "./hooks/useTheme";
 export function App() {
   const { user, isLoading: isAuthLoading, login, loginWithEmail, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [verifyEmail, setVerifyEmail] = useState("");
 
   const isLoginRoute = window.location.pathname.startsWith('/login');
 
   if (isAuthLoading) return <LoadingScreen />;
+
+  const handleEmailAuth = (data: { accessToken: string; refreshToken: string; user?: { id: string; email: string; name: string | null; avatarUrl: string | null }; requiresVerification?: boolean }) => {
+    loginWithEmail(data);
+    if (data.requiresVerification) {
+      setNeedsVerification(true);
+      setVerifyEmail(data.user?.email || "");
+    }
+  };
+
+  // Show verify screen
+  if (needsVerification && user) {
+    const token = localStorage.getItem("clause-access-token") || "";
+    return (
+      <VerifyScreen
+        email={verifyEmail || user.email}
+        accessToken={token}
+        onVerified={() => setNeedsVerification(false)}
+      />
+    );
+  }
 
   // /login route: show auth if not logged in, redirect to /addin if logged in
   if (isLoginRoute) {
@@ -27,11 +50,11 @@ export function App() {
       window.location.href = '/addin/';
       return <LoadingScreen />;
     }
-    return <AuthScreen onLogin={login} onEmailAuth={loginWithEmail} />;
+    return <AuthScreen onLogin={login} onEmailAuth={handleEmailAuth} />;
   }
 
   // Normal add-in flow
-  if (!user) return <AuthScreen onLogin={login} onEmailAuth={loginWithEmail} />;
+  if (!user) return <AuthScreen onLogin={login} onEmailAuth={handleEmailAuth} />;
 
   return <AuthenticatedApp user={user} logout={logout} theme={theme} toggleTheme={toggleTheme} />;
 }
