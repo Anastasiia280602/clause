@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const API_BASE = "";
+import { API_BASE } from "../config.js";
 
 interface AuthScreenProps {
   onLogin: (provider: "yandex" | "google" | "email") => void;
@@ -73,15 +73,15 @@ export function AuthScreen({ onLogin, onEmailAuth }: AuthScreenProps) {
 
         <form className="auth-screen__form" onSubmit={handleSubmit}>
           {isSignUp && (
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Имя" className="auth-input" disabled={loading} required />
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Имя" className="auth-input" disabled={loading} required autoComplete="name" />
           )}
           <div className="auth-field">
-            <input ref={emailRef} type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} onBlur={() => setEmailTouched(true)} placeholder="Email" className={`auth-input ${emailError ? "auth-input--error" : ""}`} disabled={loading} required />
+            <input ref={emailRef} type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} onBlur={() => setEmailTouched(true)} placeholder="Email" className={`auth-input ${emailError ? "auth-input--error" : ""}`} disabled={loading} required autoComplete="email" />
             {emailError && <div className="auth-input__hint auth-input__hint--error">{emailError}</div>}
           </div>
           <div className="auth-field">
             <div className="auth-input-wrapper">
-              <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} placeholder="Пароль" className="auth-input auth-input--with-toggle" disabled={loading} required />
+              <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} placeholder="Пароль" className="auth-input auth-input--with-toggle" disabled={loading} required autoComplete={isSignUp ? "new-password" : "current-password"} />
               <button type="button" className="auth-input__toggle" onClick={() => setShowPassword(!showPassword)} tabIndex={-1}>
                 {showPassword ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>}
               </button>

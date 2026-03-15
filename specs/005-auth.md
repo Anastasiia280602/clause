@@ -1,45 +1,76 @@
 # Авторизация
 
-> Статус: `ready`
+> Статус: `in-progress`
 
 ## Контекст
 
-Единая система авторизации для add-in и лендинга. Долгоживущая сессия — пользователь логинится один раз и не должен делать это повторно при каждом запуске Word. OAuth через Яндекс и Google.
+Единая система авторизации для Word Add-in (`app.getclause.ru/addin`) и веб-приложения (`app.getclause.ru`). Долгоживущая сессия — пользователь логинится один раз и не должен делать это повторно при каждом запуске Word.
+
+## Архитектура
+
+```
+app.getclause.ru/login     — веб-логин (React SPA)
+app.getclause.ru/addin     — Word Add-in (тот же React, другой layout)
+api.getclause.ru            — Fastify backend (auth + chat API)
+getclause.ru                — Astro лендинг (кнопка "Вход" → app.getclause.ru/login)
+```
 
 ## Требования
 
 ### Функциональные
-- [ ] OAuth авторизация: Яндекс ID + Google
-- [ ] Долгоживущий refresh token (90 дней) — сессия живёт между перезапусками Word
-- [ ] Access token (1 час) + автоматический refresh
-- [ ] JWT в каждом API запросе (Authorization: Bearer)
-- [ ] Middleware на backend: проверка JWT, отклонение без токена
-- [ ] Экран авторизации в add-in (перед чатом)
-- [ ] Экран авторизации на лендинге (личный кабинет)
-- [ ] Выход (инвалидация refresh token)
-- [ ] Галочка согласия на рассылку при первом входе (включена по умолчанию, мелкий текст)
+- [x] OAuth авторизация: Яндекс ID + Google
+- [x] Email/password регистрация + логин
+- [x] Долгоживущий refresh token (90 дней)
+- [x] Access token (1 час) + автоматический refresh
+- [ ] JWT в каждом API запросе (Authorization: Bearer) — **chat routes не защищены**
+- [x] Auth middleware на backend
+- [x] Экран авторизации в add-in
+- [ ] Экран авторизации на лендинге / app.getclause.ru
+- [x] Выход (инвалидация refresh token)
+- [x] Галочка согласия на рассылку
+
+### Безопасность (из аудита)
+- [ ] Auth middleware на ВСЕ chat routes (сейчас полностью открыты)
+- [ ] CORS: ограничить origin до app.getclause.ru и getclause.ru
+- [ ] Rate limiting: /login (5/мин), /register (3/мин), /refresh (10/мин)
+- [ ] Refresh token lookup по userId + tokenId, не O(N) bcrypt scan
+- [ ] postMessage: указать конкретный origin вместо '*'
+- [ ] JWT verify: указать algorithms: ["HS256"]
+- [ ] Очистка expired authSessions и refreshTokens (cron или TTL)
+- [ ] Валидация email формата (regex)
+- [ ] Index на refreshTokens.userId и users(provider, providerId)
+
+### Frontend (из аудита)
+- [ ] Убрать hardcoded API_BASE="" из AuthScreen.tsx, использовать config.ts
+- [ ] Передавать Authorization header в useChat.ts
+- [ ] 401 interceptor: auto-refresh или redirect на логин
+- [ ] autocomplete атрибуты на инпутах
+- [ ] Visible labels (не placeholder-only)
+- [ ] Лого v2 + dark mode switching
+- [ ] Кнопка в стиле btn-cta (жёлтый маркер)
 
 ### Граничные случаи
-- [ ] Истёкший access token → автоматический refresh (прозрачно для пользователя)
-- [ ] Истёкший refresh token → редирект на логин
-- [ ] Первый вход через OAuth → автоматическая регистрация
-- [ ] Несколько устройств → каждое имеет свой refresh token
-- [ ] Закрытие/открытие Word → сессия сохраняется (localStorage)
+- [x] Истёкший access token → автоматический refresh
+- [ ] Истёкший refresh token → redirect на логин (нет interceptor)
+- [x] Первый вход через OAuth → автоматическая регистрация
+- [x] Несколько устройств → каждое имеет свой refresh token
+- [x] Закрытие/открытие Word → сессия сохраняется (localStorage)
 
 ## Решения
 
-- **OAuth провайдеры**: Яндекс ID + Google (покрывают 95%+ аудитории РФ)
-- **JWT**: access token (1 час) + refresh token (90 дней)
-- **Хранение токенов (add-in)**: localStorage (живёт между сессиями Word)
-- **Хранение токенов (лендинг)**: httpOnly cookie для refresh, localStorage для access
-- **БД**: таблицы `users`, `refresh_tokens` в PostgreSQL
-- **Рассылка**: галочка "Получать полезные материалы и обновления" — включена по умолчанию, текст мелкий но читаемый
-- **Email/password (потом)**: как fallback, не приоритет на MVP
+- **OAuth**: Яндекс ID + Google
+- **JWT**: access (1ч) + refresh (90д), HS256, secret из env
+- **Хранение (add-in)**: localStorage
+- **БД**: users, refresh_tokens в PostgreSQL
+- **Домен**: app.getclause.ru для всего приложения
+- **API**: api.getclause.ru (или app.getclause.ru/api)
 
 ## Критерии приёмки
 
-- [ ] OAuth через Яндекс и Google работает
-- [ ] Сессия живёт 90 дней без повторного логина
-- [ ] Add-in показывает экран авторизации только при первом входе
-- [ ] После перезапуска Word авторизация сохраняется
-- [ ] Галочка рассылки сохраняется в профиле пользователя
+- [ ] Все chat routes защищены auth middleware
+- [ ] CORS ограничен
+- [ ] Rate limiting на auth endpoints
+- [ ] Frontend передаёт token в API
+- [ ] 401 → auto-refresh → retry или logout
+- [ ] Auth UI соответствует design system (жёлтый маркер, Lora, лого v2)
+- [ ] Работает на app.getclause.ru и в Word Add-in

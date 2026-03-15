@@ -14,7 +14,9 @@ export async function authMiddleware(request: FastifyRequest, reply: FastifyRepl
   }
   const token = auth.slice(7);
   try {
-    const payload = jwt.verify(token, process.env["JWT_SECRET"]!) as { userId: string; email: string };
+    const secret = process.env["JWT_SECRET"];
+    if (!secret) throw new Error("JWT_SECRET environment variable is required");
+    const payload = jwt.verify(token, secret, { algorithms: ["HS256"] }) as { userId: string; email: string };
     request.user = payload;
   } catch {
     return reply.status(401).send({ error: "Невалидный или истёкший токен" });

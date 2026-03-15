@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, timestamp, uuid, jsonb, integer, pgEnum } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp, uuid, jsonb, integer, pgEnum, index } from "drizzle-orm/pg-core";
 
 // ── Auth ────────────────────────────────────────────
 
@@ -16,7 +16,9 @@ export const users = pgTable("users", {
   newsletterConsent: boolean("newsletter_consent").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-});
+}, (table) => [
+  index("users_provider_idx").on(table.provider, table.providerId),
+]);
 
 export const refreshTokens = pgTable("refresh_tokens", {
   id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -24,7 +26,9 @@ export const refreshTokens = pgTable("refresh_tokens", {
   tokenHash: text("token_hash").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [
+  index("refresh_tokens_user_id_idx").on(table.userId),
+]);
 
 export const authSessions = pgTable("auth_sessions", {
   id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),

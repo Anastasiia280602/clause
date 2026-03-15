@@ -80,7 +80,14 @@ export function useAuth(): AuthState {
     }
 
     init();
-    return () => { cancelled = true; };
+
+    // Listen for forced logout from authFetch 401 handler
+    const handleForcedLogout = () => {
+      setUser(null);
+    };
+    window.addEventListener("clause-logout", handleForcedLogout);
+
+    return () => { cancelled = true; window.removeEventListener("clause-logout", handleForcedLogout); };
   }, []);
 
   const login = useCallback(async (provider: "yandex" | "google" | "email") => {

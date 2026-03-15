@@ -7,7 +7,11 @@ async function main() {
   const app = Fastify({ logger: true });
 
   await app.register(cors, {
-    origin: true,
+    origin: [
+      'https://getclause.ru',
+      'https://app.getclause.ru',
+      /^https?:\/\/localhost(:\d+)?$/,
+    ],
     credentials: true,
   });
   await app.register(authRoutes);

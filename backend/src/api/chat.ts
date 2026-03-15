@@ -6,6 +6,7 @@ import { eq, asc } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { sessions, messages } from "../db/schema.js";
 import { handleMessage, type ChatMessage } from "../agent/agent.js";
+import { authMiddleware } from "./middleware/auth.js";
 
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -44,6 +45,8 @@ function extractTitle(markdown: string, fallbackFilename: string): string {
 // ── Plugin ───────────────────────────────────────────────────────────────────
 
 export async function chatRoutes(app: FastifyInstance) {
+  app.addHook('preHandler', authMiddleware);
+
   await app.register(multipart, {
     limits: {
       fileSize: 50 * 1024 * 1024, // 50 MB
@@ -101,6 +104,7 @@ export async function chatRoutes(app: FastifyInstance) {
 
     await getDb().insert(sessions).values({
       id: sessionId,
+      userId: request.user!.userId,
       documentText,
       documentTitle,
     });
@@ -152,12 +156,15 @@ export async function chatRoutes(app: FastifyInstance) {
       });
 
       // Set up SSE with CORS headers (writeHead bypasses Fastify CORS plugin)
-      const origin = request.headers.origin || "*";
+      const allowedOrigins = ['https://getclause.ru', 'https://app.getclause.ru'];
+      const requestOrigin = request.headers.origin || "";
+      const isLocalhost = /^https?:\/\/localhost(:\d+)?$/.test(requestOrigin);
+      const corsOrigin = allowedOrigins.includes(requestOrigin) || isLocalhost ? requestOrigin : allowedOrigins[1];
       reply.raw.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
-        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Origin": corsOrigin,
         "Access-Control-Allow-Credentials": "true",
       });
 
