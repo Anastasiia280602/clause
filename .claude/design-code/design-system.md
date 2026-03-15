@@ -1,944 +1,458 @@
-# Clause Design System
+# Clause Landing — Design System
 
-> Дизайн-система для юридического AI-ассистента в Word Add-in (320px task pane) и лендинга.
->
-> **Референсы**: Claude (типографика, иконки, UI-паттерны) + Rows.com (цвета)
-
-## Философия
-
-Тёплый, органичный, профессиональный. Не холодный корпоративный SaaS, а уютный инструмент, которому доверяешь. Бумажно-документный feel через кремовые фоны. Уверенный, но дружелюбный тон.
-
-> **Claude brand DNA** (по Geist / Anthropic): шрифты Styrene (sans) + Tiempos (serif) от Commercial Type и Klim Type Foundry — "technically refined and charmingly quirky". Иллюстрации hand-drawn, подчёркивающие human-centered подход. Тёплые цвета вместо холодной tech-эстетики. "The spark" — hand-illustrated asterisk, статичный при ожидании, анимированный при ответе.
->
-> Мы НЕ копируем Claude, а вдохновляемся подходом: serif для display, sans для UI, тёплые цвета, органичные формы. Цвета берём из Rows.com.
+Извлечено из кода 2026-03-15. Источник истины: `landing/src/styles/global.css` + компоненты.
 
 ---
 
 ## 1. Цветовая палитра
 
-### Primitive Tokens
+### Design Tokens (`@theme` block в global.css)
 
-```css
-/* Burgundy scale (из Rows) */
---color-burgundy-900: #3A032D;
---color-burgundy-800: #4D0A3D;
---color-burgundy-700: #61124D;
---color-burgundy-100: #F5E6F0;
+| Token | Значение |
+|---|---|
+| `--color-burgundy-900` | `#3A032D` |
+| `--color-coral-500` | `#FE5537` |
+| `--color-coral-100` | `#FFE8E3` |
+| `--color-yellow-500` | `#FFE066` |
+| `--color-yellow-400` | `#FFD633` |
+| `--color-yellow-100` | `#FFF5CC` |
+| `--color-cream-50` | `#FAF7F2` |
 
-/* Coral scale (из Rows) */
---color-coral-500: #FE5537;
---color-coral-600: #E54A2F;
---color-coral-400: #FF7A62;
---color-coral-100: #FFE8E3;
+### Семантические переменные (CSS custom properties)
 
-/* Yellow scale (из Rows) */
---color-yellow-500: #FFC800;
---color-yellow-400: #FFD633;
---color-yellow-100: #FFF5CC;
+| Переменная | Light (`:root`) | Dark (`[data-theme="dark"]`) | Назначение |
+|---|---|---|---|
+| `--c-bg` | `#FAF7F2` | `#18101A` | Фон страницы |
+| `--c-surface` | `#FFFFFF` | `#221828` | Карточки, поверхности |
+| `--c-accent` | `#3A032D` | `#3A032D` (без изменений) | Accent-блоки: TrustBar, CTA, Pricing Pro, Footer |
+| `--c-heading` | `#3A032D` | `#E8E0E8` | Заголовки |
+| `--c-text` | `#1A1A17` | `#E8E0E8` | Основной текст |
+| `--c-text-2` | `#545450` | `#B0A0B8` | Вторичный текст (описания) |
+| `--c-text-3` | `#A3A39A` | `#786878` | Третичный (overline, роли в отзывах) |
+| `--c-text-4` | `#D4D4CC` | `#504050` | Четвертичный (неактивные фичи в тарифах) |
+| `--c-border` | `#E5E5E0` | `#3A2A3E` | Границы карточек, разделители |
+| `--c-border-subtle` | `#F3F3F0` | `#2A1C2E` | Тонкие разделители внутри карточек |
+| `--c-coral` | `#FE5537` | `#FF6B4F` | Акцент (чекмарки в тарифах) |
+| `--c-yellow` | `#FFE066` | `#FFE066` (без изменений) | Кнопки CTA, бейдж "Популярный" |
+| `--c-yellow-hover` | `#FFE88A` | `#FFE88A` (без изменений) | (определена, но не используется в CSS) |
+| `--c-btn-text` | `#3A032D` | `#18101A` | Текст на жёлтых кнопках |
 
-/* Cream / Neutral warm scale */
---color-cream-50: #FAF7F2;
---color-cream-100: #F3EBDD;
---color-cream-200: #E8DCC8;
+### Что НЕ меняется при переключении темы
+- `--c-accent` остаётся `#3A032D` — accent-блоки всегда бургунди
+- `--c-yellow` / `--c-yellow-hover` — кнопки всегда жёлтые
+- Все accent-block секции (TrustBar, CTA, Footer, Pricing Pro) — фиксированный стиль
 
-/* Neutral scale */
---color-white: #FFFFFF;
---color-gray-50: #FAFAF8;
---color-gray-100: #F3F3F0;
---color-gray-200: #E5E5E0;
---color-gray-300: #D4D4CC;
---color-gray-400: #A3A39A;
---color-gray-500: #737370;
---color-gray-600: #545450;
---color-gray-700: #3D3D3A;
---color-gray-800: #272724;
---color-gray-900: #1A1A17;
-
-/* Status */
---color-green-500: #22C55E;
---color-red-500: #EF4444;
-```
-
-### Semantic Tokens
-
-```css
-/* Backgrounds */
---bg-primary: var(--color-cream-50);      /* основной фон — тёплый кремовый */
---bg-secondary: var(--color-cream-100);   /* секции, карточки на фоне */
---bg-surface: var(--color-white);         /* карточки, инпуты, чат-баблы */
---bg-inverse: var(--color-burgundy-900);  /* тёмные секции, футер */
---bg-subtle: var(--color-gray-50);        /* hover-состояния */
-
-/* Text */
---text-primary: var(--color-gray-900);
---text-secondary: var(--color-gray-600);
---text-muted: var(--color-gray-400);
---text-inverse: var(--color-white);
---text-brand: var(--color-burgundy-900);
-
-/* Accent / Interactive */
---color-accent: var(--color-coral-500);         /* CTA, ссылки, активные элементы */
---color-accent-hover: var(--color-coral-600);
---color-accent-subtle: var(--color-coral-100);  /* фон для акцентных badge */
---color-highlight: var(--color-yellow-500);     /* выделения, бейджи, рекомендации */
---color-highlight-subtle: var(--color-yellow-100);
-
-/* Borders */
---border-primary: var(--color-gray-200);
---border-secondary: var(--color-gray-100);
---border-focus: var(--color-coral-500);
-
-/* Status */
---color-success: var(--color-green-500);
---color-error: var(--color-red-500);
-```
-
-### Component Tokens
-
-```css
-/* Chat */
---chat-bg: var(--bg-primary);
---chat-bubble-user-bg: var(--color-burgundy-900);
---chat-bubble-user-text: var(--text-inverse);
---chat-bubble-ai-bg: var(--bg-surface);
---chat-bubble-ai-text: var(--text-primary);
---chat-bubble-ai-border: var(--border-secondary);
---chat-input-bg: var(--bg-surface);
---chat-input-border: var(--border-primary);
---chat-input-focus-border: var(--border-focus);
-
-/* Buttons */
---button-primary-bg: var(--color-accent);
---button-primary-text: var(--text-inverse);
---button-primary-hover: var(--color-accent-hover);
---button-secondary-bg: transparent;
---button-secondary-text: var(--text-brand);
---button-secondary-border: var(--border-primary);
-
-/* Cards */
---card-bg: var(--bg-surface);
---card-border: var(--border-secondary);
---card-radius: var(--radius-lg);
-```
+### Дополнительные цвета в SVG-иллюстрациях (Features)
+- `#22C55E` — зелёные галочки (ОК) в таблице проверки реквизитов
+- `#B8860B` — текст "Средний" риск (жёлтая метка)
+- `#92750a` — текст "Штраф без ограничения" в Hero SVG
 
 ---
 
 ## 2. Типографика
 
-### Референс: Claude typography
-
-Claude использует **Tiempos Text** (serif, Klim Type Foundry) для чата и body, **Styrene** (sans-serif, Commercial Type) для UI-элементов. Оба — коммерческие. Мы используем бесплатные аналоги, сохраняющие тот же характер.
-
 ### Шрифты
 
-```css
---font-display: 'Source Serif 4', 'Georgia', serif;
---font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
---font-chat: 'Source Serif 4', 'Georgia', serif;  /* serif в чате как у Claude */
---font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+| Роль | CSS-переменная | Значение | Фоллбэки |
+|---|---|---|---|
+| Display (заголовки) | `--font-display` | `Lora` | `Georgia`, `serif` |
+| Body (текст) | `--font-body` | `Inter` | `-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `sans-serif` |
+
+### Google Fonts URL
+
+```
+https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap&subset=cyrillic
 ```
 
-> **Source Serif 4** (Google Fonts) — бесплатный аналог Tiempos: тёплый, гуманистичный serif. Для display-заголовков и чат-сообщений.
-> **Inter** (Google Fonts) — бесплатный аналог Styrene: чистый геометрический sans-serif. Для UI-элементов, labels, навигации.
-> **Стратегия**: serif в чате (как Claude) создаёт ощущение документа/юридического текста. Sans-serif для chrome/UI.
+### Размеры (Tailwind-классы, извлечённые из компонентов)
 
-### Шкала размеров
+| Элемент | Классы | Компонент |
+|---|---|---|
+| Hero overline | `text-xs font-semibold tracking-widest uppercase` | Hero |
+| Hero h1 | `text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight` | Hero |
+| Hero body | `text-lg` | Hero |
+| Секционные h2 | `text-3xl lg:text-4xl font-bold` | Features, Reviews, Pricing, FAQ, CTA |
+| Features h3 | `text-xl lg:text-2xl font-bold` | Features |
+| Features body | `text-base leading-relaxed` | Features |
+| Nav links (desktop) | `text-sm font-medium` | Header |
+| Nav links (mobile) | `text-base font-medium` | Header |
+| Review quote | `text-base leading-relaxed` (font-display) | Reviews |
+| Review name | `text-sm font-medium` | Reviews |
+| Review role | `text-xs` | Reviews |
+| Pricing tier name | `text-base font-semibold` | Pricing |
+| Pricing price | `text-4xl font-bold` (font-display) | Pricing |
+| Trust bar items | `text-sm` | TrustBar |
+| FAQ question | `font-medium` (inherits base size) | FAQ |
+| FAQ answer | `text-base leading-relaxed` | FAQ |
+| Footer text | `text-sm` | Footer |
+| Footer headings | `text-sm font-semibold uppercase tracking-wider` | Footer |
 
-```css
---text-xs: 0.75rem;     /* 12px — timestamps, captions */
---text-sm: 0.875rem;    /* 14px — secondary text, labels */
---text-base: 1rem;      /* 16px — body, chat messages */
---text-lg: 1.125rem;    /* 18px — subheadings */
---text-xl: 1.25rem;     /* 20px — page titles в task pane */
---text-2xl: 1.5rem;     /* 24px — landing section heads */
---text-3xl: 2rem;       /* 32px — landing hero */
---text-4xl: 2.5rem;     /* 40px — landing hero large */
---text-5xl: 3rem;       /* 48px — landing hero XL */
-```
-
-### Line Heights
-
-```css
---leading-tight: 1.2;    /* заголовки */
---leading-normal: 1.5;   /* body text */
---leading-relaxed: 1.65; /* длинные тексты, чат */
-```
-
-### Font Weights
-
-```css
---font-regular: 400;
---font-medium: 500;
---font-semibold: 600;
---font-bold: 700;
-```
-
-### Применение
-
-| Элемент | Шрифт | Размер | Weight | Line Height |
-|---------|-------|--------|--------|-------------|
-| Лендинг hero | display | text-5xl | bold | tight |
-| Лендинг секция | display | text-2xl | semibold | tight |
-| Task pane заголовок | body | text-xl | semibold | tight |
-| Body text | body | text-base | regular | normal |
-| Chat message (AI) | chat (serif) | text-base | regular | relaxed |
-| Chat message (user) | body | text-base | regular | normal |
-| Label | body | text-sm | medium | normal |
-| Caption / timestamp | body | text-xs | regular | normal |
-| Section overline | body | text-xs | semibold | normal + `letter-spacing: 0.05em; text-transform: uppercase` |
-| Code | mono | text-sm | regular | relaxed |
+### Использование font-display vs font-body
+- `font-display` (Lora): Hero h1, секционные h2, Features h3, Pricing price, Review quotes, FAQ questions
+- `font-body` (Inter): всё остальное (body по умолчанию через `body { font-family: var(--font-body) }`)
 
 ---
 
-## 3. Spacing
+## 3. Кнопки
 
-8px grid. Для 320px task pane — padding 12-16px, оставляя ~288-296px контента.
+### `.btn-cta` — Основная CTA-кнопка
+
+Жёлтая маркерная подсветка через SVG-фон:
 
 ```css
---space-0: 0;
---space-0.5: 0.125rem;  /* 2px */
---space-1: 0.25rem;     /* 4px */
---space-1.5: 0.375rem;  /* 6px */
---space-2: 0.5rem;      /* 8px */
---space-3: 0.75rem;     /* 12px */
---space-4: 1rem;        /* 16px */
---space-5: 1.25rem;     /* 20px */
---space-6: 1.5rem;      /* 24px */
---space-8: 2rem;        /* 32px */
---space-10: 2.5rem;     /* 40px */
---space-12: 3rem;       /* 48px */
---space-16: 4rem;       /* 64px */
---space-20: 5rem;       /* 80px */
---space-24: 6rem;       /* 96px */
+.btn-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative;
+  background: none;
+  color: var(--c-btn-text);    /* #3A032D light / #18101A dark */
+  border: none;
+  padding: 1rem 2.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  z-index: 1;
+}
+.btn-cta::before {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  z-index: -1;
+  background: url('/highlight.svg') no-repeat center / 100% 100%;
+}
+.btn-cta:hover { transform: scale(1.03); }
 ```
 
-### Применение
+`highlight.svg` — рукописная жёлтая (`#FFE066`) маркерная фигура, viewBox `0 0 806 186`.
 
-| Контекст | Значение |
-|----------|----------|
-| Task pane padding (horizontal) | space-3 (12px) или space-4 (16px) |
-| Между сообщениями чата | space-3 (12px) |
-| Padding внутри чат-бабла | space-3 h / space-2 v |
-| Между секциями (task pane) | space-6 (24px) |
-| Между секциями (landing) | space-16–space-24 |
-| Gap между мелкими элементами | space-2 (8px) |
-| Input padding | space-3 h / space-2.5 v |
+### `.btn-ghost` — Вторичная кнопка
+
+```css
+.btn-ghost { border: none; background: none; cursor: pointer; }
+.btn-ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
+```
+
+Цвет текста задаётся inline: `color: var(--c-text)`.
+
+### Все экземпляры кнопок
+
+| Компонент | Тип | Текст | Дополнительные классы |
+|---|---|---|---|
+| Header (desktop) | btn-cta | Попробовать | `px-5 py-2 text-sm` |
+| Header (mobile) | btn-cta | Попробовать | `px-5 py-3 text-sm` |
+| Hero | btn-cta | Попробовать бесплатно | `px-8 py-3 text-base` |
+| Hero | btn-ghost | Как это работает | `px-6 py-3 text-base rounded-full` |
+| CTA section | btn-cta | Попробовать бесплатно | `px-8 py-3.5 text-lg` |
+| Pricing Pro | btn-cta | Подключить | `w-full py-2.5 text-sm font-semibold` |
+| Pricing (остальные) | btn-ghost | Начать бесплатно / Подключить | `w-full py-2.5 text-sm font-semibold` |
+| Pricing Enterprise | btn-ghost (as `<a>`) | Связаться с нами | `px-6 py-2.5 text-sm font-semibold` |
 
 ---
 
-## 4. Border Radius
+## 4. Логотип
 
-```css
---radius-none: 0;
---radius-sm: 0.25rem;   /* 4px — мелкие элементы */
---radius-md: 0.5rem;    /* 8px — кнопки, инпуты */
---radius-lg: 0.75rem;   /* 12px — карточки, баблы */
---radius-xl: 1rem;      /* 16px — модалки */
---radius-2xl: 1.5rem;   /* 24px — большие карточки landing */
---radius-full: 9999px;  /* pill-кнопки, badge */
-```
+### Файлы в `landing/public/`
 
-### Применение
+| Файл | Описание | Marker fill | Text fill |
+|---|---|---|---|
+| `logo-full-v2.svg` | Светлый логотип (для светлой темы) | `#FFE066` (жёлтый) | `#3A032D` (бургунди) |
+| `logo-full-dark-v2.svg` | Тёмный логотип (для тёмной темы и accent-блоков) | `#3A032D` (бургунди) | `#FFE066` (жёлтый) |
+| `highlight.svg` | Маркерная фигура для btn-cta | `#FFE066` | -- |
+| `favicon.svg` | Favicon — буква "C" | Marker: `#3A032D`, Text: `#FFE066` | -- |
 
-| Элемент | Radius |
-|---------|--------|
-| Кнопка | radius-md |
-| Инпут | radius-md |
-| Чат-бабл | radius-lg |
-| Карточка | radius-lg |
-| Badge / tag | radius-full |
-| Аватар | radius-full |
-| Landing секция | radius-2xl |
+### Структура логотипа
+- Рукописная маркерная фигура (тот же path что в highlight.svg, масштабированный) + текст "Clause" шрифтом Georgia, bold, 38px
+- `logo-full-v2.svg`: viewBox `0 0 200 48`, жёлтый маркер, бургунди текст
+- `logo-full-dark-v2.svg`: те же размеры, инвертированные цвета — бургунди маркер, жёлтый текст
+- `favicon.svg`: viewBox `0 0 32 32`, буква "C", бургунди маркер, жёлтый текст
 
----
+### Где используется
 
-## 5. Shadows
-
-Минимальные (как у Claude). Преимущественно flat-дизайн — depth через background color и border.
-
-```css
---shadow-none: none;
---shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
---shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
---shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.03);
---shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.06), 0 4px 6px rgba(0, 0, 0, 0.03);
-```
-
-### Применение
-
-| Элемент | Shadow |
-|---------|--------|
-| Карточки (task pane) | shadow-none или shadow-xs + border |
-| Карточки (landing) | shadow-sm |
-| Dropdown / popover | shadow-md |
-| Modal / dialog | shadow-lg |
-| Кнопки | shadow-none |
-| Input focus | shadow-none (используем border-color) |
+| Контекст | Файл | Компонент |
+|---|---|---|
+| Header (светлая тема) | `logo-full-v2.svg` | Header.astro, `.logo-light` |
+| Header (тёмная тема) | `logo-full-dark-v2.svg` | Header.astro, `.logo-dark` |
+| Footer (всегда accent-block) | `logo-full-dark-v2.svg` | Footer.astro |
+| Favicon | `favicon.svg` | Layout.astro |
 
 ---
 
-## 6. Иконки
+## 5. Компоненты
 
-Стиль вдохновлён Claude: **органичные, слегка от руки** (hand-drawn feel), тонкие линии.
+### Header (`Header.astro`)
+- **Назначение**: фиксированная навигация сверху, h-16
+- **Прозрачность**: по умолчанию прозрачный фон. На скролле (>10px) добавляются классы `header-scrolled backdrop-blur-lg shadow-xs`
+- **Фон при скролле**: `color-mix(in srgb, var(--c-bg) 90%, transparent)` — полупрозрачный с блюром
+- **Лого**: два `<img>`, переключаются через JS (display:none)
+- **Desktop nav**: `hidden md:flex`, ссылки text-sm, theme toggle, btn-cta
+- **Mobile**: CSS-only checkbox burger (`.peer .sr-only`), dropdown с backdrop-blur
+- **Burger анимация**: три `<span>` линии, при :checked — первая `translateY(4px) rotate(45deg)`, вторая `opacity: 0`, третья `translateY(-4px) rotate(-45deg)`
+- **Dark mode**: автоматически через CSS vars
 
-### Рекомендации
+### Hero (`Hero.astro`)
+- **Назначение**: главный экран — текст слева, SVG-иллюстрация справа
+- **Layout**: `min-h-[calc(100dvh-44px)]`, grid 1/2 колонки на lg
+- **SVG**: viewBox `0 0 520 400`, имитация Word с документом слева и Clause-панелью справа
+  - Title bar: `#2B579A` (Word blue) в light, `#1F1F1F` в dark
+  - Tab bar: `#1E4B8F` light, `#2D2D2D` dark
+  - Ribbon: `#F3F3F3` light, `#333333` dark
+  - Traffic lights: `#FF5F57`, `#FFBD2E`, `#28C840`
+  - Scan line: линейный градиент с `--color-coral-500` в центре
+  - Подсвеченные строки: coral (`--color-coral-100`) и yellow (`--color-yellow-100`)
+  - Chat panel: message bubble `--color-burgundy-900`, error cards coral, warning cards yellow
+- **3D perspective**: `perspective(1200px) rotateY(-4deg) rotateX(2deg)`, отключается на mobile (<640px)
+- **Dark mode override**: `.hero-svg-titlebar`, `.hero-svg-tabbar`, `.hero-svg-ribbon` через `[data-theme="dark"]` selector
 
-- **Библиотека**: [Phosphor Icons](https://phosphoricons.com/) — вариант "Light" или "Thin" для основного UI, "Regular" для акцентов
-- **Stroke width**: 1.5px (light/thin feel, как у Claude)
-- **Size**: 20px для inline, 24px для навигации, 16px для мелких элементов
-- **Color**: наследует `currentColor` (текстовые цвета)
-- **Стиль**: никаких заполненных (filled) иконок в основном UI, только outline
+### TrustBar (`TrustBar.astro`)
+- **Назначение**: бегущая строка с USP
+- **Стиль**: `.accent-block` (бургунди фон), `py-3.5`
+- **Элементы**: 5 пунктов, дублированные для бесшовного скролла
+- **Текст**: `text-sm`, `rgba(255,255,255,0.7)`
+- **Иконка**: галочка SVG (stroke currentColor, `w-3.5 h-3.5`, stroke-width 2.5)
+- **Разделитель**: точка `·` в `rgba(255,255,255,0.3)`
+- **Анимация**: `scroll-trust 25s linear infinite`, пауза при hover
 
-### Ключевые иконки
+### Features (`Features.astro`)
+- **Назначение**: "Как это работает" — 3 шага в zigzag layout
+- **Layout**: grid 1/2 на lg, нечётные шаги имеют `lg:order-last` / `lg:order-first` для зигзага
+- **SVG-иллюстрации**: 3 inline SVG (viewBox `0 0 480 320`), hand-drawn стиль — wobbly линии, stroke-only
+  - Цвета: `currentColor` (наследует `--c-text`) + акценты `#FE5537` (coral) и `#FFE066` (yellow)
+  - Scene 1: Word + Clause panel с приветствием
+  - Scene 2: подсвеченный ИНН + таблица проверки (green `#22C55E` для ОК, coral для ошибок)
+  - Scene 3: 3 подсвеченных риска с dashed connector lines к панели
+- **Scroll reveal**: `.reveal` + `.reveal-delay-1` на SVG
+- **Dark mode**: автоматически через currentColor
 
-| Действие | Иконка |
-|----------|--------|
-| Отправить сообщение | ArrowUp (в circle) или PaperPlaneRight |
-| Остановить генерацию | Stop (square) |
-| Копировать | Copy |
-| Настройки | GearSix |
-| Документ | FileText |
-| Выйти | SignOut |
-| Назад | ArrowLeft |
-| Меню | List |
-| Закрыть | X |
+### Reviews (`Reviews.astro`)
+- **Назначение**: карусель отзывов
+- **Layout**: 6 отзывов, дублированные (12 элементов) для бесшовного скролла
+- **Карточки**: `min-w-[280px] max-w-[320px] rounded-xl p-5`, фон `--c-surface`, бордер `--c-border`
+- **Цитата**: font-display, `text-base leading-relaxed`
+- **Анимация**: `scroll-reviews 45s linear infinite`, пауза при hover
+
+### Pricing (`Pricing.astro`)
+- **Назначение**: 4 тарифа в ряд + Enterprise отдельно
+- **Layout**: grid 1/2/4 колонки (responsive)
+- **Обычный тариф**: `--c-surface` фон, `--c-border` бордер, `rounded-2xl p-6`
+- **Pro тариф**: `.accent-block` (бургунди), бейдж "Популярный" (`--c-yellow` фон, `#2A0520` текст), btn-cta
+- **Фичи**: `text checkmark` — `--c-yellow` на Pro, `--c-coral` на остальных для включённых; `--c-text-4` / `rgba(255,255,255,0.2)` для выключенных
+- **Enterprise**: отдельная строка, surface фон, btn-ghost "Связаться с нами"
+
+### FAQ (`Faq.astro`)
+- **Назначение**: аккордеон на `<details>/<summary>`
+- **Стиль**: `border-bottom: 1px solid var(--c-border)`, кастомный marker скрыт
+- **Иконка**: `+` текстовый символ, `transition-transform duration-200 group-open:rotate-45` (поворачивается в x)
+- **Цвета**: вопрос `--c-heading`, ответ `--c-text-2`
+
+### CTA (`Cta.astro`)
+- **Назначение**: финальный призыв к действию
+- **Стиль**: `.accent-block rounded-3xl py-16 lg:py-24`, текст по центру
+- **Декоративный элемент**: `&#10022;` (sparkle) в coral, `opacity-20 text-8xl`, top-right
+- **Подтекст**: `rgba(255,255,255,0.7)`
+- **Кнопка**: btn-cta, `text-lg`
+
+### Footer (`Footer.astro`)
+- **Назначение**: подвал
+- **Стиль**: `.accent-block` (бургунди фон, белый текст)
+- **Layout**: grid 4 колонки на md
+- **Секции**: Brand (лого + слоган), Продукт, Правовое, Контакты
+- **Лого**: `logo-full-dark-v2.svg` (всегда тёмная версия — жёлтый текст на бургунди)
+- **Текст**: `rgba(255,255,255,0.6)` для заголовков/copyright, `rgba(255,255,255,0.7)` для ссылок
+- **Разделитель**: `border-top: 1px solid rgba(255,255,255,0.1)`
 
 ---
 
-## 7. Анимация
+## 6. Анимации
 
-Как Claude — плавные, с замедлением. Уважаем `prefers-reduced-motion`.
+### @keyframes
 
-```css
---duration-fast: 150ms;
---duration-normal: 250ms;
---duration-slow: 400ms;
---duration-slower: 600ms;
+| Имя | Длительность/easing | Компонент | Описание |
+|---|---|---|---|
+| `scan-line` | 8s ease-out infinite | Hero SVG | Коралловая линия сканирует документ сверху вниз (0->420px за 15% цикла) |
+| `highlight-1` | 8s ease-out infinite | Hero SVG | Первый highlight (coral-100) появляется на 18%, исчезает на 88% |
+| `highlight-2` | 8s ease-out infinite | Hero SVG | Второй highlight (yellow-100) появляется на 28% |
+| `highlight-3` | 8s ease-out infinite | Hero SVG | Третий highlight (coral-100) появляется на 38% |
+| `annotation-1` | 8s ease-out infinite | Hero SVG | Первая аннотация (fade in + translateY) на 20% |
+| `annotation-2` | 8s ease-out infinite | Hero SVG | Вторая аннотация на 30% |
+| `annotation-3` | 8s ease-out infinite | Hero SVG | Третья аннотация на 40% |
+| `counter-appear` | 8s ease-out infinite | Hero SVG | Счётчик "Найдено: 3 проблемы" на 58% |
+| `scroll-reviews` | 45s linear infinite | Reviews | translateX(0) -> translateX(-50%) |
+| `scroll-trust` | 25s linear infinite | TrustBar | translateX(0) -> translateX(-50%) |
 
---ease-default: cubic-bezier(0.25, 0.1, 0.25, 1);
---ease-out: cubic-bezier(0.16, 1, 0.3, 1);  /* expo-out — из Claude */
---ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+### CSS-классы анимаций
+
+```
+.hero-scan-line      -> scan-line 8s ease-out infinite
+.hero-highlight-1    -> highlight-1 8s ease-out infinite
+.hero-highlight-2    -> highlight-2 8s ease-out infinite
+.hero-highlight-3    -> highlight-3 8s ease-out infinite
+.hero-annotation-1   -> annotation-1 8s ease-out infinite
+.hero-annotation-2   -> annotation-2 8s ease-out infinite
+.hero-annotation-3   -> annotation-3 8s ease-out infinite
+.hero-counter        -> counter-appear 8s ease-out infinite
+.reviews-track       -> scroll-reviews 45s linear infinite
+.trust-track         -> scroll-trust 25s linear infinite
 ```
 
-### Применение
+### Scroll Reveal
 
-| Элемент | Duration | Easing |
-|---------|----------|--------|
-| Hover-эффекты | fast | default |
-| Появление элементов | normal | ease-out |
-| Slide-in панели | slow | ease-out |
-| Стриминг текста (fade-in слов) | fast | ease-out |
-| Skeleton loading pulse | slower | ease-in-out |
+```css
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 100ms; }
+```
+
+Easing: `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`
+
+IntersectionObserver добавляет `.visible` при появлении. URL-параметр `?noanim` отключает анимации.
+
+### Reduced Motion
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+  .hero-annotation-1, .hero-annotation-2, .hero-annotation-3, .hero-counter { opacity: 1; transform: none; }
+  .hero-highlight-1, .hero-highlight-2, .hero-highlight-3 { fill: var(--color-coral-100) !important; }
 }
+```
+
+### Другие transition
+
+| Элемент | Transition |
+|---|---|
+| body bg/color | `background-color 0.3s ease, color 0.3s ease` |
+| btn-cta transform | `transform 0.15s ease` |
+| Header | `transition-all duration-300` (Tailwind) |
+| FAQ icon rotate | `transition-transform duration-200` |
+| Burger lines | `transition-all duration-300` |
+
+---
+
+## 7. Dark Theme
+
+### Механизм
+
+1. `<html lang="ru" data-theme="light">` — начальное состояние
+2. **Ранний скрипт** (в `<head>`, до рендеринга): проверяет `localStorage.getItem('theme')` или URL-параметр `?dark`, устанавливает `data-theme="dark"` если нужно
+3. **Toggle** (`#theme-toggle` в Header): переключает `data-theme`, сохраняет в `localStorage`, переключает:
+   - `.dark-icon` / `.light-icon` (hidden toggle)
+   - `.logo-light` / `.logo-dark` (display toggle)
+4. **CSS**: все цвета через `var(--c-*)`, `[data-theme="dark"]` переопределяет значения
+
+### Что меняется
+
+| Что | Light | Dark |
+|---|---|---|
+| Фон страницы | `#FAF7F2` (cream) | `#18101A` (тёмный с фиолетовым оттенком) |
+| Поверхности | `#FFFFFF` | `#221828` |
+| Заголовки | `#3A032D` (бургунди) | `#E8E0E8` (светлый) |
+| Текст | `#1A1A17` | `#E8E0E8` |
+| Границы | `#E5E5E0` | `#3A2A3E` |
+| Coral accent | `#FE5537` | `#FF6B4F` (чуть светлее) |
+| Hero Title bar | `#2B579A` (Word blue) | `#1F1F1F` |
+| Hero Tab bar | `#1E4B8F` | `#2D2D2D` |
+| Hero Ribbon | `#F3F3F3` | `#333333` |
+| Logo | жёлтый маркер + бургунди текст | бургунди маркер + жёлтый текст |
+| Theme icon | Moon (light-icon) | Sun (dark-icon) |
+
+### Что НЕ меняется
+
+- `.accent-block` — всегда `#3A032D` фон, белый текст (TrustBar, CTA, Footer, Pricing Pro)
+- `--c-yellow` = `#FFE066` — кнопки CTA
+- `highlight.svg` — всегда жёлтый
+- Features SVG иллюстрации — используют `currentColor`, адаптируются автоматически
+
+---
+
+## 8. Иконки
+
+### Theme Toggle (Header)
+
+**Moon** (показывается в light mode):
+```html
+<svg class="light-icon w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <path d="M20.5 12.5c-0.3 4.2-3.8 7.8-8.2 7.8C7.4 20.3 3.5 16.6 3.5 11.8c0-3.8 2.5-7 6-8.2 0.3-0.1 0.5 0.2 0.3 0.5-1.2 2-1.5 4.5-0.5 6.8 1.2 2.8 3.8 4.5 6.8 4.3 0.5 0 1-0.1 1.5-0.2 1-0.3 1.8-0.7 2.6-1.2 0.3-0.2 0.5 0.2 0.3 0.7z"/>
+</svg>
+```
+
+**Sun** (показывается в dark mode):
+```html
+<svg class="dark-icon hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+  <path d="M12 3.5c0.2-0.8 0.1-1.5-0.1-1.8M12 20.5c-0.1 0.7 0.1 1.4 0.1 1.8M4.2 4.3c-0.5-0.6-1-0.9-1.3-1M19.8 19.7c0.4 0.5 0.9 0.9 1.2 1M1.8 12c-0.7-0.1-1.3 0.1-1.6 0.1M22.2 12c0.6 0.1 1.2-0.1 1.5-0.1M4.2 19.7c-0.6 0.5-0.9 1-1 1.3M19.8 4.3c0.5-0.5 0.9-1 1-1.3"/>
+  <circle cx="12" cy="12" r="4.5" stroke-width="1.6"/>
+</svg>
+```
+
+### TrustBar Checkmark
+
+```html
+<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 8.5l3.5 3.5 6.5-7"/>
+</svg>
+```
+Цвет: `currentColor` (наследует `rgba(255,255,255,0.7)` от родителя).
+
+### Sparkle (&#10022;)
+
+Используется как текстовый символ:
+- **Hero SVG** chat panel: `fill="var(--color-coral-500)"`, font-size 9
+- **CTA section**: `color: var(--c-coral)`, `text-8xl opacity-20`, декоративный
+
+### Features SVG — Spark icon
+
+Кастомный 4-лучевой spark из path-элементов, `stroke="#FE5537"`:
+```html
+<path d="M332 60l3-7 3 7M329 63.5l7-3-7-3M338 63.5l-7-3 7-3" stroke="#FE5537" stroke-width="1.4" stroke-linecap="round"/>
+```
+
+### FAQ Expand/Collapse
+
+Текстовый символ `+`, поворачивается на 45 градусов при открытии (`group-open:rotate-45`), превращаясь в x.
+
+### Pricing Checkmarks
+
+Текстовые символы:
+- Включённая фича: `var(--c-coral)` для обычных тарифов, `var(--c-yellow)` для Pro
+- Выключенная фича: `var(--c-text-4)` / `rgba(255,255,255,0.2)`
+
+### Text Selection
+
+```css
+::selection { background: rgba(255,224,102, 0.5); color: inherit; }
+```
+Жёлтая подсветка выделения текста — как маркер.
+
+---
+
+## 9. Утилитарные классы
+
+### `.accent-block`
+
+```css
+.accent-block { background-color: var(--c-accent); color: #FFFFFF; }
+```
+
+Используется: TrustBar, CTA card, Pricing Pro card, Footer.
+
+### `.reveal` / `.reveal.visible` / `.reveal-delay-1`
+
+Scroll-reveal анимация (см. раздел 6).
+
+### Header scroll state
+
+```css
+.header-scrolled { background-color: color-mix(in srgb, var(--c-bg) 90%, transparent); }
+.mobile-menu-dropdown { background-color: color-mix(in srgb, var(--c-bg) 95%, transparent); }
 ```
 
 ---
 
-## 8. Z-Index Scale
-
-```css
---z-base: 0;
---z-dropdown: 10;
---z-sticky: 20;
---z-overlay: 40;
---z-modal: 100;
---z-toast: 1000;
-```
-
----
-
-## 9. Chat UI — Core Product
-
-> Чат — это продукт. Каждая деталь здесь критична.
-
-### 9.0 Layout (Task Pane 320–500px)
-
-```
-┌──────────────────────────────┐  ← 320-500px
-│ ┌──────────────────────────┐ │
-│ │  ✦ Clause        ≡ menu  │ │  44px — header
-│ ├──────────────────────────┤ │
-│ │                          │ │
-│ │   [ AI message ]         │ │  flex-1
-│ │                          │ │  overflow-y: auto
-│ │         [ User message ] │ │  scroll-behavior: smooth
-│ │                          │ │
-│ │   [ AI streaming... ]   │ │
-│ │                          │ │
-│ ├──────────────────────────┤ │
-│ │  ┌────────────────────┬─┐│ │
-│ │  │ Спросите...        │↑││ │  Composer area
-│ │  └────────────────────┴─┘│ │  sticky bottom
-│ └──────────────────────────┘ │
-└──────────────────────────────┘
-
-Horizontal padding: 12px (320px) → 16px (500px)
-Content width: 296px → 468px
-```
-
-**Scroll behavior:**
-- Auto-scroll к новым сообщениям при стриминге
-- Если юзер проскроллил вверх — НЕ скроллить (он читает историю)
-- Кнопка "↓ Новое сообщение" при скролле вверх + новом контенте
-- `scroll-behavior: smooth` для программного скролла
-- `overscroll-behavior: contain` — предотвращает "escape" скролла в Word
-
-### 9.1 Chat Bubble (AI)
-
-```
-  ✦
-  AI ответ с поддержкой **markdown**,
-  таблиц и списков.
-
-  • Пункт 1
-  • Пункт 2
-
-  ┌──────────────────────────────┐
-  │  SELECT * FROM contracts     │
-  │  WHERE status = 'active'     │
-  │                         📋  │
-  └──────────────────────────────┘
-
-  12:34
-```
-
-**Стиль:**
-- Background: **нет бабла** — текст на фоне чата (как Claude, не как WhatsApp)
-- Аватар/иконка: ✦ (spark) слева, `--text-muted`, 16px
-- Font: `--font-chat` (serif), `--text-base`, `--leading-relaxed`
-- Ширина: 100% (task pane узкий, не ограничиваем)
-- Timestamp: `--text-xs`, `--text-muted`, появляется on hover
-- Отступ от края: 0 (текст идёт в полную ширину контента)
-- Между сообщениями: `--space-6` (24px)
-
-**Markdown rendering:**
-- Заголовки: `--font-body` (sans), `--font-semibold`
-- Списки: indent `--space-4`, bullet `--text-muted`
-- Жирный/курсив: стандартный
-- Ссылки: `--color-accent`, underline on hover
-- Таблицы: горизонтальный скролл `overflow-x: auto`, `--text-sm`
-- Код inline: `--font-mono`, `--bg-secondary`, `--radius-sm`, padding 2px 6px
-- Код block: `--font-mono`, `--text-sm`, `--bg-inverse` (тёмный фон), `--radius-lg`, padding `--space-3`. Кнопка копирования в правом верхнем углу. Syntax highlighting.
-
-### 9.2 Chat Bubble (User)
-
-```
-                    Проверь реквизиты
-                    в пункте 3.2
-                                 12:35
-```
-
-**Стиль:**
-- Background: `--chat-bubble-user-bg` (burgundy-900)
-- Text: `--chat-bubble-user-text` (white)
-- Radius: `--radius-xl` (16px)
-- Padding: `--space-3` (12px)
-- Max-width: 85%
-- Alignment: right (flex-end)
-- Font: `--font-body` (sans), `--text-base`
-- Timestamp: `--text-xs`, `rgba(255,255,255,0.6)`, под баблом справа
-
-### 9.3 Composer (Input Area)
-
-Главный интерактивный элемент. Должен ощущаться premium.
-
-```
-┌─────────────────────────────────────────┐
-│                                         │
-│  Спросите о документе...          📎  ↑ │
-│                                         │
-└─────────────────────────────────────────┘
-```
-
-**Стиль:**
-- Background: `--bg-surface` (white)
-- Border: 1px `rgba(0,0,0,0.08)` — subtle, как у Claude
-- Focus: border `--border-focus` (coral), no outline
-- Radius: `--radius-xl` (16px) — крупный, как у Claude `rounded-2xl`
-- Shadow: `0 0.25rem 1.25rem rgba(0,0,0,0.035)` — лёгкая тень вверх
-- Min height: 44px
-- Max height: 120px (потом скролл внутри)
-- Padding: `--space-3`
-- Textarea: auto-resize по контенту, `--font-body`, `--text-base`
-- Placeholder: `--text-muted`, `--font-body`
-
-**Send button:**
-- Position: правый нижний угол composer'а
-- Size: 36x36px
-- Radius: `--radius-md` (8px)
-- Default (пусто): `--bg-subtle`, иконка `--text-muted` — disabled look
-- Ready (есть текст): `--color-accent` bg, white ArrowUp icon
-- Hover: `--color-accent-hover`
-- Active: `scale(0.95)` — tactile press feedback
-- Transition: `background 150ms ease, transform 100ms ease`
-
-**Attachment button (опционально):**
-- Position: левый нижний угол
-- Size: 36x36px
-- Border: 1px `rgba(0,0,0,0.08)`
-- Иконка: Paperclip, `--text-secondary`
-
-**Keyboard:**
-- Enter → отправить
-- Shift+Enter → новая строка
-- Escape → blur
-
-### 9.4 Streaming & Loading States
-
-Самая важная микро-анимация в продукте. Юзер должен чувствовать, что ИИ "думает" и "печатает".
-
-#### Фаза 1: Thinking (0–2 сек после отправки)
-
-```
-  ✦  ● ● ●
-```
-
-- Три точки с bounce-анимацией (как Claude)
-- Длительность: показываем пока не придёт первый токен
-- Fade-in: `opacity 0→1`, `200ms`, `ease-out`
-
-```css
-.thinking-dots span {
-  display: inline-block;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);  /* coral — заметнее чем gray */
-  animation: thinking-bounce 1.4s ease-in-out infinite;
-}
-.thinking-dots span:nth-child(2) { animation-delay: 0.16s; }
-.thinking-dots span:nth-child(3) { animation-delay: 0.32s; }
-
-@keyframes thinking-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-  30% { transform: translateY(-4px); opacity: 1; }
-}
-```
-
-#### Фаза 2: Streaming (получаем токены)
-
-**Smooth text streaming** — текст появляется посимвольно с typewriter эффектом, НЕ чанками:
-
-```
-Техника: декаплинг network → visual.
-1. Буферизуем пришедшие чанки в parts[]
-2. Анимируем видимый текст через requestAnimationFrame
-3. Скорость: ~5ms/символ (200 символов/сек) — быстро и читаемо
-```
-
-```css
-/* Fade-in для каждого нового символа/слова */
-.streaming-text .new-char {
-  animation: char-appear 150ms ease-out forwards;
-}
-@keyframes char-appear {
-  from { opacity: 0.3; }
-  to { opacity: 1; }
-}
-```
-
-**Streaming cursor** (мигающий курсор в конце):
-```css
-.streaming-cursor::after {
-  content: '▍';
-  color: var(--color-accent);
-  animation: cursor-blink 1s step-end infinite;
-}
-@keyframes cursor-blink {
-  50% { opacity: 0; }
-}
-```
-
-#### Фаза 3: Stop Generating
-
-При длинной генерации — кнопка остановки:
-
-```
-  ✦  Текст ответа, который стримится...▍
-
-  ┌──────────────────┐
-  │  ■  Остановить    │
-  └──────────────────┘
-```
-
-- Появляется через 2 секунды стриминга (не раньше)
-- Position: по центру, под стримящимся текстом
-- Border: 1px `--border-primary`, radius `--radius-full`
-- Иконка: ■ (Stop square), `--text-secondary`
-- Hover: `--bg-subtle`
-- По клику: `AbortController.abort()` → SSE закрывается → частичный ответ сохраняется
-- Fade-in: `200ms ease-out`
-
-**Смена состояний кнопки (как SAP pattern):**
-```
-[Отправить ↑] → генерация → [■ Остановить] → завершение → [Отправить ↑]
-```
-
-### 9.5 Empty State / Idle
-
-Первое что видит юзер. Должно быть тёплым и помогать начать.
-
-```
-         ┌───────────────────────┐
-         │                       │
-         │      ✦                │  spark icon, 32px
-         │                       │  animated: gentle pulse
-         │  Чем могу помочь      │  --font-display (serif)
-         │  с документом?        │  --text-xl, --font-semibold
-         │                       │
-         │  ┌─────────────────┐  │
-         │  │ 📋 Проверить     │  │  suggestion chip
-         │  │    реквизиты     │  │
-         │  └─────────────────┘  │
-         │  ┌─────────────────┐  │
-         │  │ 🔍 Найти ошибки │  │
-         │  └─────────────────┘  │
-         │  ┌─────────────────┐  │
-         │  │ 💡 Объяснить     │  │
-         │  │    пункт         │  │
-         │  └─────────────────┘  │
-         │                       │
-         └───────────────────────┘
-```
-
-**Suggestion chips:**
-- Border: 1px `--border-primary`
-- Radius: `--radius-lg` (12px)
-- Padding: `--space-2` v / `--space-3` h
-- Font: `--text-sm`, `--font-medium`
-- Иконка слева: emoji или Phosphor icon, 16px
-- Hover: `--bg-subtle`, border `--border-secondary` darker
-- Active: `scale(0.98)`
-- Width: 100% (стековые, не в ряд — 320px мало для grid)
-- Gap: `--space-2` (8px)
-- Максимум 3-4 чипа (не перегружать)
-
-**Без документа (нет открытого Word документа):**
-```
-  ✦
-
-  Откройте документ
-  чтобы начать
-
-  Я помогу проверить договор,
-  найти ошибки или ответить
-  на вопросы по тексту.
-```
-- Subtitle: `--text-sm`, `--text-secondary`, max 2-3 строки
-
-**Spark icon анимация (idle):**
-```css
-.spark-idle {
-  animation: spark-breathe 3s ease-in-out infinite;
-}
-@keyframes spark-breathe {
-  0%, 100% { transform: scale(1); opacity: 0.7; }
-  50% { transform: scale(1.05); opacity: 1; }
-}
-```
-
-### 9.6 Message Actions
-
-Действия при наведении/tap на AI-сообщение:
-
-```
-  AI ответ текст...
-                          [📋] [🔄] [📌]
-```
-
-- Появляются on hover (desktop) или on tap (mobile)
-- Position: под сообщением, справа
-- Size: 28x28px per action
-- Radius: `--radius-sm`
-- Background: transparent → `--bg-subtle` on hover
-- Gap: `--space-1` (4px)
-- Fade-in: `opacity 0→1, 150ms`
-
-**Действия:**
-| Иконка | Действие | Feedback |
-|--------|----------|----------|
-| 📋 Copy | Копировать текст | "Скопировано ✓" toast, 2сек |
-| 🔄 Retry | Перегенерировать ответ | Заменяет текущий ответ |
-| 📌 Insert | Вставить в документ | "Вставлено ✓" toast |
-
-**Copy feedback (micro-interaction):**
-```css
-/* Иконка меняется: Copy → Check → Copy */
-.copy-btn.copied .icon { animation: copy-success 200ms ease-out; }
-@keyframes copy-success {
-  0% { transform: scale(0.8); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
-}
-```
-
-### 9.7 Error States
-
-```
-  ✦
-  ⚠ Не удалось получить ответ.
-  Проверьте подключение к интернету.
-
-  [ Попробовать снова ]
-```
-
-- Background: `--color-error` @ 5% opacity
-- Border-left: 3px `--color-error`
-- Padding: `--space-3`
-- Иконка: ⚠ `--color-error`
-- Text: `--text-primary`
-- Retry button: inline, `--text-sm`, `--color-accent`, underline
-
-**Потеря соединения во время стриминга:**
-- Частичный ответ сохраняется (не удаляется!)
-- Под частичным ответом: "Соединение потеряно. [Продолжить ↻]"
-- При reconnect: возможность продолжить с того же места
-
-### 9.8 Scroll-to-bottom FAB
-
-Когда юзер скроллит вверх по истории и появляется новый контент:
-
-```css
-.scroll-to-bottom {
-  position: sticky;
-  bottom: 80px; /* над composer'ом */
-  left: 50%;
-  transform: translateX(-50%);
-  width: 36px; height: 36px;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-primary);
-  box-shadow: var(--shadow-md);
-  /* Иконка: ChevronDown */
-  animation: fab-appear 200ms var(--ease-out);
-}
-```
-
-### 9.9 Markdown в 320px — специфика
-
-**Таблицы:**
-```css
-.chat-table-wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin: var(--space-2) calc(-1 * var(--space-3)); /* full-bleed */
-  padding: 0 var(--space-3);
-}
-.chat-table { font-size: var(--text-sm); white-space: nowrap; }
-```
-- Горизонтальный скролл с инерцией
-- Full-bleed (выходит за padding сообщения)
-- `--text-sm` для экономии ширины
-
-**Код-блоки:**
-```css
-.chat-code-block {
-  background: var(--color-gray-900);   /* тёмный фон */
-  color: var(--color-gray-50);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3);
-  font-size: var(--text-sm);
-  overflow-x: auto;
-  margin: var(--space-2) 0;
-  position: relative;
-}
-.chat-code-block .copy-btn {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  opacity: 0;  /* показывается on hover */
-}
-.chat-code-block:hover .copy-btn { opacity: 1; }
-```
-
-**Длинные URL / слова:**
-```css
-.chat-message { overflow-wrap: anywhere; word-break: break-word; }
-```
-
-### 9.10 Button Primary
-
-| State | Background | Text | Border | Shadow |
-|-------|-----------|------|--------|--------|
-| Default | coral-500 | white | none | none |
-| Hover | coral-600 | white | none | none |
-| Active | coral-600 + `scale(0.98)` | white | none | none |
-| Disabled | gray-200 | gray-400 | none | none |
-| Loading | coral-500 @ 70% | spinner | none | none |
-
-- Height: 44px (min touch target)
-- Padding: `--space-2` v / `--space-4` h
-- Radius: `--radius-md`
-- Font: `--text-base`, `--font-medium`
-- Transition: `background 150ms ease, transform 100ms ease`
-
-### 9.11 Button Secondary
-
-| State | Background | Text | Border |
-|-------|-----------|------|--------|
-| Default | transparent | burgundy-900 | gray-200 |
-| Hover | gray-50 | burgundy-900 | gray-300 |
-| Active | gray-100 + `scale(0.98)` | burgundy-900 | gray-300 |
-| Disabled | transparent | gray-400 | gray-200 |
-
-### 9.12 Section Overline (Landing)
-
-```css
-.overline {
-  font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-```
-
-### 9.13 Toast / Snackbar
-
-Для feedback на действия (Copy, Insert, Error):
-
-```css
-.toast {
-  position: fixed;
-  bottom: calc(80px + var(--space-4)); /* над composer */
-  left: 50%; transform: translateX(-50%);
-  background: var(--color-gray-800);
-  color: var(--text-inverse);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  box-shadow: var(--shadow-md);
-  animation: toast-in 200ms var(--ease-out);
-  z-index: var(--z-toast);
-}
-/* Auto-dismiss через 2 секунды */
-```
-
----
-
-## 10. Chat UX Patterns (поведение)
-
-### 10.1 Onboarding (первый запуск)
-
-НЕ модальный тур. Inline-подход:
-
-1. Empty state с suggestion chips (см. 9.5)
-2. Ghost text в input: "Например: Проверь реквизиты в договоре"
-3. После первого ответа: subtle hint "💡 Совет: нажмите 📌 чтобы вставить в документ"
-4. Hints появляются **один раз**, запоминаются в localStorage
-
-### 10.2 Context-Aware Suggestions
-
-Suggestion chips меняются в зависимости от контекста:
-
-| Контекст | Chips |
-|----------|-------|
-| Договор поставки | "Проверить реквизиты", "Проверить штрафные санкции", "Найти риски" |
-| Доверенность | "Проверить полномочия", "Сверить с реестром", "Проверить срок действия" |
-| Пустой документ | "Составить договор", "Создать шаблон", "Помощь с документом" |
-| Нет документа | "Откройте документ чтобы начать" |
-
-Backend определяет тип документа → возвращает релевантные подсказки.
-
-### 10.3 Auto-scroll Logic
-
-```
-ЕСЛИ user_scrolled_up:
-  НЕ скроллить
-  показать scroll-to-bottom FAB с badge "Новое"
-ИНАЧЕ:
-  smooth scroll к последнему контенту
-  при стриминге: scroll с каждым новым абзацем (не символом)
-```
-
-Threshold: юзер считается "scrolled up" если `scrollTop + clientHeight < scrollHeight - 50px`
-
-### 10.4 Keyboard Behavior (Task Pane)
-
-- Input always visible (sticky bottom)
-- На iOS/Android: `visualViewport` API для корректной позиции при открытой клавиатуре
-- `position: sticky; bottom: 0` + `env(safe-area-inset-bottom)` для iPhone
-
-### 10.5 Responsive Widths
-
-| Width | Изменения |
-|-------|-----------|
-| 320px | Padding 12px, user bubble max 85%, code block full-bleed |
-| 400px | Padding 14px, user bubble max 80% |
-| 500px | Padding 16px, user bubble max 75%, timestamp always visible |
-
----
-
-## 11. Dark Mode (future)
-
-Готовность через semantic tokens. Remap:
-
-```css
-[data-theme="dark"] {
-  --bg-primary: var(--color-gray-900);
-  --bg-secondary: var(--color-gray-800);
-  --bg-surface: var(--color-gray-700);
-  --text-primary: var(--color-gray-50);
-  --text-secondary: var(--color-gray-400);
-  --border-primary: var(--color-gray-600);
-  /* accent colors remain the same */
-}
-```
-
----
-
-## 12. Верифицированные данные (web research)
-
-### Claude UI (assistant-ui clone + brand research)
-
-| Параметр | Значение | Источник |
-|----------|----------|----------|
-| Шрифт чата | Tiempos Text (serif) | x.com/@yugacohler, geist.co/work/anthropic |
-| Шрифт UI | Styrene (sans-serif) | geist.co/work/anthropic |
-| Light bg | `#F5F5F0` (warm beige) | assistant-ui.com Claude clone |
-| Dark bg | `#2b2a27` | assistant-ui.com Claude clone |
-| Accent | `#ae5630` (terracotta) | assistant-ui.com Claude clone |
-| User bubble | `#DDD9CE` (light) / `#393937` (dark) | assistant-ui.com Claude clone |
-| Composer border | `rgba(0,0,0,0.08)` | assistant-ui.com Claude clone |
-| Composer shadow | `0 0.25rem 1.25rem rgba(0,0,0,0.035)` | assistant-ui.com Claude clone |
-| Composer radius | `rounded-2xl` (~16px) | assistant-ui.com Claude clone |
-| Send button | `#ae5630`, `rounded-lg` | assistant-ui.com Claude clone |
-| Easing | `cubic-bezier(0.165, 0.85, 0.45, 1)` | assistant-ui.com Claude clone |
-| Иллюстрации | Hand-drawn, pencil-sketch | claude.com/product, kinfolk |
-| Spark icon | Hand-illustrated asterisk, animated | medium/@dialohg |
-| CSS класс body | `font-serif bg-[#F5F5F0]` | assistant-ui.com |
-
-### Rows.com (цвета)
-
-| Параметр | Значение | Источник |
-|----------|----------|----------|
-| Brand burgundy | `#3A032D` | rows.com HTML |
-| CTA coral | `#FE5537` | rows.com HTML |
-| Highlight yellow | `#FFC800` | rows.com HTML |
-| Background cream | `#F3EBDD` | rows.com HTML |
-| Градиенты | Нет — flat color blocks | визуальный анализ |
-
-### Наши адаптации
-
-| Claude оригинал | Наша замена | Почему |
-|-----------------|-------------|--------|
-| Tiempos Text (коммерч.) | Source Serif 4 (бесплатный) | Близкий характер, Google Fonts |
-| Styrene (коммерч.) | Inter (бесплатный) | Чистый geometric sans, широко доступен |
-| Terracotta `#ae5630` | Coral `#FE5537` (из Rows) | Цвета из Rows, но тот же warm feel |
-| Beige bg `#F5F5F0` | Cream bg `#FAF7F2` | Чуть теплее, ближе к Rows cream |
-| User bubble `#DDD9CE` | Burgundy `#3A032D` (из Rows) | Более контрастный, brand color |
-
----
-
-## Референсные скриншоты
-
-| Файл | Описание |
-|------|----------|
-| `ref-claude/docs-home.png` | Claude docs — типографика, карточки, spacing |
-| `ref-claude/anthropic-claude.png` | Claude marketing — serif headings, иллюстрации, warm feel |
-| `ref-rows/ai-full.png` | Rows AI — цветовая палитра, cream bg, coral CTA |
-| `ref-rows/home-full.png` | Rows home — карточки, yellow accents |
-| `ref-rows/pricing.png` | Rows pricing — тёмные секции, таблицы |
+## 10. Breakpoints (Tailwind defaults)
+
+| Prefix | Min-width | Используется |
+|---|---|---|
+| `sm` | 640px | Hero h1, Pricing grid 2col |
+| `md` | 768px | Desktop nav показать, Footer grid 4col, Pricing Enterprise row |
+| `lg` | 1024px | Hero grid 2col, Features grid 2col, Pricing grid 4col, увеличенные paddings |
+
+Max-width контейнер: `max-w-7xl` (Header, Hero), `max-w-6xl` (Features, Reviews, CTA, Footer), `max-w-5xl` (Pricing), `max-w-3xl` (FAQ).
