@@ -98,6 +98,15 @@ const {
         reveals.forEach((el) => observer.observe(el));
       }
     </script>
-    <!-- Cursor trail removed -->
+    <!-- Scroll to bottom if returning from legal pages -->
+    <script>
+      if (sessionStorage.getItem('scrollToBottom') === '1') {
+        sessionStorage.removeItem('scrollToBottom');
+        document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+        requestAnimationFrame(() => {
+          window.scrollTo(0, document.body.scrollHeight);
+        });
+      }
+    </script>
   </body>
 </html>
