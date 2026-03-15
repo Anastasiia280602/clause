@@ -53,7 +53,7 @@
       </label>
 
       <!-- Mobile menu dropdown -->
-      <div class="fixed inset-x-0 top-16 bg-cream-50/95 backdrop-blur-lg shadow-sm border-b border-cream-200 opacity-0 -translate-y-2 pointer-events-none transition-all duration-300 peer-checked:opacity-100 peer-checked:translate-y-0 peer-checked:pointer-events-auto">
+      <div class="mobile-menu-dropdown fixed inset-x-0 top-16 backdrop-blur-lg shadow-sm border-b border-cream-200 opacity-0 -translate-y-2 pointer-events-none transition-all duration-300 peer-checked:opacity-100 peer-checked:translate-y-0 peer-checked:pointer-events-auto">
         <nav class="flex flex-col px-6 py-6 gap-4">
           <a href="#features" class="text-base font-medium text-burgundy-900" onclick="document.getElementById('mobile-menu-toggle').checked=false">
             Возможности
@@ -101,6 +101,9 @@
 <style>
   .header-scrolled {
     background-color: color-mix(in srgb, var(--bg-page) 90%, transparent);
+  }
+  .mobile-menu-dropdown {
+    background-color: color-mix(in srgb, var(--bg-page) 95%, transparent);
   }
   /* Peer selectors for the checkbox burger — Tailwind peer works within the same parent */
   #mobile-menu-toggle:checked ~ label span:first-child {

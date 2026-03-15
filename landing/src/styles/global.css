@@ -38,7 +38,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ===== SEMANTIC TOKENS ===== */
+/* ===== SEMANTIC TOKENS — Light ===== */
 :root {
   --bg-page: var(--color-cream-50);
   --bg-surface: #FFFFFF;
@@ -53,8 +53,11 @@
   --shadow-color: rgba(0, 0, 0, 0.08);
 }
 
+/* ===== SEMANTIC TOKENS — Dark (Deep Burgundy palette) ===== */
+/* bg: #1A0A15 | surface: #271520 | border: #3D2535 */
 [data-theme="dark"] {
-  /* Deep Burgundy — dark theme based on brand color */
+  color-scheme: dark;
+
   --bg-page: #1A0A15;
   --bg-surface: #271520;
   --bg-surface-hover: #321A28;
@@ -67,6 +70,7 @@
   --border-subtle: #2E1825;
   --shadow-color: rgba(0, 0, 0, 0.35);
 
+  /* Override primitive tokens for dark */
   --color-cream-50: #1A0A15;
   --color-cream-100: #271520;
   --color-cream-200: #3D2535;
@@ -74,7 +78,7 @@
   --color-coral-100: #3A1520;
   --color-yellow-100: #332210;
 
-  /* Vivid accents */
+  /* Vivid accents — slightly brighter in dark */
   --color-coral-500: #FF6B4F;
   --color-coral-600: #FE5537;
   --color-yellow-500: #FFD633;
@@ -97,26 +101,56 @@
   }
 }
 
-/* ===== DARK THEME COMPONENT OVERRIDES ===== */
-[data-theme="dark"] {
-  color-scheme: dark;
+/* ===== TEXT SELECTION ===== */
+::selection {
+  background: rgba(255, 200, 0, 0.35);
+  color: inherit;
+}
+[data-theme="dark"] ::selection {
+  background: rgba(255, 200, 0, 0.25);
 }
 
-/* Cards, surfaces */
+/* ===== DARK THEME — Tailwind class overrides ===== */
+/* These use !important to override Tailwind v4 @layer specificity. */
+
+/* --- Backgrounds --- */
 [data-theme="dark"] .bg-white {
   background-color: var(--bg-surface) !important;
+}
+[data-theme="dark"] .bg-white.border {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-default) !important;
 }
 [data-theme="dark"] .bg-cream-50 {
   background-color: var(--bg-page) !important;
 }
+[data-theme="dark"] .bg-gray-50 {
+  background-color: #1E1220 !important;
+}
+[data-theme="dark"] .bg-gray-100 {
+  background-color: #221520 !important;
+}
+[data-theme="dark"] .bg-burgundy-900 {
+  background-color: var(--text-primary) !important;
+}
+/* Burgundy-900 sections (CTA, footer, pricing enterprise) stay deep dark */
+[data-theme="dark"] footer.bg-burgundy-900,
+[data-theme="dark"] #cta .bg-burgundy-900,
+[data-theme="dark"] .bg-burgundy-900:not(header .bg-burgundy-900) {
+  background-color: #1A0E18 !important;
+}
+[data-theme="dark"] .bg-yellow-100 {
+  background-color: rgba(255, 200, 0, 0.12) !important;
+}
+[data-theme="dark"] .trust-bar {
+  background-color: #1A0E18 !important;
+}
 
-/* Text — all gray shades + burgundy */
+/* --- Text --- */
 [data-theme="dark"] .text-burgundy-900 {
   color: var(--text-primary) !important;
 }
-[data-theme="dark"] .text-gray-900 {
-  color: var(--text-primary) !important;
-}
+[data-theme="dark"] .text-gray-900,
 [data-theme="dark"] .text-gray-800,
 [data-theme="dark"] .text-gray-700 {
   color: var(--text-primary) !important;
@@ -129,128 +163,66 @@
 }
 [data-theme="dark"] .text-gray-400,
 [data-theme="dark"] .text-gray-300 {
-  color: #5A5048 !important;
+  color: #6A5060 !important;
 }
-
-/* Dividers */
-[data-theme="dark"] .divide-gray-50 > * + * {
-  border-color: var(--border-default) !important;
-}
-[data-theme="dark"] .border-gray-100 {
-  border-color: var(--border-subtle) !important;
-}
-
-/* Borders */
-[data-theme="dark"] .border-gray-200,
-[data-theme="dark"] .border-gray-300 {
-  border-color: var(--border-default) !important;
-}
-
-/* Header burger lines */
-[data-theme="dark"] .bg-burgundy-900 {
-  background-color: var(--text-primary) !important;
-}
-
-/* Hero Word chrome */
-[data-theme="dark"] .bg-\[\\#f3f3f3\],
-[data-theme="dark"] .bg-\[\\#F3F3F3\] {
-  background-color: #2A2520 !important;
-}
-[data-theme="dark"] .bg-gray-100 {
-  background-color: #252018 !important;
-}
-[data-theme="dark"] .bg-gray-50 {
-  background-color: #221D15 !important;
-}
-
-/* Trust bar */
-[data-theme="dark"] .border-t.border-b {
-  border-color: var(--border-default) !important;
-}
-
-/* Reviews cards in dark */
-[data-theme="dark"] .reviews-track .bg-white {
-  background-color: var(--bg-surface) !important;
-  border-color: var(--border-default) !important;
-}
-
-/* Pricing Enterprise card — keep dark */
-[data-theme="dark"] .bg-burgundy-900:not(header .bg-burgundy-900) {
-  background-color: #1A0E18 !important;
-}
-
-/* CTA section */
-[data-theme="dark"] #cta .bg-burgundy-900 {
-  background-color: #1A0E18 !important;
-}
-
-/* Footer */
-[data-theme="dark"] footer.bg-burgundy-900 {
-  background-color: #1A0E18 !important;
-}
-
-/* Buttons — yellow stays in dark, with dark text */
-.btn-primary[data-dark] {
-  background-color: #FFD633 !important;
-  color: #1A0A15 !important;
-}
-.btn-primary[data-dark]:hover {
-  background-color: #FFC800;
-}
-
-/* Ghost buttons */
-[data-theme="dark"] .border.border-gray-300 {
-  border-color: var(--border-default) !important;
-}
-[data-theme="dark"] .hover\:bg-gray-50:hover {
-  background-color: var(--bg-surface-hover) !important;
-}
-
-/* Word dark theme */
-[data-theme="dark"] .bg-\[\#1b3a7b\] { background-color: #1E1520 !important; }
-[data-theme="dark"] .bg-\[\#2b5797\] { background-color: #2A1E28 !important; }
-[data-theme="dark"] .bg-\[\#f3f3f3\] { background-color: #2F2530 !important; }
-[data-theme="dark"] .bg-\[\#f3f3f3\] span,
-[data-theme="dark"] .bg-\[\#f3f3f3\] .text-gray-600,
-[data-theme="dark"] .bg-\[\#f3f3f3\] .text-gray-500 {
-  color: #999 !important;
-}
-[data-theme="dark"] .bg-\[\#f3f3f3\] .bg-white {
-  background-color: #444 !important;
-  border-color: #555 !important;
-  color: #CCC !important;
-}
-[data-theme="dark"] .bg-\[\#f3f3f3\] .border-gray-300 {
-  border-color: #444 !important;
-}
-
-/* Trust bar in dark mode */
-[data-theme="dark"] .trust-bar {
-  background-color: #1A0E18 !important;
-}
-
-/* Keep overlines and accents colorful in dark */
 [data-theme="dark"] .text-coral-500 {
   color: #FF6B4F !important;
 }
 [data-theme="dark"] .text-yellow-500 {
   color: #FFD633 !important;
 }
-
-/* How it works — icon bg stays visible */
-[data-theme="dark"] .bg-yellow-100 {
-  background-color: rgba(255, 200, 0, 0.12) !important;
-}
 [data-theme="dark"] .text-yellow-600 {
   color: #FFD633 !important;
 }
 
-/* Shadows darker in dark mode */
+/* --- Borders & dividers --- */
+[data-theme="dark"] .border-gray-100 {
+  border-color: var(--border-subtle) !important;
+}
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-gray-300 {
+  border-color: var(--border-default) !important;
+}
+[data-theme="dark"] .divide-gray-200 > * + * {
+  border-color: var(--border-default) !important;
+}
+
+/* --- Shadows --- */
 [data-theme="dark"] .shadow-hero {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25), 0 8px 16px rgba(0, 0, 0, 0.15) !important;
 }
 [data-theme="dark"] .shadow-card {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ===== DARK THEME — Buttons ===== */
+/* Yellow CTA buttons keep dark text in dark mode */
+[data-theme="dark"] .btn-primary[data-dark] {
+  background-color: #FFD633 !important;
+  color: #1A0A15 !important;
+}
+[data-theme="dark"] .btn-primary[data-dark]:hover {
+  background-color: #FFC800;
+}
+/* Inline-style yellow buttons */
+html[data-theme="dark"] [style*="background-color: #FFC800"],
+html[data-theme="dark"] [style*="background-color: #FFD633"],
+html[data-theme="dark"] a[style*="background-color: #FFC800"],
+html[data-theme="dark"] button[style*="background-color: #FFC800"] {
+  color: #1A0A15 !important;
+  background-color: #FFC800 !important;
+}
+
+/* ===== DARK THEME — Pricing ===== */
+.pricing-pro-card {
+  background-color: #3A032D;
+}
+[data-theme="dark"] .pricing-pro-card {
+  background-color: #3D1835 !important;
+  box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+[data-theme="dark"] .pricing-pro-card .text-white {
+  color: #F0E8EC !important;
 }
 
 /* ===== MARKER HIGHLIGHT ===== */
@@ -278,52 +250,6 @@
   );
 }
 
-/* Pricing Про card */
-.pricing-pro-card {
-  background-color: #3A032D;
-}
-[data-theme="dark"] .pricing-pro-card {
-  background-color: #3D1835 !important;
-  box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0,0,0,0.3) !important;
-}
-/* Про card inner text stays white */
-[data-theme="dark"] .pricing-pro-card .text-white {
-  color: #F0E8EC !important;
-}
-
-/* Logo swap handled by JS — see Layout.astro */
-
-/* ===== TEXT SELECTION — marker style ===== */
-::selection {
-  background: rgba(255, 200, 0, 0.35);
-  color: inherit;
-}
-::-moz-selection {
-  background: rgba(255, 200, 0, 0.35);
-  color: inherit;
-}
-[data-theme="dark"] ::selection {
-  background: rgba(255, 200, 0, 0.25);
-}
-
-/* Cursor trail removed */
-
-/* ALL yellow/marker buttons — force dark text in dark mode */
-html[data-theme="dark"] [style*="background-color: #FFC800"],
-html[data-theme="dark"] [style*="background-color: #FFD633"],
-html[data-theme="dark"] .btn-primary[data-dark],
-html[data-theme="dark"] a[style*="background-color: #FFC800"],
-html[data-theme="dark"] button[style*="background-color: #FFC800"] {
-  color: #1A0A15 !important;
-  background-color: #FFC800 !important;
-}
-
-/* Dark default cards — warmer, not black */
-[data-theme="dark"] .bg-white.border {
-  background-color: #271520 !important;
-  border-color: #3D2535 !important;
-}
-
 /* ===== GHOST BUTTON ===== */
 .btn-ghost {
   border: none !important;
@@ -349,15 +275,15 @@ html[data-theme="dark"] button[style*="background-color: #FFC800"] {
 .reveal-delay-3 { transition-delay: 300ms; }
 .reveal-delay-4 { transition-delay: 400ms; }
 
-/* ===== HERO ANIMATION — doc static, highlights + annotations animate in sync ===== */
-/* Total cycle: 8s (was 10s, -20%). Phases:
+/* ===== HERO ANIMATION ===== */
+/* Cycle: 8s. Phases:
    0-1s: scan line sweeps
-   1-2s: highlight 1 + annotation 1 appear
-   2-3s: highlight 2 + annotation 2 appear
-   3-4s: highlight 3 + annotation 3 appear
+   1-2s: highlight 1 + annotation 1
+   2-3s: highlight 2 + annotation 2
+   3-4s: highlight 3 + annotation 3
    4.5-5s: counter appears
    5-6.5s: hold
-   6.5-8s: everything fades out together
+   6.5-8s: fade out
 */
 
 @keyframes scan-line {
@@ -368,7 +294,6 @@ html[data-theme="dark"] button[style*="background-color: #FFC800"] {
   100% { opacity: 0; transform: translateY(420px); }
 }
 
-/* All highlights and annotations share the SAME fade-out window: 82-88% */
 @keyframes highlight-1 {
   0%, 12% { fill: transparent; background-color: transparent; }
   18% { fill: var(--color-coral-100); background-color: var(--color-coral-100); }
