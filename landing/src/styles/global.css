@@ -90,17 +90,19 @@
 
 /* ===== BUTTONS ===== */
 .btn-cta {
-  display: inline-flex; align-items: center;
-  background: linear-gradient(90deg, transparent 0%, var(--c-yellow) 8%, var(--c-yellow) 92%, transparent 100%);
+  display: inline-flex; align-items: center; justify-content: center;
+  background-color: var(--c-yellow);
   color: var(--c-btn-text);
   border: none;
-  border-radius: 2px;
-  padding-left: 2rem; padding-right: 2rem;
-  transform: skewX(-3deg);
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  padding: 0.75rem 2rem;
   font-weight: 500; cursor: pointer;
+  transition: transform 0.15s ease;
+  clip-path: polygon(
+    2% 15%, 5% 4%, 12% 0%, 20% 2%, 35% 0%, 50% 1%, 65% 0%, 80% 3%, 90% 0%, 95% 5%, 98% 15%,
+    100% 30%, 99% 50%, 100% 70%, 98% 85%, 96% 95%, 90% 100%, 78% 98%, 60% 100%, 45% 99%, 30% 100%, 15% 97%, 8% 100%, 3% 95%, 0% 82%, 1% 60%, 0% 35%, 1% 20%
+  );
 }
-.btn-cta:hover { opacity: 0.9; transform: skewX(-3deg) scale(1.02); }
+.btn-cta:hover { transform: scale(1.03); }
 
 .btn-ghost { border: none; background: none; cursor: pointer; }
 .btn-ghost:hover { text-decoration: underline; text-underline-offset: 4px; }
