@@ -1,3 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 65" fill="#FFE066">
-  <path d="M10 30 C8 20, 14 10, 25 14 C32 8, 42 5, 55 9 C63 4, 78 6, 90 4 C105 2, 115 7, 130 3 C148 5, 158 2, 175 5 C188 2, 205 6, 220 4 C238 3, 252 6, 268 9 C278 5, 288 12, 294 22 C298 30, 296 40, 292 48 C287 55, 278 60, 262 56 C250 62, 235 58, 218 61 C202 64, 185 59, 170 62 C152 65, 138 60, 122 63 C105 65, 88 61, 72 63 C55 66, 40 61, 28 58 C18 62, 8 55, 5 46 C2 38, 4 32, 10 30Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFE066" stop-opacity="0"/>
+      <stop offset="6%" stop-color="#FFE066" stop-opacity="1"/>
+      <stop offset="94%" stop-color="#FFE066" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFE066" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M2 28 C4 18, 10 12, 18 16 C24 8, 38 5, 52 8 C64 4, 80 6, 95 4 C112 3, 125 6, 142 4 C160 3, 175 5, 195 4 C212 3, 230 5, 248 7 C262 4, 278 8, 290 16 C296 22, 298 30, 297 38 C296 46, 288 52, 272 50 C258 55, 240 52, 222 54 C205 56, 188 52, 170 54 C150 57, 132 53, 115 55 C98 57, 80 53, 62 55 C44 57, 28 53, 16 50 C8 54, 3 48, 2 40 C1 34, 1 30, 2 28Z" fill="url(#fade)"/>
 </svg>
