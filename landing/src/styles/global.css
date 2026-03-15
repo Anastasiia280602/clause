@@ -7,7 +7,7 @@
   --color-coral-600: #E54A2F;
   --color-coral-400: #FF7A62;
   --color-coral-100: #FFE8E3;
-  --color-yellow-500: #DFAF00;
+  --color-yellow-500: #FFE066;
   --color-yellow-400: #FFD633;
   --color-yellow-100: #FFF5CC;
   --color-cream-50: #FAF7F2;
@@ -41,8 +41,8 @@
   --c-border: #E5E5E0;
   --c-border-subtle: #F3F3F0;
   --c-coral: #FE5537;
-  --c-yellow: #DFAF00;        /* unified gold */
-  --c-yellow-hover: #EAB800;
+  --c-yellow: #FFE066;        /* unified gold */
+  --c-yellow-hover: #FFE88A;
   --c-btn-text: #3A032D;      /* always dark text on yellow buttons */
 }
 
@@ -60,8 +60,8 @@
   --c-border: #3A2A3E;
   --c-border-subtle: #2A1C2E;
   --c-coral: #FF6B4F;
-  --c-yellow: #DFAF00;
-  --c-yellow-hover: #EAB800;
+  --c-yellow: #FFE066;
+  --c-yellow-hover: #FFE88A;
   --c-btn-text: #18101A;      /* dark text on yellow buttons in dark mode */
 }
 
@@ -82,7 +82,7 @@
 
 /* ===== MARKER HIGHLIGHT ===== */
 .marker-highlight {
-  background-image: linear-gradient(to right, rgba(223,175,0,0) 0%, rgba(223,175,0,0.4) 4%, rgba(223,175,0,0.4) 96%, rgba(223,175,0,0) 100%);
+  background-image: linear-gradient(to right, rgba(255,224,102,0) 0%, rgba(255,224,102,0.4) 4%, rgba(255,224,102,0.4) 96%, rgba(255,224,102,0) 100%);
   padding: 0.05em 6px; margin: 0 -6px;
   border-radius: 3px 7px 5px 8px;
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
