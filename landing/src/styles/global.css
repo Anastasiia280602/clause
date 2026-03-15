@@ -197,20 +197,12 @@
 
 /* ===== DARK THEME — Buttons ===== */
 /* Yellow CTA buttons keep dark text in dark mode */
-[data-theme="dark"] .btn-primary[data-dark] {
-  background-color: #FFD633 !important;
-  color: #1A0A15 !important;
-}
-[data-theme="dark"] .btn-primary[data-dark]:hover {
-  background-color: #FFC800;
-}
-/* Inline-style yellow buttons */
-html[data-theme="dark"] [style*="background-color: #FFC800"],
-html[data-theme="dark"] [style*="background-color: #FFD633"],
-html[data-theme="dark"] a[style*="background-color: #FFC800"],
-html[data-theme="dark"] button[style*="background-color: #FFC800"] {
+[data-theme="dark"] .btn-cta {
   color: #1A0A15 !important;
   background-color: #FFC800 !important;
+}
+[data-theme="dark"] .btn-cta:hover {
+  background-color: #FFD633 !important;
 }
 
 /* ===== DARK THEME — Pricing ===== */
@@ -218,7 +210,7 @@ html[data-theme="dark"] button[style*="background-color: #FFC800"] {
   background-color: #3A032D;
 }
 [data-theme="dark"] .pricing-pro-card {
-  background-color: #3D1835 !important;
+  background-color: #4A1D40 !important;
   box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
 }
 [data-theme="dark"] .pricing-pro-card .text-white {
@@ -248,6 +240,19 @@ html[data-theme="dark"] button[style*="background-color: #FFC800"] {
     rgba(255, 200, 0, 0.25) 96%,
     rgba(255, 200, 0, 0) 100%
   );
+}
+
+/* ===== CTA BUTTON ===== */
+.btn-cta {
+  background-color: #FFC800 !important;
+  border: none !important;
+  border-radius: 4px 12px 5px 10px !important;
+  transform: rotate(-0.3deg);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn-cta:hover {
+  background-color: #FFD633 !important;
+  transform: rotate(0.2deg) scale(1.02);
 }
 
 /* ===== GHOST BUTTON ===== */

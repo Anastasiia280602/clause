@@ -23,7 +23,7 @@ const tiers = [
     price: "190",
     currency: "₽",
     period: "/мес",
-    included: 3,
+    included: 2,
     cta: "Подключить",
     recommended: false,
   },
@@ -112,13 +112,12 @@ const tiers = [
 
           {tier.recommended ? (
             <button
-              class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:scale-[1.02]"
-              style="background-color: #FFC800; border: none; border-radius: 4px 12px 5px 10px; transform: rotate(-0.3deg);"
+              class="btn-cta w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:scale-[1.02]"
             >
               {tier.cta}
             </button>
           ) : (
-            <button class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:opacity-80" style="background: none; border: none;">
+            <button class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:opacity-80 bg-transparent border-none underline underline-offset-4" style="text-decoration-color: rgba(58, 3, 45, 0.3);">
               {tier.cta}
             </button>
           )}
@@ -135,8 +134,7 @@ const tiers = [
       </div>
       <a
         href="mailto:hello@clause.ru"
-        class="shrink-0 inline-flex items-center px-6 py-2.5 text-sm font-semibold text-burgundy-900 transition-all hover:scale-[1.02]"
-        style="background-color: #FFC800; border: none; border-radius: 4px 12px 5px 10px; transform: rotate(-0.3deg);"
+        class="btn-cta shrink-0 inline-flex items-center px-6 py-2.5 text-sm font-semibold text-burgundy-900 transition-all hover:scale-[1.02]"
       >
         Связаться с нами
       </a>
