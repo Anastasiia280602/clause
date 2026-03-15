@@ -309,10 +309,13 @@
 /* Cursor trail removed */
 
 /* ALL yellow/marker buttons — force dark text in dark mode */
-[data-theme="dark"] [style*="background-color: #FFC800"],
-[data-theme="dark"] [style*="background-color: #FFD633"],
-[data-theme="dark"] .btn-primary[data-dark] {
+html[data-theme="dark"] [style*="background-color: #FFC800"],
+html[data-theme="dark"] [style*="background-color: #FFD633"],
+html[data-theme="dark"] .btn-primary[data-dark],
+html[data-theme="dark"] a[style*="background-color: #FFC800"],
+html[data-theme="dark"] button[style*="background-color: #FFC800"] {
   color: #1A0A15 !important;
+  background-color: #FFC800 !important;
 }
 
 /* Dark default cards — warmer, not black */

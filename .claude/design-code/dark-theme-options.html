@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clause — Dark Theme Palette Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0E0B09;
+    color: #E8E0D8;
+    padding: 48px 24px;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-family: 'Lora', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #FAF7F2;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #9E958A;
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+
+  .light-ref {
+    text-align: center;
+    margin-bottom: 48px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .light-ref .swatch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 100px;
+    padding: 6px 14px 6px 6px;
+    font-size: 0.8rem;
+    color: #9E958A;
+  }
+
+  .light-ref .swatch-pill .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 28px;
+    max-width: 1900px;
+    margin: 0 auto;
+  }
+
+  .variant {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.2s;
+  }
+
+  .variant:hover {
+    transform: translateY(-2px);
+  }
+
+  .variant-header {
+    padding: 24px 24px 16px;
+  }
+
+  .variant-header h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .variant-header .num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.5;
+    margin-bottom: 4px;
+  }
+
+  .variant-header p {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0.7;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 0 24px 16px;
+  }
+
+  .swatch {
+    border-radius: 10px;
+    padding: 14px 12px 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .swatch .label {
+    opacity: 0.6;
+    margin-bottom: 4px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .swatch .hex {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .swatch-big {
+    grid-column: span 3;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .accent-row {
+    display: flex;
+    gap: 8px;
+    padding: 0 24px 16px;
+  }
+
+  .accent-chip {
+    flex: 1;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Mini mockup */
+  .mockup {
+    margin: 0 24px 24px;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid;
+  }
+
+  .mockup h3 {
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .mockup p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .mockup button {
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.15s;
+  }
+
+  .mockup button:hover { opacity: 0.9; }
+
+  .mockup button.secondary {
+    background: transparent;
+    border: 1px solid;
+    margin-left: 8px;
+  }
+
+  /* Winner section */
+  .winner {
+    max-width: 800px;
+    margin: 56px auto 0;
+    padding: 36px;
+    border-radius: 16px;
+    background: rgba(254, 85, 55, 0.06);
+    border: 1px solid rgba(254, 85, 55, 0.15);
+  }
+
+  .winner h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.6rem;
+    margin-bottom: 16px;
+    color: #FE5537;
+  }
+
+  .winner p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #C8BFB5;
+    margin-bottom: 12px;
+  }
+
+  .winner strong { color: #FAF7F2; }
+
+  .winner ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .winner ul li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: #C8BFB5;
+  }
+
+  .winner ul li::before {
+    content: "→ ";
+    color: #FE5537;
+    font-weight: 600;
+  }
+
+  .sources {
+    max-width: 800px;
+    margin: 40px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.78rem;
+    color: #6B6259;
+  }
+
+  .sources a {
+    color: #8B7F73;
+    text-decoration: none;
+  }
+
+  .sources a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<h1>Clause Dark Theme — Palette Options</h1>
+<p class="subtitle">5 dark theme directions for the landing page, based on the light theme palette</p>
+
+<div class="light-ref">
+  <span class="swatch-pill"><span class="dot" style="background:#3A032D"></span> Burgundy #3A032D</span>
+  <span class="swatch-pill"><span class="dot" style="background:#FE5537"></span> Coral #FE5537</span>
+  <span class="swatch-pill"><span class="dot" style="background:#FFC800"></span> Yellow #FFC800</span>
+  <span class="swatch-pill"><span class="dot" style="background:#FAF7F2"></span> Cream #FAF7F2</span>
+</div>
+
+<div class="grid">
+
+  <!-- ============ VARIANT 1: Warm Brown ============ -->
+  <div class="variant" style="background: #1C1410;">
+    <div class="variant-header">
+      <div class="num">Variant 1</div>
+      <h2 style="color: #F2E8DE;">Warm Brown</h2>
+      <p style="color: #9E8E7E;">Current direction, refined. Cozy chocolate base with clear warm undertone. Feels like aged leather and candlelight.</p>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch swatch-big" style="background: #1C1410; color: #9E8E7E;">
+        <div><div class="label">Background</div><div class="hex" style="color: #F2E8DE;">#1C1410</div></div>
+        <div style="font-size:0.7rem;">Base</div>
+      </div>
+      <div class="swatch" style="background: #271E18; color: #C4B5A5;">
+        <div class="label">Surface</div><div class="hex">#271E18</div>
+      </div>
+      <div class="swatch" style="background: #1C1410; color: #F2E8DE;">
+        <div class="label">Text Primary</div><div class="hex">#F2E8DE</div>
+      </div>
+      <div class="swatch" style="background: #1C1410; color: #C4B5A5;">
+        <div class="label">Text Secondary</div><div class="hex">#C4B5A5</div>
+      </div>
+      <div class="swatch" style="background: #1C1410; color: #7A6B5D;">
+        <div class="label">Text Muted</div><div class="hex">#7A6B5D</div>
+      </div>
+      <div class="swatch" style="background: #332921; color: #9E8E7E;">
+        <div class="label">Border</div><div class="hex">#332921</div>
+      </div>
+    </div>
+
+    <div class="accent-row">
+      <div class="accent-chip" style="background: #FE5537; color: #1C1410;">Coral #FE5537</div>
+      <div class="accent-chip" style="background: #FFC800; color: #1C1410;">Yellow #FFC800</div>
+    </div>
+
+    <div class="mockup" style="background: #271E18; border-color: #332921;">
+      <h3 style="color: #F2E8DE;">Анализ договора аренды</h3>
+      <p style="color: #C4B5A5;">Clause обнаружил 3 потенциальных риска в разделе об ответственности сторон и предложил правки.</p>
+      <button style="background: #FE5537; color: #1C1410;">Исправить</button>
+      <button class="secondary" style="color: #FE5537; border-color: #FE553744;">Подробнее</button>
+    </div>
+  </div>
+
+  <!-- ============ VARIANT 2: Deep Burgundy ============ -->
+  <div class="variant" style="background: #1A0A15;">
+    <div class="variant-header">
+      <div class="num">Variant 2</div>
+      <h2 style="color: #F0E4E8;">Deep Burgundy</h2>
+      <p style="color: #9E8690;">Darkened brand burgundy as base. Rich, dramatic, legal-authority feel. Wine cellar energy.</p>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch swatch-big" style="background: #1A0A15; color: #9E8690;">
+        <div><div class="label">Background</div><div class="hex" style="color: #F0E4E8;">#1A0A15</div></div>
+        <div style="font-size:0.7rem;">Base</div>
+      </div>
+      <div class="swatch" style="background: #26131F; color: #C8B0BA;">
+        <div class="label">Surface</div><div class="hex">#26131F</div>
+      </div>
+      <div class="swatch" style="background: #1A0A15; color: #F0E4E8;">
+        <div class="label">Text Primary</div><div class="hex">#F0E4E8</div>
+      </div>
+      <div class="swatch" style="background: #1A0A15; color: #C8B0BA;">
+        <div class="label">Text Secondary</div><div class="hex">#C8B0BA</div>
+      </div>
+      <div class="swatch" style="background: #1A0A15; color: #7A6570;">
+        <div class="label">Text Muted</div><div class="hex">#7A6570</div>
+      </div>
+      <div class="swatch" style="background: #33192A; color: #9E8690;">
+        <div class="label">Border</div><div class="hex">#33192A</div>
+      </div>
+    </div>
+
+    <div class="accent-row">
+      <div class="accent-chip" style="background: #FE5537; color: #1A0A15;">Coral #FE5537</div>
+      <div class="accent-chip" style="background: #FFC800; color: #1A0A15;">Yellow #FFC800</div>
+    </div>
+
+    <div class="mockup" style="background: #26131F; border-color: #33192A;">
+      <h3 style="color: #F0E4E8;">Анализ договора аренды</h3>
+      <p style="color: #C8B0BA;">Clause обнаружил 3 потенциальных риска в разделе об ответственности сторон и предложил правки.</p>
+      <button style="background: #FE5537; color: #1A0A15;">Исправить</button>
+      <button class="secondary" style="color: #FE5537; border-color: #FE553744;">Подробнее</button>
+    </div>
+  </div>
+
+  <!-- ============ VARIANT 3: Charcoal Warm ============ -->
+  <div class="variant" style="background: #1E1D1A;">
+    <div class="variant-header">
+      <div class="num">Variant 3</div>
+      <h2 style="color: #EDEBE6;">Charcoal Warm</h2>
+      <p style="color: #94918A;">Neutral dark with subtle warm undertone. Professional, versatile, safe. Works for extended reading.</p>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch swatch-big" style="background: #1E1D1A; color: #94918A;">
+        <div><div class="label">Background</div><div class="hex" style="color: #EDEBE6;">#1E1D1A</div></div>
+        <div style="font-size:0.7rem;">Base</div>
+      </div>
+      <div class="swatch" style="background: #2A2925; color: #B8B5AD;">
+        <div class="label">Surface</div><div class="hex">#2A2925</div>
+      </div>
+      <div class="swatch" style="background: #1E1D1A; color: #EDEBE6;">
+        <div class="label">Text Primary</div><div class="hex">#EDEBE6</div>
+      </div>
+      <div class="swatch" style="background: #1E1D1A; color: #B8B5AD;">
+        <div class="label">Text Secondary</div><div class="hex">#B8B5AD</div>
+      </div>
+      <div class="swatch" style="background: #1E1D1A; color: #706E67;">
+        <div class="label">Text Muted</div><div class="hex">#706E67</div>
+      </div>
+      <div class="swatch" style="background: #35342F; color: #94918A;">
+        <div class="label">Border</div><div class="hex">#35342F</div>
+      </div>
+    </div>
+
+    <div class="accent-row">
+      <div class="accent-chip" style="background: #FE5537; color: #1E1D1A;">Coral #FE5537</div>
+      <div class="accent-chip" style="background: #FFC800; color: #1E1D1A;">Yellow #FFC800</div>
+    </div>
+
+    <div class="mockup" style="background: #2A2925; border-color: #35342F;">
+      <h3 style="color: #EDEBE6;">Анализ договора аренды</h3>
+      <p style="color: #B8B5AD;">Clause обнаружил 3 потенциальных риска в разделе об ответственности сторон и предложил правки.</p>
+      <button style="background: #FE5537; color: #1E1D1A;">Исправить</button>
+      <button class="secondary" style="color: #FE5537; border-color: #FE553744;">Подробнее</button>
+    </div>
+  </div>
+
+  <!-- ============ VARIANT 4: Espresso ============ -->
+  <div class="variant" style="background: #18120E;">
+    <div class="variant-header">
+      <div class="num">Variant 4</div>
+      <h2 style="color: #EDE3D6;">Espresso</h2>
+      <p style="color: #96857A;">Rich, deep brown. Darkest of the warm options. Dense and luxurious, like a mahogany desk.</p>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch swatch-big" style="background: #18120E; color: #96857A;">
+        <div><div class="label">Background</div><div class="hex" style="color: #EDE3D6;">#18120E</div></div>
+        <div style="font-size:0.7rem;">Base</div>
+      </div>
+      <div class="swatch" style="background: #231B15; color: #BDAB9C;">
+        <div class="label">Surface</div><div class="hex">#231B15</div>
+      </div>
+      <div class="swatch" style="background: #18120E; color: #EDE3D6;">
+        <div class="label">Text Primary</div><div class="hex">#EDE3D6</div>
+      </div>
+      <div class="swatch" style="background: #18120E; color: #BDAB9C;">
+        <div class="label">Text Secondary</div><div class="hex">#BDAB9C</div>
+      </div>
+      <div class="swatch" style="background: #18120E; color: #6E5F52;">
+        <div class="label">Text Muted</div><div class="hex">#6E5F52</div>
+      </div>
+      <div class="swatch" style="background: #2E241C; color: #96857A;">
+        <div class="label">Border</div><div class="hex">#2E241C</div>
+      </div>
+    </div>
+
+    <div class="accent-row">
+      <div class="accent-chip" style="background: #FE5537; color: #18120E;">Coral #FE5537</div>
+      <div class="accent-chip" style="background: #FFC800; color: #18120E;">Yellow #FFC800</div>
+    </div>
+
+    <div class="mockup" style="background: #231B15; border-color: #2E241C;">
+      <h3 style="color: #EDE3D6;">Анализ договора аренды</h3>
+      <p style="color: #BDAB9C;">Clause обнаружил 3 потенциальных риска в разделе об ответственности сторон и предложил правки.</p>
+      <button style="background: #FE5537; color: #18120E;">Исправить</button>
+      <button class="secondary" style="color: #FE5537; border-color: #FE553744;">Подробнее</button>
+    </div>
+  </div>
+
+  <!-- ============ VARIANT 5: Slate Olive ============ -->
+  <div class="variant" style="background: #1B1C18;">
+    <div class="variant-header">
+      <div class="num">Variant 5</div>
+      <h2 style="color: #E8EAE2;">Slate Olive</h2>
+      <p style="color: #8B8E82;">Green-gray undertone for contrast. Unique, earthy, pairs well with warm accents. Unexpected but sophisticated.</p>
+    </div>
+
+    <div class="swatches">
+      <div class="swatch swatch-big" style="background: #1B1C18; color: #8B8E82;">
+        <div><div class="label">Background</div><div class="hex" style="color: #E8EAE2;">#1B1C18</div></div>
+        <div style="font-size:0.7rem;">Base</div>
+      </div>
+      <div class="swatch" style="background: #272823; color: #B2B5A9;">
+        <div class="label">Surface</div><div class="hex">#272823</div>
+      </div>
+      <div class="swatch" style="background: #1B1C18; color: #E8EAE2;">
+        <div class="label">Text Primary</div><div class="hex">#E8EAE2</div>
+      </div>
+      <div class="swatch" style="background: #1B1C18; color: #B2B5A9;">
+        <div class="label">Text Secondary</div><div class="hex">#B2B5A9</div>
+      </div>
+      <div class="swatch" style="background: #1B1C18; color: #6B6E63;">
+        <div class="label">Text Muted</div><div class="hex">#6B6E63</div>
+      </div>
+      <div class="swatch" style="background: #33352E; color: #8B8E82;">
+        <div class="label">Border</div><div class="hex">#33352E</div>
+      </div>
+    </div>
+
+    <div class="accent-row">
+      <div class="accent-chip" style="background: #FE5537; color: #1B1C18;">Coral #FE5537</div>
+      <div class="accent-chip" style="background: #FFC800; color: #1B1C18;">Yellow #FFC800</div>
+    </div>
+
+    <div class="mockup" style="background: #272823; border-color: #33352E;">
+      <h3 style="color: #E8EAE2;">Анализ договора аренды</h3>
+      <p style="color: #B2B5A9;">Clause обнаружил 3 потенциальных риска в разделе об ответственности сторон и предложил правки.</p>
+      <button style="background: #FE5537; color: #1B1C18;">Исправить</button>
+      <button class="secondary" style="color: #FE5537; border-color: #FE553744;">Подробнее</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Winner Recommendation -->
+<div class="winner">
+  <h2>Recommendation: Espresso (#18120E)</h2>
+  <p>
+    After comparing all five variants, <strong>Variant 4 — Espresso</strong> is the strongest choice for Clause's dark theme. Here is why:
+  </p>
+  <ul>
+    <li><strong>Brand continuity</strong> — the deep brown base is a natural dark counterpart to the light theme's cream (#FAF7F2), maintaining the warm, established feel across modes</li>
+    <li><strong>Accent pop</strong> — coral and yellow accents have the highest perceived vibrancy against this darkest warm background, creating clear visual hierarchy for CTAs</li>
+    <li><strong>Legal authority</strong> — the richness evokes mahogany, old leather, and established institutions without being cold or techy. This matches Clause's positioning as a trusted legal tool</li>
+    <li><strong>Readability</strong> — sufficient contrast (the warm cream text on espresso base passes WCAG AA) while being easier on the eyes than pure black</li>
+    <li><strong>Differentiation</strong> — most SaaS dark themes use cool grays or blue-blacks. A warm espresso base is distinctive and memorable</li>
+  </ul>
+  <p style="margin-top: 16px;">
+    <strong>Runner-up:</strong> Variant 1 (Warm Brown) is solid if Espresso feels too dark. Variant 2 (Deep Burgundy) is the most dramatic choice if you want stronger brand color presence in the background itself.
+  </p>
+</div>
+
+<div class="sources">
+  <p><strong>Research sources:</strong></p>
+  <p>
+    <a href="https://www.vev.design/blog/dark-mode-website-color-palette/">Vev — Dark Mode Color Palettes</a> ·
+    <a href="https://atmos.style/blog/dark-mode-ui-best-practices">Atmos — Dark Mode Best Practices</a> ·
+    <a href="https://www.jamesrobinson.io/post/a-guide-to-dark-mode-design">James Robinson — Guide to Dark Mode</a> ·
+    <a href="https://webspidersolutions.com/dark-mode-web-design-saas/">WebSpider — Dark Mode for SaaS</a> ·
+    <a href="https://www.wallpaper.com/design-interiors/colour-trends-2026">Wallpaper — Colour Trends 2026</a> ·
+    <a href="https://saaspo.com/style/dark-mode">Saaspo — Dark Mode SaaS Examples</a>
+  </p>
+</div>
+
+</body>
+</html>
