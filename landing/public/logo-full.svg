@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" width="200" height="48">
+  <!-- Organic highlighter stroke behind entire word -->
+  <path d="M3,27 C5,22 10,21.5 18,21 C30,20 45,22 60,21 C80,20 95,21.5 110,21 C125,20.5 140,22 155,21 C170,20 182,21 190,22 C195,23 197,25 197,27.5 C197,30 196,32 193,33 C188,34.5 175,33 160,34 C140,35 125,33.5 110,34 C95,34.5 80,33 60,34 C45,35 30,33.5 18,34 C10,34.5 5,33 3.5,31 C2.5,29.5 2.5,28.5 3,27 Z" fill="#FFC800" opacity="0.5"/>
+  <!-- Serif text "Clause" -->
+  <text x="100" y="35" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="32" fill="#3A032D">Clause</text>
+</svg>

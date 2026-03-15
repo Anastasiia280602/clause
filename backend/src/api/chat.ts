@@ -49,24 +49,40 @@ export async function chatRoutes(app: FastifyInstance) {
     },
   });
 
-  // POST /api/sessions — upload .docx, create session
+  // POST /api/sessions — upload .docx or send plain text, create session
   app.post("/api/sessions", async (request: FastifyRequest, reply: FastifyReply) => {
-    const file = await request.file();
+    let documentText: string;
+    let filename = "document";
 
-    if (!file) {
-      return reply.status(400).send({ error: "Файл не прикреплён." });
+    const contentType = request.headers["content-type"] ?? "";
+
+    if (contentType.includes("application/json")) {
+      // Plain text from Office.js body.getText()
+      const body = request.body as { text?: string; title?: string };
+      if (!body.text?.trim()) {
+        return reply.status(400).send({ error: "Текст документа пуст." });
+      }
+      documentText = body.text.trim();
+      filename = body.title ?? "document";
+    } else {
+      // Multipart .docx upload
+      const file = await request.file();
+
+      if (!file) {
+        return reply.status(400).send({ error: "Файл не прикреплён." });
+      }
+
+      filename = file.filename;
+      if (!filename.toLowerCase().endsWith(".docx")) {
+        return reply
+          .status(400)
+          .send({ error: "Неверный формат файла. Поддерживается только .docx." });
+      }
+
+      const buffer = await file.toBuffer();
+      const result = await (mammoth as unknown as { convertToMarkdown: typeof mammoth.convertToHtml }).convertToMarkdown({ buffer });
+      documentText = result.value.trim();
     }
-
-    const filename = file.filename;
-    if (!filename.toLowerCase().endsWith(".docx")) {
-      return reply
-        .status(400)
-        .send({ error: "Неверный формат файла. Поддерживается только .docx." });
-    }
-
-    const buffer = await file.toBuffer();
-    const result = await (mammoth as unknown as { convertToMarkdown: typeof mammoth.convertToHtml }).convertToMarkdown({ buffer });
-    const documentText = result.value.trim();
 
     if (!documentText) {
       return reply.status(400).send({ error: "Документ пуст." });

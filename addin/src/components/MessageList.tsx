@@ -1,0 +1,111 @@
+import { Copy, Check } from "@phosphor-icons/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import type { ChatMessage } from "../hooks/useChat";
+import { ThinkingIndicator } from "./ThinkingIndicator";
+
+interface MessageListProps {
+  messages: ChatMessage[];
+  isStreaming: boolean;
+  hasFirstToken: boolean;
+  onToast: (message: string) => void;
+}
+
+export function MessageList({ messages, isStreaming, hasFirstToken, onToast }: MessageListProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const [userScrolledUp, setUserScrolledUp] = useState(false);
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+
+  const checkScroll = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const isUp = el.scrollTop + el.clientHeight < el.scrollHeight - 50;
+    setUserScrolledUp(isUp);
+    setShowScrollBtn(isUp);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", checkScroll, { passive: true });
+    return () => el.removeEventListener("scroll", checkScroll);
+  }, [checkScroll]);
+
+  useEffect(() => {
+    if (!userScrolledUp) {
+      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isStreaming, userScrolledUp]);
+
+  const scrollToBottom = () => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    setUserScrolledUp(false);
+    setShowScrollBtn(false);
+  };
+
+  return (
+    <div className="message-list" ref={containerRef}>
+      {messages.map((msg) => (
+        <div key={msg.id} className={`message message--${msg.role}`}>
+          {msg.role === "assistant" ? (
+            <AiMessage
+              content={msg.content}
+              isStreaming={isStreaming && msg === messages[messages.length - 1]}
+              onToast={onToast}
+            />
+          ) : msg.role === "system" ? (
+            <div className="message__system">
+              <span className="message__system-rule" />
+              <span className="message__system-text">{msg.content}</span>
+              <span className="message__system-rule" />
+            </div>
+          ) : (
+            <div className="message__bubble-user">
+              <span>{msg.content}</span>
+            </div>
+          )}
+        </div>
+      ))}
+      {isStreaming && !hasFirstToken && <ThinkingIndicator />}
+      <div ref={bottomRef} />
+      {showScrollBtn && (
+        <button type="button" className="scroll-to-bottom" onClick={scrollToBottom} aria-label="Прокрутить вниз">
+          ↓
+        </button>
+      )}
+    </div>
+  );
+}
+
+function AiMessage({ content, isStreaming, onToast }: { content: string; isStreaming: boolean; onToast: (msg: string) => void }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(content);
+    setCopied(true);
+    onToast("Скопировано ✓");
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="message__ai">
+      <span className="message__spark">✦</span>
+      <div className={`message__ai-content ${isStreaming ? "streaming-cursor" : ""}`}>
+        {isStreaming ? (
+          <span style={{ whiteSpace: "pre-wrap" }}>{content}</span>
+        ) : (
+          <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
+        )}
+      </div>
+      {!isStreaming && content && (
+        <div className="message__actions">
+          <button type="button" className={`action-btn ${copied ? "copied" : ""}`} onClick={handleCopy} aria-label="Копировать">
+            {copied ? <Check size={16} weight="light" /> : <Copy size={16} weight="light" />}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

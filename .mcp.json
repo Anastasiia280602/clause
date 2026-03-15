@@ -5,8 +5,10 @@
       "command": "npx",
       "args": [
         "@playwright/mcp@latest",
+        "--browser",
+        "chromium",
         "--viewport-size",
-        "320,768"
+        "1440,900"
       ],
       "env": {}
     }

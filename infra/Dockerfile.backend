@@ -1,0 +1,29 @@
+FROM node:22-slim AS builder
+WORKDIR /app
+RUN npm i -g pnpm@10
+
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml tsconfig.json ./
+COPY backend/package.json backend/tsconfig.json backend/
+COPY packages/shared/package.json packages/shared/
+RUN pnpm install --frozen-lockfile
+
+COPY backend/src backend/src
+COPY backend/drizzle.config.ts backend/
+COPY packages/shared/src packages/shared/src
+RUN pnpm --filter backend build
+
+FROM node:22-slim
+WORKDIR /app
+RUN npm i -g pnpm@10
+
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+COPY backend/package.json backend/
+COPY packages/shared/package.json packages/shared/
+RUN pnpm install --frozen-lockfile --prod
+
+COPY --from=builder /app/backend/dist backend/dist
+COPY --from=builder /app/backend/drizzle.config.ts backend/
+COPY backend/src/agent/prompts backend/src/agent/prompts
+
+EXPOSE 3001
+CMD ["node", "backend/dist/index.js"]

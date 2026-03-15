@@ -1,0 +1,112 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Clause — вторая пара глаз в каждом договоре',
+  description = 'AI-проверка договоров прямо в Word. Реквизиты, сроки, противоречия — Clause находит ошибки до того, как они станут проблемой.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+
+    <!-- OG -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap&subset=cyrillic"
+      rel="stylesheet"
+    />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>{title}</title>
+
+    <style is:global>
+      @import '../styles/global.css';
+    </style>
+  </head>
+  <body class="antialiased">
+    <slot />
+
+    <!-- Theme toggle -->
+    <script>
+      // Restore saved theme
+      const params = new URLSearchParams(window.location.search);
+      const saved = params.has('dark') ? 'dark' : localStorage.getItem('theme');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+
+      // Toggle handler
+      function applyThemeElements(isDark) {
+        // Buttons
+        document.querySelectorAll('.btn-primary').forEach(el => {
+          if (isDark) el.setAttribute('data-dark', '');
+          else el.removeAttribute('data-dark');
+        });
+        // Logo swap
+        document.querySelectorAll('.logo-light').forEach(el => el.style.display = isDark ? 'none' : '');
+        document.querySelectorAll('.logo-dark').forEach(el => el.style.display = isDark ? '' : 'none');
+      }
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const isDark = html.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        document.querySelectorAll('.dark-icon').forEach(el => el.classList.toggle('hidden', next !== 'dark'));
+        document.querySelectorAll('.light-icon').forEach(el => el.classList.toggle('hidden', next === 'dark'));
+        applyThemeElements(next === 'dark');
+      });
+
+      // Set initial icon state + btn dark
+      function initThemeUI() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('.dark-icon').forEach(el => el.classList.toggle('hidden', !isDark));
+        document.querySelectorAll('.light-icon').forEach(el => el.classList.toggle('hidden', isDark));
+        applyThemeElements(isDark);
+      }
+      initThemeUI();
+      // Re-apply after all content loads (for elements below the fold)
+      document.addEventListener('DOMContentLoaded', initThemeUI);
+    </script>
+
+    <!-- Scroll reveal observer -->
+    <script>
+      const reveals = document.querySelectorAll('.reveal');
+      if (new URLSearchParams(window.location.search).has('noanim')) {
+        reveals.forEach((el) => el.classList.add('visible'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15 }
+        );
+        reveals.forEach((el) => observer.observe(el));
+      }
+    </script>
+    <!-- Cursor trail removed -->
+  </body>
+</html>

@@ -1,0 +1,57 @@
+---
+const reviews = [
+  {
+    quote: "Раньше на вычитку одного договора уходил час. Сейчас минут 15, и я спокойнее.",
+    name: "Анна К.",
+    role: "Юрист, частная практика",
+  },
+  {
+    quote: "Нашёл расхождение в ИНН, которое я сам пропустил. Мелочь, но приятно.",
+    name: "Дмитрий С.",
+    role: "Партнёр адвокатского бюро",
+  },
+  {
+    quote: "Удобно, что не надо никуда копировать — открыл Word и всё.",
+    name: "Сергей В.",
+    role: "Помощник юриста",
+  },
+  {
+    quote: "Попробовала на договоре аренды — подсветил условие, которое я чуть не пропустила.",
+    name: "Марина Л.",
+    role: "Корпоративный юрист",
+  },
+  {
+    quote: "Для типовых договоров хорошо подходит. Быстро и по делу.",
+    name: "Алексей Т.",
+    role: "Руководитель юр. отдела",
+  },
+  {
+    quote: "Начала использовать недавно. Пока нравится, что сразу видно проблемные места.",
+    name: "Елена М.",
+    role: "Юрист",
+  },
+];
+
+const duplicated = [...reviews, ...reviews];
+---
+
+<section class="py-14 lg:py-20 overflow-hidden">
+  <div class="max-w-6xl mx-auto px-6 mb-10">
+    <h2 class="font-display text-3xl lg:text-4xl text-center text-burgundy-900 font-bold">
+      Что говорят юристы
+    </h2>
+  </div>
+  <div class="flex gap-5 reviews-track">
+    {duplicated.map((review) => (
+      <div class="min-w-[280px] max-w-[320px] bg-white rounded-xl border border-gray-200 p-5 flex-shrink-0 flex flex-col">
+        <p class="font-display text-base text-gray-800 leading-relaxed flex-1">
+          «{review.quote}»
+        </p>
+        <div class="mt-4 pt-3 border-t border-gray-100">
+          <p class="font-medium text-sm text-burgundy-900">{review.name}</p>
+          <p class="text-xs text-gray-500 mt-0.5">{review.role}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

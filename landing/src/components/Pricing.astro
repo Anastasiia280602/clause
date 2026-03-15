@@ -1,0 +1,145 @@
+---
+const features = [
+  "Чат с документом",
+  "Проверка реквизитов",
+  "Анализ рисков",
+  "Приоритетная поддержка",
+];
+
+const tiers = [
+  {
+    name: "Бесплатно",
+    files: "1 файл/мес",
+    price: "0",
+    currency: "₽",
+    period: "",
+    included: 2,
+    cta: "Начать бесплатно",
+    recommended: false,
+  },
+  {
+    name: "Старт",
+    files: "3 файла/мес",
+    price: "190",
+    currency: "₽",
+    period: "/мес",
+    included: 3,
+    cta: "Подключить",
+    recommended: false,
+  },
+  {
+    name: "Про",
+    files: "10 файлов/мес",
+    price: "490",
+    currency: "₽",
+    period: "/мес",
+    included: 3,
+    cta: "Подключить",
+    recommended: true,
+  },
+  {
+    name: "Бизнес",
+    files: "30 файлов/мес",
+    price: "990",
+    currency: "₽",
+    period: "/мес",
+    included: 4,
+    cta: "Подключить",
+    recommended: false,
+  },
+];
+---
+
+<section id="pricing" class="py-20 lg:py-32 reveal">
+  <div class="max-w-5xl mx-auto px-6">
+    <h2 class="font-display text-3xl lg:text-4xl text-center text-burgundy-900 font-bold mb-12">
+      Тарифы
+    </h2>
+
+    <!-- 4 tiers in a row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {tiers.map((tier) => (
+        <div
+          class:list={[
+            "rounded-2xl p-6 flex flex-col relative",
+            tier.recommended
+              ? "pricing-pro-card text-white ring-2 ring-yellow-500/50 shadow-lg"
+              : "bg-white border border-gray-200",
+          ]}
+        >
+          {tier.recommended && (
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-500 text-burgundy-900 text-xs font-bold px-3 py-0.5 rounded-full">
+              Популярный
+            </span>
+          )}
+
+          <p class:list={["font-semibold text-base", tier.recommended ? "text-white" : "text-burgundy-900"]}>
+            {tier.name}
+          </p>
+          <p class:list={["text-sm mt-1", tier.recommended ? "text-white/60" : "text-gray-500"]}>
+            {tier.files}
+          </p>
+
+          <div class="mt-4">
+            <span class:list={["font-display text-4xl font-bold", tier.recommended ? "text-white" : "text-burgundy-900"]}>
+              {tier.price}
+            </span>
+            <span class:list={["text-sm ml-0.5", tier.recommended ? "text-white/60" : "text-gray-400"]}>
+              {tier.currency}{tier.period}
+            </span>
+          </div>
+
+          <div class:list={["border-t my-4", tier.recommended ? "border-white/20" : "border-gray-100"]} />
+
+          <ul class="space-y-2 text-sm flex-1">
+            {features.map((feature, i) => (
+              <li class="flex items-center gap-2">
+                {i < tier.included ? (
+                  <span class={tier.recommended ? "text-yellow-500" : "text-coral-500"}>✓</span>
+                ) : (
+                  <span class={tier.recommended ? "text-white/20" : "text-gray-300"}>–</span>
+                )}
+                <span class:list={[
+                  i < tier.included
+                    ? (tier.recommended ? "text-white/90" : "text-gray-700")
+                    : (tier.recommended ? "text-white/30" : "text-gray-400"),
+                ]}>
+                  {feature}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          {tier.recommended ? (
+            <button
+              class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:scale-[1.02]"
+              style="background-color: #FFC800; border: none; border-radius: 4px 12px 5px 10px; transform: rotate(-0.3deg);"
+            >
+              {tier.cta}
+            </button>
+          ) : (
+            <button class="w-full mt-6 py-2.5 text-sm font-semibold transition cursor-pointer text-burgundy-900 hover:opacity-80" style="background: none; border: none;">
+              {tier.cta}
+            </button>
+          )}
+
+        </div>
+      ))}
+    </div>
+
+    <!-- Enterprise — separate row -->
+    <div class="mt-6 bg-white border border-gray-200 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-semibold text-lg text-burgundy-900">Enterprise</p>
+        <p class="text-sm text-gray-500 mt-1">Для команд от 10 юристов. Без лимитов, SLA, интеграция с CRM, выделенная поддержка.</p>
+      </div>
+      <a
+        href="mailto:hello@clause.ru"
+        class="shrink-0 inline-flex items-center px-6 py-2.5 text-sm font-semibold text-burgundy-900 transition-all hover:scale-[1.02]"
+        style="background-color: #FFC800; border: none; border-radius: 4px 12px 5px 10px; transform: rotate(-0.3deg);"
+      >
+        Связаться с нами
+      </a>
+    </div>
+  </div>
+</section>

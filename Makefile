@@ -45,6 +45,11 @@ test-unit:
 test-golden:
 	pnpm --filter backend test:golden
 
+# ── Deploy ───────────────────────────────────────────────────────────────
+
+deploy:
+	./deploy.sh
+
 # ── Cleanup ──────────────────────────────────────────────────────────────────
 
 clean:

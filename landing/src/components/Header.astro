@@ -1,0 +1,120 @@
+---
+// Sticky header with transparent → cream transition on scroll
+---
+
+<header id="site-header" class="fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#" onclick="event.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center no-underline cursor-pointer">
+      <img src="/logo-full.svg" alt="Clause" class="h-7 logo-light" />
+      <img src="/logo-full-dark.svg" alt="Clause" class="h-7 logo-dark" style="display:none" />
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex items-center gap-8">
+      <a href="#features" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">
+        Возможности
+      </a>
+      <a href="#pricing" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">
+        Цены
+      </a>
+      <!-- Theme toggle -->
+      <button
+        id="theme-toggle"
+        class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[var(--bg-surface-hover)] transition-colors cursor-pointer"
+        aria-label="Переключить тему"
+      >
+        <!-- Hand-drawn sun (shown in dark mode) -->
+        <svg class="dark-icon hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 3.5c0.2-0.8 0.1-1.5-0.1-1.8M12 20.5c-0.1 0.7 0.1 1.4 0.1 1.8M4.2 4.3c-0.5-0.6-1-0.9-1.3-1M19.8 19.7c0.4 0.5 0.9 0.9 1.2 1M1.8 12c-0.7-0.1-1.3 0.1-1.6 0.1M22.2 12c0.6 0.1 1.2-0.1 1.5-0.1M4.2 19.7c-0.6 0.5-0.9 1-1 1.3M19.8 4.3c0.5-0.5 0.9-1 1-1.3"/>
+          <circle cx="12" cy="12" r="4.5" stroke-width="1.6"/>
+        </svg>
+        <!-- Hand-drawn moon (shown in light mode) -->
+        <svg class="light-icon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M20.5 12.5c-0.3 4.2-3.8 7.8-8.2 7.8C7.4 20.3 3.5 16.6 3.5 11.8c0-3.8 2.5-7 6-8.2 0.3-0.1 0.5 0.2 0.3 0.5-1.2 2-1.5 4.5-0.5 6.8 1.2 2.8 3.8 4.5 6.8 4.3 0.5 0 1-0.1 1.5-0.2 1-0.3 1.8-0.7 2.6-1.2 0.3-0.2 0.5 0.2 0.3 0.7z"/>
+        </svg>
+      </button>
+      <a
+        href="#cta"
+        class="inline-flex items-center px-5 py-2 text-sm font-medium text-burgundy-900 transition-all hover:scale-[1.02]"
+        style="background-color: #FFC800; border: none; border-radius: 4px 12px 5px 10px; transform: rotate(-0.3deg);"
+      >
+        Попробовать
+      </a>
+    </nav>
+
+    <!-- Mobile: burger (CSS-only checkbox trick) -->
+    <div class="md:hidden">
+      <input type="checkbox" id="mobile-menu-toggle" class="peer sr-only" aria-label="Открыть меню" />
+      <label for="mobile-menu-toggle" class="flex flex-col justify-center items-center w-10 h-10 cursor-pointer gap-1.5">
+        <span class="block w-5 h-0.5 bg-burgundy-900 rounded-full transition-all duration-300 peer-checked:translate-y-[4px] peer-checked:rotate-45 origin-center"></span>
+        <span class="block w-5 h-0.5 bg-burgundy-900 rounded-full transition-all duration-300 peer-checked:opacity-0"></span>
+        <span class="block w-5 h-0.5 bg-burgundy-900 rounded-full transition-all duration-300 peer-checked:-translate-y-[4px] peer-checked:-rotate-45 origin-center"></span>
+      </label>
+
+      <!-- Mobile menu dropdown -->
+      <div class="fixed inset-x-0 top-16 bg-cream-50/95 backdrop-blur-lg shadow-sm border-b border-cream-200 opacity-0 -translate-y-2 pointer-events-none transition-all duration-300 peer-checked:opacity-100 peer-checked:translate-y-0 peer-checked:pointer-events-auto">
+        <nav class="flex flex-col px-6 py-6 gap-4">
+          <a href="#features" class="text-base font-medium text-burgundy-900" onclick="document.getElementById('mobile-menu-toggle').checked=false">
+            Возможности
+          </a>
+          <a href="#pricing" class="text-base font-medium text-burgundy-900" onclick="document.getElementById('mobile-menu-toggle').checked=false">
+            Цены
+          </a>
+          <a
+            href="#cta"
+            class="inline-flex items-center justify-center px-5 py-3 text-sm font-medium text-burgundy-900 transition-all"
+            style="background-color: #FFC800; border: none; border-radius: 4px 12px 5px 10px;"
+            onclick="document.getElementById('mobile-menu-toggle').checked=false"
+          >
+            Попробовать
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  let ticking = false;
+
+  function updateHeader() {
+    if (window.scrollY > 10) {
+      header?.classList.add('header-scrolled', 'backdrop-blur-lg', 'shadow-xs');
+    } else {
+      header?.classList.remove('header-scrolled', 'backdrop-blur-lg', 'shadow-xs');
+    }
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(updateHeader);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  updateHeader();
+</script>
+
+<style>
+  .header-scrolled {
+    background-color: color-mix(in srgb, var(--bg-page) 90%, transparent);
+  }
+  /* Peer selectors for the checkbox burger — Tailwind peer works within the same parent */
+  #mobile-menu-toggle:checked ~ label span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+  #mobile-menu-toggle:checked ~ label span:nth-child(2) {
+    opacity: 0;
+  }
+  #mobile-menu-toggle:checked ~ label span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+  #mobile-menu-toggle:checked ~ div {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+</style>
