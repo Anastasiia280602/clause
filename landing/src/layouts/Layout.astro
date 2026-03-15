@@ -54,10 +54,9 @@ const {
 
       // Toggle handler
       function applyThemeElements(isDark) {
-        // Buttons
-        document.querySelectorAll('.btn-primary').forEach(el => {
-          if (isDark) el.setAttribute('data-dark', '');
-          else el.removeAttribute('data-dark');
+        // Yellow buttons — force dark text color in dark mode
+        document.querySelectorAll('.btn-cta').forEach(el => {
+          el.style.color = isDark ? '#141018' : '';
         });
         // Logo swap
         document.querySelectorAll('.logo-light').forEach(el => el.style.display = isDark ? 'none' : '');

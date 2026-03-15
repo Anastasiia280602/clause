@@ -53,32 +53,32 @@
   --shadow-color: rgba(0, 0, 0, 0.08);
 }
 
-/* ===== SEMANTIC TOKENS — Dark (Deep Burgundy palette) ===== */
-/* bg: #1A0A15 | surface: #271520 | border: #3D2535 */
+/* ===== SEMANTIC TOKENS — Dark (Lilac-tinted palette) ===== */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-page: #150A12;
-  --bg-surface: #2A1822;
-  --bg-surface-hover: #382230;
-  --bg-inverse: #100810;
-  --text-primary: #F2ECF0;
-  --text-secondary: #C0B0B8;
-  --text-muted: #887080;
-  --text-inverse: #150A12;
-  --border-default: #4A2E40;
-  --border-subtle: #352030;
+  --bg-page: #141018;
+  --bg-surface: #1E1A24;
+  --bg-surface-hover: #28242E;
+  --bg-inverse: #0E0B12;
+  --text-primary: #EEEAF0;
+  --text-secondary: #B8B0C0;
+  --text-muted: #807088;
+  --text-inverse: #141018;
+  --border-default: #383040;
+  --border-subtle: #2A2432;
   --shadow-color: rgba(0, 0, 0, 0.35);
 
-  /* Override primitive tokens for dark */
-  --color-cream-50: #150A12;
-  --color-cream-100: #2A1822;
-  --color-cream-200: #4A2E40;
-  --color-burgundy-900: #F0E8EC;
-  --color-coral-100: #3A1520;
-  --color-yellow-100: #332210;
+  /* Override primitive tokens */
+  --color-cream-50: #141018;
+  --color-cream-100: #1E1A24;
+  --color-cream-200: #383040;
+  /* Burgundy-900 in dark = light text */
+  --color-burgundy-900: #EEEAF0;
+  --color-coral-100: #2A1520;
+  --color-yellow-100: #2A2510;
 
-  /* Vivid accents — slightly brighter in dark */
+  /* Vivid accents */
   --color-coral-500: #FF6B4F;
   --color-coral-600: #FE5537;
   --color-yellow-500: #FFD633;
@@ -137,13 +137,13 @@
 [data-theme="dark"] footer.bg-burgundy-900,
 [data-theme="dark"] #cta .bg-burgundy-900,
 [data-theme="dark"] .bg-burgundy-900:not(header .bg-burgundy-900) {
-  background-color: #1E1018 !important;
+  background-color: #1A1620 !important;
 }
 [data-theme="dark"] .bg-yellow-100 {
   background-color: rgba(255, 200, 0, 0.12) !important;
 }
 [data-theme="dark"] .trust-bar {
-  background-color: #1E1018 !important;
+  background-color: #1A1620 !important;
 }
 
 /* --- Text --- */
@@ -163,7 +163,7 @@
 }
 [data-theme="dark"] .text-gray-400,
 [data-theme="dark"] .text-gray-300 {
-  color: #6A5060 !important;
+  color: #605068 !important;
 }
 [data-theme="dark"] .text-coral-500 {
   color: #FF6B4F !important;
@@ -205,12 +205,28 @@
   background-color: #FFD633 !important;
 }
 
+/* CTA card — always dark bg */
+.cta-card-bg {
+  background-color: #3A032D;
+}
+[data-theme="dark"] .cta-card-bg {
+  background-color: #252030 !important;
+}
+
+/* Trust bar — always dark bg, adapts to theme */
+.trust-bar-bg {
+  background-color: #3A032D;
+}
+[data-theme="dark"] .trust-bar-bg {
+  background-color: #252030 !important;
+}
+
 /* ===== DARK THEME — Pricing ===== */
 .pricing-pro-card {
   background-color: #3A032D;
 }
 [data-theme="dark"] .pricing-pro-card {
-  background-color: #552248 !important;
+  background-color: #302840 !important;
   box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
 }
 [data-theme="dark"] .pricing-pro-card .text-white {
