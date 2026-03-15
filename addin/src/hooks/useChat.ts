@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const API_BASE = ""; // proxied through Vite in dev, same origin in prod
 
@@ -13,47 +13,74 @@ export interface ChatMessage {
   content: string;
 }
 
-export function useChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+const STORAGE_PREFIX = "clause-chat-";
+const MAX_STORED_MESSAGES = 50;
+
+function loadStoredChat(key: string): { messages: ChatMessage[]; sessionId: string | null } | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (data && Array.isArray(data.messages)) {
+      return { messages: data.messages, sessionId: data.sessionId ?? null };
+    }
+  } catch {
+    // corrupted data
+  }
+  return null;
+}
+
+function saveChat(key: string, messages: ChatMessage[], sessionId: string | null) {
+  try {
+    const trimmed = messages.slice(-MAX_STORED_MESSAGES);
+    localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify({ messages: trimmed, sessionId }));
+  } catch {
+    // localStorage full — silently ignore
+  }
+}
+
+interface UseChatOptions {
+  documentText?: string;
+  documentTitle?: string;
+  storageKey?: string;
+}
+
+export function useChat({ documentText, documentTitle, storageKey = "default" }: UseChatOptions = {}) {
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const stored = loadStoredChat(storageKey);
+    return stored?.messages ?? [];
+  });
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [hasFirstToken, setHasFirstToken] = useState(false);
+  const [toolStatus, setToolStatus] = useState<{ tool: string; status: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const sessionIdRef = useRef<string | null>(null);
+  const sessionIdRef = useRef<string | null>(loadStoredChat(storageKey)?.sessionId ?? null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Persist messages to localStorage whenever they change
+  useEffect(() => {
+    saveChat(storageKey, messages, sessionIdRef.current);
+  }, [messages, storageKey]);
 
   // Typewriter buffer: network fills it, animation drains it
   const fullTextRef = useRef("");
   const visibleLenRef = useRef(0);
   const tickerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Keep refs in sync for use in ensureSession
+  const documentTextRef = useRef(documentText);
+  const documentTitleRef = useRef(documentTitle);
+  documentTextRef.current = documentText;
+  documentTitleRef.current = documentTitle;
+
   const ensureSession = async (): Promise<string> => {
     if (sessionIdRef.current) return sessionIdRef.current;
-
-    let documentText = "Тестовый документ. Откройте документ в Word для полноценной работы.";
-    let title = "Тестовый документ";
-
-    if (typeof Office !== "undefined" && Office.context?.document) {
-      try {
-        documentText = await new Promise<string>((resolve, reject) => {
-          Word.run(async (context) => {
-            const body = context.document.body;
-            body.load("text");
-            const props = context.document.properties;
-            props.load("title");
-            await context.sync();
-            title = props.title || "Документ";
-            resolve(body.text);
-          }).catch(reject);
-        });
-      } catch {
-        // Office.js not available
-      }
-    }
 
     const res = await fetch(`${API_BASE}/api/sessions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: documentText, title }),
+      body: JSON.stringify({ text: documentTextRef.current, title: documentTitleRef.current }),
     });
 
     if (!res.ok) throw new Error("Не удалось создать сессию");
@@ -106,6 +133,7 @@ export function useChat() {
     if (!text.trim() || isStreaming) return;
 
     setError(null);
+    setSuggestions([]);
     const userMsg: ChatMessage = { id: crypto.randomUUID(), role: "user", content: text };
     const aiMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: "" };
 
@@ -116,6 +144,7 @@ export function useChat() {
     setMessages((prev) => [...prev, userMsg]);
     setIsStreaming(true);
     setHasFirstToken(false);
+    setToolStatus(null);
 
     try {
       const sessionId = await ensureSession();
@@ -158,6 +187,14 @@ export function useChat() {
           try {
             const parsed = JSON.parse(raw);
 
+            if (parsed.toolStatus) {
+              setToolStatus(parsed.toolStatus);
+            }
+
+            if (parsed.suggestions) {
+              setSuggestions(parsed.suggestions);
+            }
+
             if (parsed.delta) {
               if (!gotFirstToken) {
                 gotFirstToken = true;
@@ -197,6 +234,7 @@ export function useChat() {
     } finally {
       setIsStreaming(false);
       setHasFirstToken(false);
+      setToolStatus(null);
       abortRef.current = null;
     }
   }, [isStreaming]);
@@ -215,7 +253,8 @@ export function useChat() {
     setHasFirstToken(false);
     setError(null);
     sessionIdRef.current = null;
-  }, []);
+    try { localStorage.removeItem(STORAGE_PREFIX + storageKey); } catch { /* ignore */ }
+  }, [storageKey]);
 
-  return { messages, isStreaming, hasFirstToken, error, sendMessage, stopGeneration, resetChat };
+  return { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat };
 }

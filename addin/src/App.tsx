@@ -4,24 +4,35 @@ import { ChatHeader } from "./components/ChatHeader";
 import { Composer } from "./components/Composer";
 import { EmptyState } from "./components/EmptyState";
 import { MessageList } from "./components/MessageList";
+import { SuggestedPrompts } from "./components/SuggestedPrompts";
 import { Toast } from "./components/Toast";
 import { useChat } from "./hooks/useChat";
+import { useDocumentHash } from "./hooks/useDocumentHash";
 import { useTheme } from "./hooks/useTheme";
 
 export function App() {
-  const { messages, isStreaming, hasFirstToken, error, sendMessage, stopGeneration, resetChat } = useChat();
+  const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
+  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
+    documentText,
+    documentTitle,
+    storageKey: documentHash,
+  });
+
   const { theme, toggleTheme } = useTheme();
   const [input, setInput] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const text = input.trim();
     if (!text) return;
     setInput("");
+    // Refresh document before sending — detects if user switched documents
+    await refreshDocument();
     sendMessage(text);
   };
 
-  const handleSuggestion = (text: string) => {
+  const handleSuggestion = async (text: string) => {
+    await refreshDocument();
     sendMessage(text);
   };
 
@@ -32,13 +43,14 @@ export function App() {
       <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} />
       {isEmpty ? (
         <div className="app__center">
-          <EmptyState onSuggestionClick={handleSuggestion} />
+          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} isOfficeReady={isOfficeReady} />
         </div>
       ) : (
         <MessageList
           messages={messages}
           isStreaming={isStreaming}
           hasFirstToken={hasFirstToken}
+          toolStatus={toolStatus}
           onToast={setToast}
         />
       )}
@@ -47,6 +59,7 @@ export function App() {
           <span>⚠ {error}</span>
         </div>
       )}
+      <SuggestedPrompts suggestions={suggestions} onSelect={handleSuggestion} />
       <Composer
         value={input}
         onChange={setInput}

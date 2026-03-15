@@ -1,18 +1,24 @@
+import { IconClipboard, IconMagnifier, IconLightbulb } from "./Icons";
+
 interface EmptyStateProps {
   onSuggestionClick: (text: string) => void;
+  documentTitle?: string;
+  isOfficeReady?: boolean;
 }
 
 const suggestions = [
-  { icon: "📋", text: "Проверить реквизиты" },
-  { icon: "🔍", text: "Найти ошибки" },
-  { icon: "💡", text: "Объяснить пункт" },
+  { icon: <IconClipboard size={18} />, text: "Проверить реквизиты" },
+  { icon: <IconMagnifier size={18} />, text: "Найти ошибки" },
+  { icon: <IconLightbulb size={18} />, text: "Объяснить пункт" },
 ];
 
-export function EmptyState({ onSuggestionClick }: EmptyStateProps) {
+export function EmptyState({ onSuggestionClick, documentTitle, isOfficeReady }: EmptyStateProps) {
   return (
     <div className="empty-state">
-      <span className="empty-state__spark spark-idle">✦</span>
       <h2 className="empty-state__title">Чем могу помочь с документом?</h2>
+      {isOfficeReady && documentTitle && documentTitle !== "Документ" && (
+        <p className="empty-state__document-status">{documentTitle}</p>
+      )}
       <div className="empty-state__suggestions">
         {suggestions.map((s) => (
           <button

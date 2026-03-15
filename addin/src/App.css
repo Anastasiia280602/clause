@@ -40,17 +40,9 @@
   width: 32px; /* same as menu-btn to keep logo centered */
 }
 
-.chat-header__spark {
-  font-size: 24px;
-  color: var(--color-coral-500);
-  line-height: 1;
-}
-
-.chat-header__title {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--font-semibold);
-  color: var(--text-primary);
+.chat-header__logo {
+  height: 28px;
+  width: auto;
 }
 
 .chat-header__menu-btn {
@@ -391,18 +383,13 @@
   animation: fade-in 200ms var(--ease-out);
 }
 
-.thinking__spark-container {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.thinking__spark {
+  font-size: 20px;
+  color: var(--color-coral-500);
+  line-height: 1;
 }
 
 .thinking__spark--animated {
-  font-size: 20px;
-  color: var(--color-coral-500);
   display: inline-block;
   animation: spark-pulse 2s var(--ease-in-out) infinite;
 }
@@ -676,4 +663,74 @@
   .message__bubble-user { max-width: 75%; }
   .composer { padding: var(--space-2) var(--space-4) var(--space-3); }
   .chat-header { padding: 0 var(--space-4); }
+}
+
+/* ========== Suggested Prompts ========== */
+.suggested-prompts {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-secondary);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.suggested-prompts--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.suggested-prompts__toggle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  transition: background var(--duration-fast) var(--ease-default);
+}
+
+.suggested-prompts__toggle:hover {
+  background: var(--bg-subtle);
+}
+
+.suggested-prompts__chevron {
+  display: inline-block;
+  transform: rotate(90deg);
+  transition: transform 200ms var(--ease-default);
+}
+
+.suggested-prompts__chevron--collapsed {
+  transform: rotate(0deg);
+}
+
+.suggested-prompts__chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  background: var(--bg-surface);
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text-primary);
+  transition: background var(--duration-fast) var(--ease-default);
+}
+
+.suggested-prompts__chip:hover {
+  background: var(--bg-subtle);
 }

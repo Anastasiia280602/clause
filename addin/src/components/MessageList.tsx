@@ -1,4 +1,4 @@
-import { Copy, Check } from "@phosphor-icons/react";
+import { IconCopy, IconCheck } from "./Icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -9,10 +9,11 @@ interface MessageListProps {
   messages: ChatMessage[];
   isStreaming: boolean;
   hasFirstToken: boolean;
+  toolStatus?: { tool: string; status: string } | null;
   onToast: (message: string) => void;
 }
 
-export function MessageList({ messages, isStreaming, hasFirstToken, onToast }: MessageListProps) {
+export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, onToast }: MessageListProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [userScrolledUp, setUserScrolledUp] = useState(false);
@@ -68,7 +69,7 @@ export function MessageList({ messages, isStreaming, hasFirstToken, onToast }: M
           )}
         </div>
       ))}
-      {isStreaming && !hasFirstToken && <ThinkingIndicator />}
+      {isStreaming && !hasFirstToken && <ThinkingIndicator toolStatus={toolStatus} />}
       <div ref={bottomRef} />
       {showScrollBtn && (
         <button type="button" className="scroll-to-bottom" onClick={scrollToBottom} aria-label="Прокрутить вниз">
@@ -102,7 +103,7 @@ function AiMessage({ content, isStreaming, onToast }: { content: string; isStrea
       {!isStreaming && content && (
         <div className="message__actions">
           <button type="button" className={`action-btn ${copied ? "copied" : ""}`} onClick={handleCopy} aria-label="Копировать">
-            {copied ? <Check size={16} weight="light" /> : <Copy size={16} weight="light" />}
+            {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
           </button>
         </div>
       )}

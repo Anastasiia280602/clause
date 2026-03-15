@@ -7,11 +7,18 @@ const PHASES = [
   "Формулирую ответ",
 ];
 
-export function ThinkingIndicator() {
+const TOOL_LABELS: Record<string, string> = {
+  check_requisites: "Проверяю реквизиты через ЕГРЮЛ",
+};
+
+interface ThinkingIndicatorProps {
+  toolStatus?: { tool: string; status: string } | null;
+}
+
+export function ThinkingIndicator({ toolStatus }: ThinkingIndicatorProps) {
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [dots, setDots] = useState("");
 
-  // Cycle through phases every 2.5s
   useEffect(() => {
     const interval = setInterval(() => {
       setPhaseIndex((i) => (i + 1) % PHASES.length);
@@ -19,7 +26,6 @@ export function ThinkingIndicator() {
     return () => clearInterval(interval);
   }, []);
 
-  // Animate dots: . → .. → ... → (reset)
   useEffect(() => {
     const interval = setInterval(() => {
       setDots((d) => (d.length >= 3 ? "" : d + "."));
@@ -27,13 +33,21 @@ export function ThinkingIndicator() {
     return () => clearInterval(interval);
   }, []);
 
+  let displayText: string;
+  const toolLabel = toolStatus ? TOOL_LABELS[toolStatus.tool] : undefined;
+  if (toolStatus?.status === "running" && toolLabel) {
+    displayText = toolLabel;
+  } else if (toolStatus?.status === "done") {
+    displayText = "Формулирую ответ";
+  } else {
+    displayText = PHASES[phaseIndex] ?? "Анализирую";
+  }
+
   return (
     <div className="thinking">
-      <div className="thinking__spark-container">
-        <span className="thinking__spark thinking__spark--animated">✦</span>
-      </div>
-      <span className="thinking__text" key={phaseIndex}>
-        {PHASES[phaseIndex]}{dots}
+      <span className="thinking__spark thinking__spark--animated">✦</span>
+      <span className="thinking__text" key={toolStatus?.status === "running" ? `tool-${toolStatus.tool}` : phaseIndex}>
+        {displayText}{dots}
       </span>
     </div>
   );
