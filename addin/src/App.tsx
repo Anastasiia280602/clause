@@ -1,16 +1,34 @@
 import { useState } from "react";
 import "./App.css";
+import { AuthScreen } from "./components/AuthScreen";
 import { ChatHeader } from "./components/ChatHeader";
 import { Composer } from "./components/Composer";
 import { EmptyState } from "./components/EmptyState";
+import { LoadingScreen } from "./components/LoadingScreen";
 import { MessageList } from "./components/MessageList";
 import { SuggestedPrompts } from "./components/SuggestedPrompts";
 import { Toast } from "./components/Toast";
+import { useAuth } from "./hooks/useAuth";
 import { useChat } from "./hooks/useChat";
 import { useDocumentHash } from "./hooks/useDocumentHash";
 import { useTheme } from "./hooks/useTheme";
 
 export function App() {
+  const { user, isLoading: isAuthLoading, login, loginWithEmail, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+
+  if (isAuthLoading) return <LoadingScreen />;
+  if (!user) return <AuthScreen onLogin={login} onEmailAuth={loginWithEmail} />;
+
+  return <AuthenticatedApp user={user} logout={logout} theme={theme} toggleTheme={toggleTheme} />;
+}
+
+function AuthenticatedApp({ user, logout, theme, toggleTheme }: {
+  user: { id: string; email: string; name: string | null; avatarUrl: string | null };
+  logout: () => void;
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+}) {
   const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
   const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
     documentText,
@@ -18,7 +36,6 @@ export function App() {
     storageKey: documentHash,
   });
 
-  const { theme, toggleTheme } = useTheme();
   const [input, setInput] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
@@ -40,10 +57,10 @@ export function App() {
 
   return (
     <div className="app">
-      <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} />
+      <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} userName={user.name} />
       {isEmpty ? (
         <div className="app__center">
-          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} isOfficeReady={isOfficeReady} />
+          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} isOfficeReady={isOfficeReady} userName={user.name} />
         </div>
       ) : (
         <MessageList

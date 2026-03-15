@@ -7,6 +7,7 @@ import { getDb } from "../db/index.js";
 import { sessions, messages } from "../db/schema.js";
 import { handleMessage, type ChatMessage } from "../agent/agent.js";
 
+
 // ── Types ────────────────────────────────────────────────────────────────────
 
 interface CreateSessionResponse {
@@ -150,14 +151,19 @@ export async function chatRoutes(app: FastifyInstance) {
         content: userContent,
       });
 
-      // Set up SSE
+      // Set up SSE with CORS headers (writeHead bypasses Fastify CORS plugin)
+      const origin = request.headers.origin || "*";
       reply.raw.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
       });
 
       let fullResponse = "";
+      const statusRegex = /^__STATUS__(.+)__STATUS__$/;
+      const suggestionsRegex = /^__SUGGESTIONS__(.+)__SUGGESTIONS__$/;
 
       try {
         for await (const chunk of handleMessage(
@@ -165,8 +171,18 @@ export async function chatRoutes(app: FastifyInstance) {
           chatHistory,
           userContent,
         )) {
-          fullResponse += chunk;
-          reply.raw.write(`data: ${JSON.stringify({ delta: chunk })}\n\n`);
+          const statusMatch = statusRegex.exec(chunk);
+          const suggestionsMatch = suggestionsRegex.exec(chunk);
+          if (statusMatch) {
+            const toolStatus = JSON.parse(statusMatch[1]);
+            reply.raw.write(`data: ${JSON.stringify({ toolStatus })}\n\n`);
+          } else if (suggestionsMatch) {
+            const suggestions = JSON.parse(suggestionsMatch[1]);
+            reply.raw.write(`data: ${JSON.stringify({ suggestions })}\n\n`);
+          } else {
+            fullResponse += chunk;
+            reply.raw.write(`data: ${JSON.stringify({ delta: chunk })}\n\n`);
+          }
         }
       } catch (err) {
         console.error("Agent error:", err);

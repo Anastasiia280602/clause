@@ -1,7 +1,12 @@
 #!/bin/bash
 set -e
 
-SERVER="root@144.124.230.119"
+# Load deploy config from .env
+if [ -f .env ]; then
+  export $(grep -E '^DEPLOY_' .env | xargs)
+fi
+
+SERVER="${DEPLOY_USER:-root}@${DEPLOY_HOST:?DEPLOY_HOST not set in .env}"
 REMOTE_DIR="/opt/clause"
 
 echo "=== Clause Deploy ==="

@@ -19,11 +19,12 @@ RUN npm i -g pnpm@10
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY backend/package.json backend/
 COPY packages/shared/package.json packages/shared/
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --frozen-lockfile
 
 COPY --from=builder /app/backend/dist backend/dist
 COPY --from=builder /app/backend/drizzle.config.ts backend/
+COPY backend/drizzle backend/drizzle
 COPY backend/src/agent/prompts backend/src/agent/prompts
 
 EXPOSE 3001
-CMD ["node", "backend/dist/index.js"]
+CMD ["sh", "-c", "pnpm --filter backend db:migrate && node backend/dist/index.js"]

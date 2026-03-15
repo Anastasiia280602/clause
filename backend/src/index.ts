@@ -1,11 +1,16 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { chatRoutes } from "./api/chat.js";
+import { authRoutes } from "./api/auth.js";
 
 async function main() {
   const app = Fastify({ logger: true });
 
-  await app.register(cors);
+  await app.register(cors, {
+    origin: true,
+    credentials: true,
+  });
+  await app.register(authRoutes);
   await app.register(chatRoutes);
 
   app.get("/health", async () => {

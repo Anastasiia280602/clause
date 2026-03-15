@@ -80,6 +80,25 @@ export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, 
   );
 }
 
+function StreamingText({ content }: { content: string }) {
+  const words = content.split(/(\s+)/); // keep whitespace as separate tokens
+  return (
+    <div className="streaming-text" style={{ whiteSpace: "pre-wrap" }}>
+      {words.map((word, i) => {
+        const isRecent = i >= words.length - 6; // last 3 actual words (word + space pairs)
+        return (
+          <span
+            key={i}
+            className={isRecent ? "streaming-word-new" : undefined}
+          >
+            {word}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 function AiMessage({ content, isStreaming, onToast }: { content: string; isStreaming: boolean; onToast: (msg: string) => void }) {
   const [copied, setCopied] = useState(false);
 
@@ -95,7 +114,7 @@ function AiMessage({ content, isStreaming, onToast }: { content: string; isStrea
       <span className="message__spark">✦</span>
       <div className={`message__ai-content ${isStreaming ? "streaming-cursor" : ""}`}>
         {isStreaming ? (
-          <span style={{ whiteSpace: "pre-wrap" }}>{content}</span>
+          <StreamingText content={content} />
         ) : (
           <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
         )}

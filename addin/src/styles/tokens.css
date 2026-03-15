@@ -101,9 +101,9 @@
   --card-radius: var(--radius-lg);
 
   /* Typography */
-  --font-display: 'Source Serif 4', 'Georgia', serif;
+  --font-display: 'Lora', 'Georgia', serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-chat: 'Source Serif 4', 'Georgia', serif;
+  --font-chat: 'Lora', 'Georgia', serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
 
   --text-xs: 0.75rem;
@@ -177,30 +177,35 @@
   --z-toast: 1000;
 }
 
-/* ========== Dark Theme ========== */
+/* ========== Dark Theme (Lilac-tinted — synced with landing) ========== */
 [data-theme="dark"] {
-  /* Backgrounds — warm brown tones from landing */
-  --bg-primary: #1C1410;
-  --bg-secondary: #2A1F18;
-  --bg-surface: #2A1F18;
-  --bg-inverse: #0F0A07;
-  --bg-subtle: #352920;
+  /* Backgrounds — lilac-tinted from landing */
+  --bg-primary: #141018;
+  --bg-secondary: #1E1A24;
+  --bg-surface: #1E1A24;
+  --bg-inverse: #0E0B12;
+  --bg-subtle: #28242E;
 
   /* Text */
-  --text-primary: #F0EAE2;
-  --text-secondary: #B8AFA4;
-  --text-muted: #7A7068;
-  --text-inverse: #1C1410;
-  --text-brand: #F0EAE2;
+  --text-primary: #EEEAF0;
+  --text-secondary: #B8B0C0;
+  --text-muted: #807088;
+  --text-inverse: #141018;
+  --text-brand: #EEEAF0;
 
   /* Borders */
-  --border-primary: #3D3028;
-  --border-secondary: #2E2318;
+  --border-primary: #383040;
+  --border-secondary: #2A2432;
   --border-focus: var(--color-coral-500);
 
   /* Accent subtle backgrounds */
-  --color-accent-subtle: #3A1A12;
-  --color-highlight-subtle: #332A0F;
+  --color-accent-subtle: #2A1520;
+  --color-highlight-subtle: #2A2510;
+
+  /* Override primitive tokens for dark */
+  --color-coral-500: #FF6B4F;
+  --color-coral-600: #FE5537;
+  --color-yellow-500: #FFD633;
 
   /* Markdown accents — lighter for readability on dark bg */
   --md-bold: var(--color-coral-400);
@@ -209,23 +214,23 @@
   --md-link: var(--color-coral-400);
 
   /* Chat */
-  --chat-bg: #1C1410;
-  --chat-bubble-user-bg: #352920;
-  --chat-bubble-user-text: #F0EAE2;
+  --chat-bg: #141018;
+  --chat-bubble-user-bg: #28242E;
+  --chat-bubble-user-text: #EEEAF0;
   --chat-bubble-ai-bg: transparent;
-  --chat-bubble-ai-text: #F0EAE2;
-  --chat-bubble-ai-border: #2E2318;
-  --chat-input-bg: #2A1F18;
-  --chat-input-border: #3D3028;
+  --chat-bubble-ai-text: #EEEAF0;
+  --chat-bubble-ai-border: #2A2432;
+  --chat-input-bg: #1E1A24;
+  --chat-input-border: #383040;
 
   /* Buttons */
   --button-secondary-bg: transparent;
-  --button-secondary-text: #F0EAE2;
-  --button-secondary-border: #3D3028;
+  --button-secondary-text: #EEEAF0;
+  --button-secondary-border: #383040;
 
   /* Cards */
-  --card-bg: #2A1F18;
-  --card-border: #2E2318;
+  --card-bg: #1E1A24;
+  --card-border: #2A2432;
 
   /* Shadows — stronger in dark mode */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);

@@ -86,30 +86,46 @@ export async function* handleMessage(
     }
   }
 
-  // If we already streamed content (no tool calls), we're done
-  if (hasContent || toolCalls.length === 0) return;
-
-  // Execute tool calls and build follow-up messages
-  const assistantMsg: ChatCompletionMessageParam = {
-    role: "assistant",
-    content: null,
-    tool_calls: toolCalls.map((tc) => ({
-      id: tc.id,
-      type: "function" as const,
-      function: { name: tc.name, arguments: tc.arguments },
-    })),
-  };
-
-  const toolResultMessages: ChatCompletionMessageParam[] = [];
+  // Extract suggestions from tool calls first (always process these)
+  const realToolCalls: typeof toolCalls = [];
   for (const tc of toolCalls) {
+    if (tc.name === "suggest_next_questions") {
+      try {
+        const args = JSON.parse(tc.arguments) as { suggestions: string[] };
+        yield `__SUGGESTIONS__${JSON.stringify(args.suggestions)}__SUGGESTIONS__`;
+      } catch { /* ignore parse errors */ }
+    } else {
+      realToolCalls.push(tc);
+    }
+  }
+
+  // If we already streamed content and no real tool calls, we're done
+  if (hasContent && realToolCalls.length === 0) return;
+  if (realToolCalls.length === 0) return;
+
+  // Execute real tool calls
+  const toolResultMessages: ChatCompletionMessageParam[] = [];
+  for (const tc of realToolCalls) {
+    yield `__STATUS__${JSON.stringify({ tool: tc.name, status: "running" })}__STATUS__`;
     const args = JSON.parse(tc.arguments) as Record<string, unknown>;
     const result = await executeToolCall(tc.name, args);
+    yield `__STATUS__${JSON.stringify({ tool: tc.name, status: "done" })}__STATUS__`;
     toolResultMessages.push({
       role: "tool",
       tool_call_id: tc.id,
       content: result,
     });
   }
+
+  const assistantMsg: ChatCompletionMessageParam = {
+    role: "assistant",
+    content: null,
+    tool_calls: realToolCalls.map((tc) => ({
+      id: tc.id,
+      type: "function" as const,
+      function: { name: tc.name, arguments: tc.arguments },
+    })),
+  };
 
   // Second call — stream the final response
   const secondStream = await openai.chat.completions.create({

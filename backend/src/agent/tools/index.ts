@@ -34,4 +34,23 @@ export const TOOLS: ChatCompletionTool[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "suggest_next_questions",
+      description:
+        "После каждого ответа вызови эту функцию чтобы предложить пользователю 2-3 вопроса которые он мог бы задать дальше. Вызывай ВСЕГДА после ответа.",
+      parameters: {
+        type: "object",
+        properties: {
+          suggestions: {
+            type: "array",
+            items: { type: "string" },
+            description: "2-3 коротких вопроса-подсказки",
+          },
+        },
+        required: ["suggestions"],
+      },
+    },
+  },
 ];

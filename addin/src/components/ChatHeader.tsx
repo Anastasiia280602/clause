@@ -1,13 +1,15 @@
-import { List, Plus, ClockCounterClockwise, CreditCard, SignOut, X, Moon, Sun } from "@phosphor-icons/react";
+import { IconMenu, IconClose, IconPlus, IconHistory, IconCreditCard, IconSignOut, IconMoon, IconSun } from "./Icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ChatHeaderProps {
   onNewChat?: () => void;
   theme: "light" | "dark";
   onToggleTheme: () => void;
+  onLogout?: () => void;
+  userName?: string | null;
 }
 
-export function ChatHeader({ onNewChat, theme, onToggleTheme }: ChatHeaderProps) {
+export function ChatHeader({ onNewChat, theme, onToggleTheme, onLogout, userName }: ChatHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -41,11 +43,14 @@ export function ChatHeader({ onNewChat, theme, onToggleTheme }: ChatHeaderProps)
         aria-label="Меню"
         onClick={toggleMenu}
       >
-        {menuOpen ? <X size={20} weight="light" /> : <List size={20} weight="light" />}
+        {menuOpen ? <IconClose size={20} /> : <IconMenu size={20} />}
       </button>
       <div className="chat-header__center">
-        <span className="chat-header__spark">✦</span>
-        <span className="chat-header__title">Clause</span>
+        <img
+          src={theme === "dark" ? "/logo-full-dark.svg" : "/logo-full.svg"}
+          alt="Clause"
+          className="chat-header__logo"
+        />
       </div>
       <div className="chat-header__right-spacer" />
       {menuOpen && (
@@ -58,7 +63,7 @@ export function ChatHeader({ onNewChat, theme, onToggleTheme }: ChatHeaderProps)
               onNewChat?.();
             }}
           >
-            <Plus size={18} weight="light" />
+            <IconPlus size={18} />
             <span>Новый чат</span>
           </button>
           <button
@@ -68,25 +73,36 @@ export function ChatHeader({ onNewChat, theme, onToggleTheme }: ChatHeaderProps)
               onToggleTheme();
             }}
           >
-            {theme === "light" ? <Moon size={18} weight="light" /> : <Sun size={18} weight="light" />}
+            {theme === "light" ? <IconMoon size={18} /> : <IconSun size={18} />}
             <span>{theme === "light" ? "Тёмная тема" : "Светлая тема"}</span>
           </button>
           <div className="chat-header__menu-divider" />
           <button type="button" className="chat-header__menu-item chat-header__menu-item--disabled" disabled>
-            <ClockCounterClockwise size={18} weight="light" />
+            <IconHistory size={18} />
             <span>История</span>
             <span className="chat-header__menu-badge">скоро</span>
           </button>
           <button type="button" className="chat-header__menu-item chat-header__menu-item--disabled" disabled>
-            <CreditCard size={18} weight="light" />
+            <IconCreditCard size={18} />
             <span>Подписка</span>
             <span className="chat-header__menu-badge">скоро</span>
           </button>
           <div className="chat-header__menu-divider" />
-          <button type="button" className="chat-header__menu-item chat-header__menu-item--disabled" disabled>
-            <SignOut size={18} weight="light" />
+          {userName && (
+            <div className="chat-header__menu-user">
+              {userName}
+            </div>
+          )}
+          <button
+            type="button"
+            className="chat-header__menu-item"
+            onClick={() => {
+              setMenuOpen(false);
+              onLogout?.();
+            }}
+          >
+            <IconSignOut size={18} />
             <span>Выйти</span>
-            <span className="chat-header__menu-badge">скоро</span>
           </button>
         </div>
       )}

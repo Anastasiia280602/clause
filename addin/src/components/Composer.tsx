@@ -1,4 +1,4 @@
-import { ArrowUp, Stop } from "@phosphor-icons/react";
+import { IconSend, IconStop } from "./Icons";
 import { useCallback, useEffect, useRef } from "react";
 
 interface ComposerProps {
@@ -53,7 +53,7 @@ export function Composer({ value, onChange, onSend, onStop, isStreaming, disable
         />
         {isStreaming ? (
           <button type="button" className="composer__send composer__send--stop" onClick={onStop} aria-label="Остановить">
-            <Stop size={18} weight="fill" />
+            <IconStop size={18} />
           </button>
         ) : (
           <button
@@ -63,7 +63,7 @@ export function Composer({ value, onChange, onSend, onStop, isStreaming, disable
             disabled={!hasText || disabled}
             aria-label="Отправить"
           >
-            <ArrowUp size={18} weight="bold" />
+            <IconSend size={18} />
           </button>
         )}
       </div>

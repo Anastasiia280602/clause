@@ -4,6 +4,7 @@ interface EmptyStateProps {
   onSuggestionClick: (text: string) => void;
   documentTitle?: string;
   isOfficeReady?: boolean;
+  userName?: string | null;
 }
 
 const suggestions = [
@@ -12,10 +13,19 @@ const suggestions = [
   { icon: <IconLightbulb size={18} />, text: "Объяснить пункт" },
 ];
 
-export function EmptyState({ onSuggestionClick, documentTitle, isOfficeReady }: EmptyStateProps) {
+function getFirstName(name: string | null | undefined): string | null {
+  if (!name) return null;
+  return name.split(" ")[0] || null;
+}
+
+export function EmptyState({ onSuggestionClick, documentTitle, isOfficeReady, userName }: EmptyStateProps) {
+  const firstName = getFirstName(userName);
+
   return (
     <div className="empty-state">
-      <h2 className="empty-state__title">Чем могу помочь с документом?</h2>
+      <h2 className="empty-state__title">
+        {firstName ? `${firstName}, чем помочь?` : "Чем могу помочь с документом?"}
+      </h2>
       {isOfficeReady && documentTitle && documentTitle !== "Документ" && (
         <p className="empty-state__document-status">{documentTitle}</p>
       )}

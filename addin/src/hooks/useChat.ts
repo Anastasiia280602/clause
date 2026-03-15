@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const API_BASE = ""; // proxied through Vite in dev, same origin in prod
+import { API_BASE } from "../config.js";
 
-/** Characters to reveal per animation frame tick */
-const CHARS_PER_TICK = 2;
+/** Words to reveal per animation frame tick */
+const WORDS_PER_TICK = 1;
 /** Milliseconds between ticks — higher = slower, smoother */
-const TICK_INTERVAL_MS = 30;
+const TICK_INTERVAL_MS = 25;
 
 export interface ChatMessage {
   id: string;
@@ -65,7 +65,7 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
 
   // Typewriter buffer: network fills it, animation drains it
   const fullTextRef = useRef("");
-  const visibleLenRef = useRef(0);
+  const visibleWordCountRef = useRef(0);
   const tickerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Keep refs in sync for use in ensureSession
@@ -93,12 +93,13 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
     if (tickerRef.current) return;
     tickerRef.current = setInterval(() => {
       const full = fullTextRef.current;
-      const current = visibleLenRef.current;
-      if (current >= full.length) return; // nothing new to show
+      const words = full.split(/(\s+)/); // keep whitespace tokens
+      const current = visibleWordCountRef.current;
+      if (current >= words.length) return; // nothing new to show
 
-      const next = Math.min(current + CHARS_PER_TICK, full.length);
-      visibleLenRef.current = next;
-      const visible = full.slice(0, next);
+      const next = Math.min(current + WORDS_PER_TICK, words.length);
+      visibleWordCountRef.current = next;
+      const visible = words.slice(0, next).join("");
       setMessages((prev) =>
         prev.map((m) => (m.id === aiMsgId ? { ...m, content: visible } : m))
       );
@@ -116,7 +117,8 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
   const waitForTickerDone = (aiMsgId: string): Promise<void> => {
     return new Promise((resolve) => {
       const check = setInterval(() => {
-        if (visibleLenRef.current >= fullTextRef.current.length) {
+        const words = fullTextRef.current.split(/(\s+)/);
+        if (visibleWordCountRef.current >= words.length) {
           clearInterval(check);
           stopTicker();
           // Final sync to ensure full text is set
@@ -139,7 +141,7 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
 
     // Reset typewriter buffer
     fullTextRef.current = "";
-    visibleLenRef.current = 0;
+    visibleWordCountRef.current = 0;
 
     setMessages((prev) => [...prev, userMsg]);
     setIsStreaming(true);
@@ -247,7 +249,7 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
     abortRef.current?.abort();
     stopTicker();
     fullTextRef.current = "";
-    visibleLenRef.current = 0;
+    visibleWordCountRef.current = 0;
     setMessages([]);
     setIsStreaming(false);
     setHasFirstToken(false);
