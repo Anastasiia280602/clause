@@ -41,10 +41,10 @@ const faqs = [
       Частые вопросы
     </h2>
 
-    <div class="divide-y" style="border-color: var(--c-border)">
+    <div>
       {faqs.map((faq) => (
-        <details class="faq-item group">
-          <summary style="color: var(--c-heading)">
+        <details class="faq-item group" style="border-bottom: 1px solid var(--c-border)">
+          <summary class="flex cursor-pointer items-center justify-between py-4 font-medium" style="color: var(--c-heading)">
             <span>{faq.q}</span>
             <span class="faq-icon ml-4 flex-shrink-0 text-xl leading-none transition-transform duration-200 group-open:rotate-45">+</span>
           </summary>

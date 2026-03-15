@@ -41,8 +41,8 @@
   --c-border: #E5E5E0;
   --c-border-subtle: #F3F3F0;
   --c-coral: #FE5537;
-  --c-yellow: #E8B800;        /* softer yellow */
-  --c-yellow-hover: #F0C420;
+  --c-yellow: #D4A800;        /* muted gold */
+  --c-yellow-hover: #E0B510;
   --c-btn-text: #3A032D;      /* always dark text on yellow buttons */
 }
 
@@ -61,7 +61,7 @@
   --c-border-subtle: #2A1C2E;
   --c-coral: #FF6B4F;
   --c-yellow: #E8B800;
-  --c-yellow-hover: #F0C420;
+  --c-yellow-hover: #E0B510;
   --c-btn-text: #18101A;      /* dark text on yellow buttons in dark mode */
 }
 
