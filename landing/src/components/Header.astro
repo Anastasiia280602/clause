@@ -53,9 +53,9 @@
     <div class="md:hidden">
       <input type="checkbox" id="mobile-menu-toggle" class="peer sr-only" aria-label="Открыть меню" />
       <label for="mobile-menu-toggle" class="flex flex-col justify-center items-center w-10 h-10 cursor-pointer gap-1.5">
-        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 peer-checked:translate-y-[4px] peer-checked:rotate-45 origin-center" style="background-color: var(--c-text)"></span>
-        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 peer-checked:opacity-0" style="background-color: var(--c-text)"></span>
-        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 peer-checked:-translate-y-[4px] peer-checked:-rotate-45 origin-center" style="background-color: var(--c-text)"></span>
+        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 origin-center" style="background-color: var(--c-text)"></span>
+        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300" style="background-color: var(--c-text)"></span>
+        <span class="burger-line block w-5 h-0.5 rounded-full transition-all duration-300 origin-center" style="background-color: var(--c-text)"></span>
       </label>
 
       <!-- Mobile menu dropdown -->
@@ -66,6 +66,12 @@
           </a>
           <a href="#pricing" class="text-base font-medium" style="color: var(--c-text)" onclick="document.getElementById('mobile-menu-toggle').checked=false">
             Цены
+          </a>
+          <a href="#faq" class="text-base font-medium" style="color: var(--c-text)" onclick="document.getElementById('mobile-menu-toggle').checked=false">
+            Подробнее
+          </a>
+          <a href="/login" class="text-base font-medium" style="color: var(--c-text)" onclick="document.getElementById('mobile-menu-toggle').checked=false">
+            Вход
           </a>
           <a
             href="#cta"
