@@ -1,26 +1,22 @@
 import { useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import { AuthScreen } from "./components/AuthScreen";
-import { ChatHeader } from "./components/ChatHeader";
-import { Composer } from "./components/Composer";
-import { EmptyState } from "./components/EmptyState";
+import { AddinChat } from "./components/AddinChat";
 import { LoadingScreen } from "./components/LoadingScreen";
-import { MessageList } from "./components/MessageList";
-import { SuggestedPrompts } from "./components/SuggestedPrompts";
-import { Toast } from "./components/Toast";
 import { VerifyScreen } from "./components/VerifyScreen";
 import { useAuth } from "./hooks/useAuth";
-import { useChat } from "./hooks/useChat";
-import { useDocumentHash } from "./hooks/useDocumentHash";
-import { useTheme } from "./hooks/useTheme";
+import { AddinLayout } from "./layouts/AddinLayout";
+import { DashboardLayout } from "./layouts/DashboardLayout";
+import { DashboardHome } from "./pages/DashboardHome";
+import { DashboardSettings } from "./pages/DashboardSettings";
+import { DashboardBilling } from "./pages/DashboardBilling";
+import { getIsOfficeHost } from "./lib/office-context";
 
 export function App() {
   const { user, isLoading: isAuthLoading, login, loginWithEmail, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [needsVerification, setNeedsVerification] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState("");
-
-  const isLoginRoute = window.location.pathname.startsWith('/login');
 
   if (isAuthLoading) return <LoadingScreen />;
 
@@ -44,83 +40,39 @@ export function App() {
     );
   }
 
-  // /login route: show auth if not logged in, redirect to /addin if logged in
-  if (isLoginRoute) {
-    if (user) {
-      window.location.href = '/addin/';
-      return <LoadingScreen />;
-    }
-    return <AuthScreen onLogin={login} onEmailAuth={handleEmailAuth} />;
+  // Not authenticated
+  if (!user) {
+    return (
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<AuthScreen onLogin={login} onEmailAuth={handleEmailAuth} />} />
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      </BrowserRouter>
+    );
   }
 
-  // Normal add-in flow
-  if (!user) return <AuthScreen onLogin={login} onEmailAuth={handleEmailAuth} />;
-
-  return <AuthenticatedApp user={user} logout={logout} theme={theme} toggleTheme={toggleTheme} />;
-}
-
-function AuthenticatedApp({ user, logout, theme, toggleTheme }: {
-  user: { id: string; email: string; name: string | null; avatarUrl: string | null };
-  logout: () => void;
-  theme: "light" | "dark";
-  toggleTheme: () => void;
-}) {
-  const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
-  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
-    documentText,
-    documentTitle,
-    storageKey: documentHash,
-  });
-
-  const [input, setInput] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
-
-  const handleSend = async () => {
-    const text = input.trim();
-    if (!text) return;
-    setInput("");
-    // Refresh document before sending — detects if user switched documents
-    await refreshDocument();
-    sendMessage(text);
-  };
-
-  const handleSuggestion = async (text: string) => {
-    await refreshDocument();
-    sendMessage(text);
-  };
-
-  const isEmpty = messages.length === 0 && !isStreaming;
+  // Authenticated
+  const defaultRoute = getIsOfficeHost() ? "/addin/" : "/dashboard";
 
   return (
-    <div className="app">
-      <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} userName={user.name} />
-      {isEmpty ? (
-        <div className="app__center">
-          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} isOfficeReady={isOfficeReady} userName={user.name} />
-        </div>
-      ) : (
-        <MessageList
-          messages={messages}
-          isStreaming={isStreaming}
-          hasFirstToken={hasFirstToken}
-          toolStatus={toolStatus}
-          onToast={setToast}
-        />
-      )}
-      {error && (
-        <div className="error-banner">
-          <span>⚠ {error}</span>
-        </div>
-      )}
-      <SuggestedPrompts suggestions={suggestions} onSelect={handleSuggestion} />
-      <Composer
-        value={input}
-        onChange={setInput}
-        onSend={handleSend}
-        onStop={stopGeneration}
-        isStreaming={isStreaming}
-      />
-      {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
-    </div>
+    <BrowserRouter>
+      <Routes>
+        {/* Add-in routes (320px task pane) */}
+        <Route path="/addin/*" element={<AddinLayout><AddinChat user={user} logout={logout} /></AddinLayout>} />
+
+        {/* Dashboard routes (full-width) */}
+        <Route path="/dashboard" element={<DashboardLayout><DashboardHome /></DashboardLayout>} />
+        <Route path="/dashboard/settings" element={<DashboardLayout><DashboardSettings /></DashboardLayout>} />
+        <Route path="/dashboard/billing" element={<DashboardLayout><DashboardBilling /></DashboardLayout>} />
+
+        {/* Login → redirect based on context */}
+        <Route path="/login" element={<Navigate to={defaultRoute} />} />
+
+        {/* Root → redirect */}
+        <Route path="/" element={<Navigate to={defaultRoute} />} />
+        <Route path="*" element={<Navigate to="/dashboard" />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
