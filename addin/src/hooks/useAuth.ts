@@ -123,7 +123,12 @@ export function useAuth(): AuthState {
             localStorage.setItem("clause-access-token", data.accessToken);
             localStorage.setItem("clause-refresh-token", data.refreshToken);
             const me = await fetchMe(data.accessToken);
-            if (me) setUser(me);
+            if (me) {
+              setUser(me);
+              if (window.location.pathname === '/login') {
+                window.history.replaceState({}, '', '/');
+              }
+            }
             setOauthPending(false);
           } else if (data.status === "expired" || data.status === "not_found") {
             clearInterval(pollInterval);
@@ -151,6 +156,10 @@ export function useAuth(): AuthState {
       setUser(data.user);
     } else {
       fetchMe(data.accessToken).then((me) => { if (me) setUser(me); });
+    }
+    // Clean URL after login (remove /login path)
+    if (window.location.pathname === '/login') {
+      window.history.replaceState({}, '', '/');
     }
   }, []);
 

@@ -76,7 +76,7 @@ export function AuthScreen({ onLogin, onEmailAuth }: AuthScreenProps) {
   return (
     <div className="auth-screen">
       <div className="auth-screen__content">
-        {typeof Office === "undefined" && (
+        {!(typeof Office !== "undefined" && Office.context?.host) && (
           <a href="https://getclause.ru" className="auth-screen__back-link">&larr; На главную</a>
         )}
         <img src="/logo-full.svg" alt="Clause" className="auth-screen__logo" />
