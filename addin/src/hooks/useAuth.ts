@@ -222,6 +222,11 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
     clearBearerToken();
     clearPendingVerification();
     setPendingEmail(null);
+    // Чистим кэш чатов чтобы следующий пользователь не видел чужие сообщения
+    try {
+      const keys = Object.keys(localStorage).filter(k => k.startsWith("clause-chat-"));
+      for (const k of keys) localStorage.removeItem(k);
+    } catch { /* ignore */ }
   }, []);
 
   const verifyEmail = useCallback(async (email: string, otp: string) => {
