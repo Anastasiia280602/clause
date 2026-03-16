@@ -1,10 +1,4 @@
-let isOfficeHost = false;
-
-// Office.onReady resolves with host=null outside Office
-if (typeof Office !== 'undefined') {
-  Office.onReady((info) => {
-    isOfficeHost = info.host !== null;
-  });
+// Detect add-in context by URL path (Office.onReady is async and too late for initial routing)
+export function getIsOfficeHost(): boolean {
+  return window.location.pathname.startsWith('/addin');
 }
-
-export function getIsOfficeHost() { return isOfficeHost; }

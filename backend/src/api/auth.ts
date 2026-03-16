@@ -2,12 +2,17 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { users, refreshTokens, authSessions } from "../db/schema.js";
+import { users, refreshTokens, authSessions, verificationCodes } from "../db/schema.js";
+import { sendVerificationCode } from "../services/email.js";
 import { authMiddleware } from "./middleware/auth.js";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+
+function generateVerificationCode(): string {
+  return Math.floor(1000 + Math.random() * 9000).toString();
+}
 
 function getJwtSecret(): string {
   const secret = process.env["JWT_SECRET"];
@@ -70,6 +75,29 @@ async function findOrCreateUser(provider: "yandex" | "google", info: OAuthUserIn
 
   if (existing) return existing;
 
+  // Check if user with same email exists (registered via different provider)
+  const [byEmail] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, info.email))
+    .limit(1);
+
+  if (byEmail) {
+    // Link OAuth to existing account
+    const [updated] = await db
+      .update(users)
+      .set({
+        provider,
+        providerId: info.providerId,
+        name: info.name || byEmail.name,
+        avatarUrl: info.avatarUrl || byEmail.avatarUrl,
+        emailVerified: true, // OAuth email is verified
+      })
+      .where(eq(users.id, byEmail.id))
+      .returning();
+    return updated;
+  }
+
   // Create new user
   const [newUser] = await db
     .insert(users)
@@ -79,6 +107,7 @@ async function findOrCreateUser(provider: "yandex" | "google", info: OAuthUserIn
       avatarUrl: info.avatarUrl,
       provider,
       providerId: info.providerId,
+      emailVerified: true, // OAuth email is verified
     })
     .returning();
 
@@ -263,7 +292,22 @@ export async function authRoutes(app: FastifyInstance) {
 
       const accessToken = generateAccessToken(user.id, user.email);
       const refreshToken = await generateRefreshToken(user.id);
-      return reply.status(201).send({ accessToken, refreshToken, user: { id: user.id, email: user.email, name: user.name } });
+
+      // Send verification code
+      const code = generateVerificationCode();
+      await db.insert(verificationCodes).values({
+        email: user.email,
+        code,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      });
+
+      try {
+        await sendVerificationCode(user.email, code);
+      } catch (err) {
+        request.log.error(err, "Failed to send verification email");
+      }
+
+      return reply.status(201).send({ accessToken, refreshToken, user: { id: user.id, email: user.email, name: user.name }, requiresVerification: true });
     },
   );
 
@@ -291,6 +335,95 @@ export async function authRoutes(app: FastifyInstance) {
       const accessToken = generateAccessToken(user.id, user.email);
       const refreshToken = await generateRefreshToken(user.id);
       return reply.send({ accessToken, refreshToken, user: { id: user.id, email: user.email, name: user.name } });
+    },
+  );
+
+  // POST /api/auth/verify — verify email with 4-digit code
+  app.post<{ Body: { code: string } }>(
+    "/api/auth/verify",
+    { preHandler: authMiddleware },
+    async (request, reply) => {
+      const { code } = request.body ?? {};
+      if (!code) {
+        return reply.status(400).send({ error: "Код обязателен" });
+      }
+
+      const { userId } = request.user!;
+      const db = getDb();
+
+      const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (!user) {
+        return reply.status(404).send({ error: "Пользователь не найден" });
+      }
+
+      const [record] = await db
+        .select()
+        .from(verificationCodes)
+        .where(and(eq(verificationCodes.email, user.email), eq(verificationCodes.code, code)))
+        .orderBy(desc(verificationCodes.createdAt))
+        .limit(1);
+
+      if (!record) {
+        return reply.status(400).send({ error: "Неверный код" });
+      }
+
+      if (record.expiresAt < new Date()) {
+        return reply.status(400).send({ error: "Код истёк. Запросите новый" });
+      }
+
+      // Mark email as verified
+      await db.update(users).set({ emailVerified: true }).where(eq(users.id, userId));
+      // Delete all codes for this email
+      await db.delete(verificationCodes).where(eq(verificationCodes.email, user.email));
+
+      return reply.send({ ok: true });
+    },
+  );
+
+  // POST /api/auth/resend-code — resend verification code
+  app.post(
+    "/api/auth/resend-code",
+    { preHandler: authMiddleware, config: { rateLimit: { max: 3, timeWindow: "1 minute" } } },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const { userId } = request.user!;
+      const db = getDb();
+
+      const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (!user) {
+        return reply.status(404).send({ error: "Пользователь не найден" });
+      }
+
+      // Rate limit: check last code
+      const [lastCode] = await db
+        .select()
+        .from(verificationCodes)
+        .where(eq(verificationCodes.email, user.email))
+        .orderBy(desc(verificationCodes.createdAt))
+        .limit(1);
+
+      if (lastCode && Date.now() - lastCode.createdAt.getTime() < 60 * 1000) {
+        return reply.status(429).send({ error: "Подождите минуту перед повторной отправкой" });
+      }
+
+      // Delete old codes
+      await db.delete(verificationCodes).where(eq(verificationCodes.email, user.email));
+
+      // Generate and send new code
+      const code = generateVerificationCode();
+      await db.insert(verificationCodes).values({
+        email: user.email,
+        code,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      });
+
+      try {
+        await sendVerificationCode(user.email, code);
+      } catch (err) {
+        request.log.error(err, "Failed to send verification email");
+        return reply.status(500).send({ error: "Не удалось отправить код" });
+      }
+
+      return reply.send({ ok: true });
     },
   );
 
@@ -509,6 +642,7 @@ export async function authRoutes(app: FastifyInstance) {
         name: user.name,
         avatarUrl: user.avatarUrl,
         provider: user.provider,
+        emailVerified: user.emailVerified,
         newsletterConsent: user.newsletterConsent,
         createdAt: user.createdAt,
       });

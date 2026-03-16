@@ -23,6 +23,7 @@
     "mammoth": "^1.8.0",
     "openai": "^4.82.0",
     "postgres": "^3.4.5",
+    "resend": "^6.9.3",
     "tiktoken": "^1.0.22"
   },
   "devDependencies": {

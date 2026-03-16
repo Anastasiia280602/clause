@@ -29,6 +29,13 @@
       "when": 1773596335070,
       "tag": "0003_heavy_lockjaw",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1773604389240,
+      "tag": "0004_tricky_enchantress",
+      "breakpoints": true
     }
   ]
 }
