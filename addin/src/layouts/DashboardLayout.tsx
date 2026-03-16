@@ -13,6 +13,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const handleLogout = async () => {
     await logout();
+    localStorage.removeItem('clause-is-addin');
     window.location.href = '/login';
   };
 
