@@ -127,6 +127,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
+  padding: 0;
   background: none;
   border: none;
   font-family: var(--font-body);
@@ -466,9 +467,9 @@
 .highlight-marker {
   background-image: url('/highlight.svg');
   background-repeat: no-repeat;
-  background-size: 115% 120%;
+  background-size: 120% 140%;
   background-position: center center;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
 }
 
 .highlight-marker,
