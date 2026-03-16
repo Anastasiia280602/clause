@@ -44,7 +44,7 @@ export function Composer({ value, onChange, onSend, onStop, isStreaming, disable
         <textarea
           ref={textareaRef}
           className="composer__textarea"
-          placeholder="Сообщение..."
+          placeholder={disabled ? "Откройте документ в Word" : "Сообщение..."}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}

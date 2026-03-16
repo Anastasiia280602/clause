@@ -69,6 +69,7 @@ export function AddinChat({ user, logout }: AddinChatProps) {
         onSend={handleSend}
         onStop={stopGeneration}
         isStreaming={isStreaming}
+        disabled={!isOfficeReady}
       />
       {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
     </div>

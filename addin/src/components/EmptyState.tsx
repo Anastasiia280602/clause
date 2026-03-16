@@ -21,6 +21,46 @@ function getFirstName(name: string | null | undefined): string | null {
 export function EmptyState({ onSuggestionClick, documentTitle, isOfficeReady, userName }: EmptyStateProps) {
   const firstName = getFirstName(userName);
 
+  // Show install guide when not in Office context
+  if (!isOfficeReady) {
+    return (
+      <div className="install-guide">
+        <h1 className="install-guide__title">Добро пожаловать в Clause</h1>
+        <p className="install-guide__subtitle">
+          Чтобы начать работу, установите Clause в Microsoft Word
+        </p>
+
+        <div className="install-guide__steps">
+          <div className="install-guide__step">
+            <span className="install-guide__step-num">1</span>
+            <span>Откройте Microsoft Word</span>
+          </div>
+          <div className="install-guide__step">
+            <span className="install-guide__step-num">2</span>
+            <span>Перейдите в Вставка &rarr; Надстройки &rarr; Мои надстройки</span>
+          </div>
+          <div className="install-guide__step">
+            <span className="install-guide__step-num">3</span>
+            <span>Найдите &laquo;Clause&raquo; и нажмите &laquo;Добавить&raquo;</span>
+          </div>
+        </div>
+
+        <a
+          href="https://appsource.microsoft.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="install-guide__cta"
+        >
+          Открыть AppSource
+        </a>
+
+        <p className="install-guide__already">
+          Уже установили? Откройте Word и запустите Clause из панели надстроек.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="empty-state">
       <h2 className="empty-state__title">
