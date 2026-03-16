@@ -39,18 +39,29 @@ async function generateRefreshToken(userId: string): Promise<string> {
 }
 
 function callbackHtml(accessToken: string, refreshToken: string): string {
-  return `<html><body><script>
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<p style="font-family:sans-serif;text-align:center;margin-top:40vh;">Авторизация успешна. Окно закроется автоматически.</p>
+<script>
   var msg = JSON.stringify({ type: 'auth', accessToken: '${accessToken}', refreshToken: '${refreshToken}' });
   // Office Dialog API
   if (typeof Office !== 'undefined' && Office.context && Office.context.ui) {
     Office.context.ui.messageParent(msg);
   }
-  // Fallback: window.opener for browser testing
+  // Popup opened by window.open — postMessage to opener
   if (window.opener) {
     var origin = window.location.hostname === 'localhost' ? '*' : 'https://app.getclause.ru';
     window.opener.postMessage(JSON.parse(msg), origin);
+    window.close();
+  } else {
+    // Direct browser flow (no opener) — store tokens and redirect
+    try {
+      localStorage.setItem('clause-access-token', '${accessToken}');
+      localStorage.setItem('clause-refresh-token', '${refreshToken}');
+    } catch(e) {}
+    window.location.href = '/';
   }
-  window.close();
 </script>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 </body></html>`;
@@ -138,16 +149,19 @@ async function handleOAuthCallback(provider: "yandex" | "google", info: OAuthUse
   svg { display: block; margin: 0 auto; }
   h2 { font-family: 'Lora', serif; font-size: 24px; margin-bottom: 12px; font-weight: 600; }
   p { color: #737370; font-size: 15px; line-height: 1.5; }
-  .hint { margin-top: 24px; font-size: 13px; color: #A3A39A; }
 </style>
 </head>
 <body>
   <div class="card">
     <svg width="64" height="74" viewBox="0 0 244 282" style="margin-bottom:8px;"><path d="M 208 28 L 206 28 L 202 32 L 200 36 L 196 43 L 195 45 L 191 55 L 190 58 L 188 60 L 186 61 L 183 61 L 179 65 L 174 76 L 174 79 L 172 81 L 170 86 L 167 94 L 166 100 L 162 108 L 161 111 L 161 115 L 159 121 L 150 147 L 149 155 L 148 158 L 146 161 L 146 165 L 143 171 L 142 177 L 140 182 L 136 191 L 132 198 L 128 203 L 128 206 L 127 208 L 119 223 L 116 228 L 114 230 L 114 231 L 113 232 L 111 233 L 105 233 L 101 230 L 97 226 L 95 223 L 93 220 L 89 212 L 84 204 L 76 195 L 75 192 L 66 184 L 62 181 L 59 179 L 57 178 L 51 178 L 49 179 L 45 183 L 43 183 L 41 185 L 41 187 L 42 189 L 44 192 L 48 197 L 52 202 L 58 207 L 59 208 L 60 211 L 69 221 L 90 242 L 97 248 L 100 249 L 103 252 L 109 259 L 112 261 L 116 262 L 121 262 L 126 261 L 130 260 L 132 259 L 135 257 L 138 254 L 138 253 L 142 249 L 143 247 L 145 242 L 147 237 L 151 226 L 152 219 L 155 209 L 157 206 L 157 202 L 159 199 L 160 195 L 160 190 L 163 183 L 164 181 L 167 177 L 168 175 L 169 170 L 172 166 L 172 164 L 173 162 L 176 158 L 177 153 L 180 149 L 181 145 L 183 143 L 184 141 L 185 136 L 188 130 L 193 122 L 194 117 L 197 110 L 201 101 L 202 99 L 203 97 L 205 95 L 206 93 L 211 82 L 212 77 L 219 64 L 220 58 L 223 53 L 224 49 L 224 40 L 222 36 L 221 36 L 219 33 L 218 32 L 214 29 L 210 27 Z" fill="#3A032D"/></svg>
-    <h2>Авторизация завершена</h2>
-    <p>Вернитесь в Word — вход произойдёт автоматически.</p>
-    <script>setTimeout(function(){window.location.href='https://getclause.ru'},60000);</script>
-    <button onclick="var f=document.createElement('iframe');f.style.display='none';f.src='ms-word:';document.body.appendChild(f);setTimeout(function(){window.location.href='https://getclause.ru'},60000);" style="margin-top:24px;padding:12px 32px;background:#3A032D;color:#fff;border:none;border-radius:4px 12px 5px 10px;font-family:'Lora',serif;font-size:16px;font-weight:600;cursor:pointer;transform:rotate(-0.3deg);">Вернуться в Word</button>
+    <h2>Авторизация успешна</h2>
+    <p>Окно закроется автоматически.</p>
+    <script>
+      // Try to close the window — the polling in the app will pick up the tokens.
+      // If window.close() is blocked by browser, redirect to landing after a delay.
+      try { window.close(); } catch(e) {}
+      setTimeout(function(){ window.location.href = 'https://getclause.ru'; }, 3000);
+    </script>
   </div>
 </body></html>`);
   }

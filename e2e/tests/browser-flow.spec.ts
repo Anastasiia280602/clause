@@ -56,12 +56,14 @@ test.describe('Browser flow', () => {
     await expect(authedPage.getByText('Открыть AppSource')).toBeVisible();
   });
 
-  test('chat composer is disabled in browser (no Office)', async ({ authedPage }) => {
+  test('browser (no Office) shows header with menu and InstallGuide', async ({ authedPage }) => {
     await authedPage.goto('https://app.getclause.ru/');
     await expect(authedPage.getByText('Добро пожаловать в Clause')).toBeVisible({ timeout: 15000 });
-    // Composer is visible but disabled without Office
+    // ChatHeader is present with menu button
+    const menuBtn = authedPage.locator('button[aria-label="Меню"]');
+    await expect(menuBtn).toBeVisible();
+    // No composer in InstallGuide view
     const composer = authedPage.locator('textarea').first();
-    await expect(composer).toBeVisible();
-    await expect(composer).toBeDisabled();
+    await expect(composer).not.toBeVisible();
   });
 });

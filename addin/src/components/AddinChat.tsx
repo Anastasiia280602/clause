@@ -42,7 +42,8 @@ export function AddinChat({ user, logout }: AddinChatProps) {
 
   if (!isOfficeReady) {
     return (
-      <div className="app-container">
+      <div className="app">
+        <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} userName={user.name} />
         <InstallGuide />
       </div>
     );

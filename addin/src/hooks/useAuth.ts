@@ -63,12 +63,26 @@ export function useAuth(): AuthState {
 
       if (token) {
         const me = await fetchMe(token);
-        if (me && !cancelled) { setUser(me); setIsLoading(false); return; }
+        if (me && !cancelled) {
+          setUser(me);
+          if (window.location.pathname === '/login') {
+            window.history.replaceState({}, '', '/');
+          }
+          setIsLoading(false);
+          return;
+        }
         // Token expired, try refresh
         token = await tryRefresh();
         if (token && !cancelled) {
           const me = await fetchMe(token);
-          if (me) { setUser(me); setIsLoading(false); return; }
+          if (me) {
+            setUser(me);
+            if (window.location.pathname === '/login') {
+              window.history.replaceState({}, '', '/');
+            }
+            setIsLoading(false);
+            return;
+          }
         }
       }
 
