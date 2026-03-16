@@ -6,15 +6,20 @@ import { Composer } from "../components/Composer";
 import { SuggestedPrompts } from "../components/SuggestedPrompts";
 import { Toast } from "../components/Toast";
 
-const DEFAULT_SUGGESTIONS = [
-  "Проверь риски в этом договоре",
-  "Найди проблемы с реквизитами",
-  "Объясни ключевые условия",
+const DOC_SUGGESTIONS = [
+  "Проверь реквизиты",
+  "Найди проблемы и риски",
+  "Объясни условия",
+];
+
+const GENERAL_SUGGESTIONS = [
+  "Как составить претензию?",
+  "Сроки исковой давности",
 ];
 
 export function ChatPage() {
   const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
-  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration } = useChat({
+  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
     documentText: isOfficeReady ? documentText : "",
     documentTitle: isOfficeReady ? documentTitle : "",
     storageKey: isOfficeReady ? documentHash : "browser-chat",
@@ -37,6 +42,8 @@ export function ChatPage() {
   };
 
   const isEmpty = messages.length === 0 && !isStreaming;
+  const hasDocument = isOfficeReady && !!documentText;
+  const emptySuggestions = hasDocument ? DOC_SUGGESTIONS : GENERAL_SUGGESTIONS;
 
   return (
     <div className="chat-page">
@@ -45,14 +52,14 @@ export function ChatPage() {
           <div className="chat-page__welcome">
             <span className="chat-page__spark">&#10022;</span>
             <h1 className="chat-page__title">
-              Спросите что угодно о документе
+              {hasDocument ? "Спросите что угодно о документе" : "Задайте любой юридический вопрос"}
             </h1>
             <p className="chat-page__subtitle">
-              Clause проанализирует договор и ответит на ваши вопросы
+              {hasDocument ? "Clause проанализирует договор и ответит на ваши вопросы" : "Clause поможет разобраться в юридических вопросах"}
             </p>
           </div>
           <div className="chat-page__suggestions">
-            {DEFAULT_SUGGESTIONS.map((text) => (
+            {emptySuggestions.map((text) => (
               <button
                 key={text}
                 type="button"
@@ -65,6 +72,12 @@ export function ChatPage() {
           </div>
         </div>
       ) : (
+        <>
+        {messages.length > 0 && (
+          <button type="button" className="chat-page__new-chat" onClick={resetChat}>
+            + Новый чат
+          </button>
+        )}
         <MessageList
           messages={messages}
           isStreaming={isStreaming}
@@ -72,6 +85,7 @@ export function ChatPage() {
           toolStatus={toolStatus}
           onToast={setToast}
         />
+        </>
       )}
       {error && (
         <div className="error-banner">
@@ -86,6 +100,7 @@ export function ChatPage() {
         onStop={stopGeneration}
         isStreaming={isStreaming}
       />
+      <p className="chat-page__disclaimer">Clause может допускать ошибки. Проверяйте важную информацию.</p>
       {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
     </div>
   );

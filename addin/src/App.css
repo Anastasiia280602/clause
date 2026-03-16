@@ -182,11 +182,40 @@
 
 /* ========== Chat Page ========== */
 .chat-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   background: var(--chat-bg);
   overflow: hidden;
+}
+
+.chat-page__new-chat {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 10;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+.chat-page__new-chat:hover {
+  background: var(--bg-hover);
+}
+
+.chat-page__disclaimer {
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: var(--space-1) 0 var(--space-2);
+  padding: 0 var(--space-4);
 }
 
 .chat-page__empty {

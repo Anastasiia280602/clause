@@ -19,7 +19,10 @@ export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, 
   const [userScrolledUp, setUserScrolledUp] = useState(false);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
 
+  const scrollingToBottomRef = useRef(false);
+
   const checkScroll = useCallback(() => {
+    if (scrollingToBottomRef.current) return;
     const el = containerRef.current;
     if (!el) return;
     const isUp = el.scrollTop + el.clientHeight < el.scrollHeight - 50;
@@ -41,9 +44,11 @@ export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, 
   }, [messages, isStreaming, userScrolledUp]);
 
   const scrollToBottom = () => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    scrollingToBottomRef.current = true;
     setUserScrolledUp(false);
     setShowScrollBtn(false);
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => { scrollingToBottomRef.current = false; }, 600);
   };
 
   return (
@@ -80,25 +85,6 @@ export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, 
   );
 }
 
-function StreamingText({ content }: { content: string }) {
-  const words = content.split(/(\s+)/); // keep whitespace as separate tokens
-  return (
-    <div className="streaming-text" style={{ whiteSpace: "pre-wrap" }}>
-      {words.map((word, i) => {
-        const isRecent = i >= words.length - 6; // last 3 actual words (word + space pairs)
-        return (
-          <span
-            key={i}
-            className={isRecent ? "streaming-word-new" : undefined}
-          >
-            {word}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 function AiMessage({ content, isStreaming, onToast }: { content: string; isStreaming: boolean; onToast: (msg: string) => void }) {
   const [copied, setCopied] = useState(false);
 
@@ -111,13 +97,8 @@ function AiMessage({ content, isStreaming, onToast }: { content: string; isStrea
 
   return (
     <div className="message__ai">
-      <span className="message__spark">✦</span>
       <div className={`message__ai-content ${isStreaming ? "streaming-cursor" : ""}`}>
-        {isStreaming ? (
-          <StreamingText content={content} />
-        ) : (
-          <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
-        )}
+        <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
       </div>
       {!isStreaming && content && (
         <div className="message__actions">

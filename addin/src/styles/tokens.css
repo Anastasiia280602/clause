@@ -1,6 +1,6 @@
 :root {
   /* Burgundy scale (Rows) */
-  --color-burgundy-900: #3A032D;
+  --color-burgundy-900: #6B1D3A;
   --color-burgundy-800: #4D0A3D;
   --color-burgundy-700: #61124D;
   --color-burgundy-100: #F5E6F0;
@@ -215,7 +215,7 @@
 
   /* Chat */
   --chat-bg: #141018;
-  --chat-bubble-user-bg: #28242E;
+  --chat-bubble-user-bg: #4A1830;
   --chat-bubble-user-text: #EEEAF0;
   --chat-bubble-ai-bg: transparent;
   --chat-bubble-ai-text: #EEEAF0;

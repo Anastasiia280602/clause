@@ -88,19 +88,26 @@ export async function* handleMessage(
 
   // Extract suggestions from tool calls first (always process these)
   const realToolCalls: typeof toolCalls = [];
+  let hasSuggestions = false;
   for (const tc of toolCalls) {
     if (tc.name === "suggest_next_questions") {
       try {
         const args = JSON.parse(tc.arguments) as { suggestions: string[] };
         yield `__SUGGESTIONS__${JSON.stringify(args.suggestions)}__SUGGESTIONS__`;
+        hasSuggestions = true;
       } catch { /* ignore parse errors */ }
     } else {
       realToolCalls.push(tc);
     }
   }
 
-  // If we already streamed content and no real tool calls, we're done
-  if (hasContent && realToolCalls.length === 0) return;
+  // If we already streamed content and no real tool calls, generate suggestions if missing
+  if (hasContent && realToolCalls.length === 0) {
+    if (!hasSuggestions) {
+      yield* generateSuggestions(messages, userMessage);
+    }
+    return;
+  }
   if (realToolCalls.length === 0) return;
 
   // Execute real tool calls
@@ -141,5 +148,39 @@ export async function* handleMessage(
     if (delta) {
       yield delta;
     }
+  }
+
+  // Generate suggestions after tool execution if not already provided
+  if (!hasSuggestions) {
+    yield* generateSuggestions(messages, userMessage);
+  }
+}
+
+async function* generateSuggestions(
+  messages: ChatCompletionMessageParam[],
+  userMessage: string,
+): AsyncGenerator<string> {
+  try {
+    const result = await openai.chat.completions.create({
+      model: process.env["OPENAI_SUMMARIZE_MODEL"] ?? "gpt-5.4-mini",
+      messages: [
+        {
+          role: "system",
+          content: "На основе контекста диалога предложи 2-3 коротких вопроса, которые пользователь мог бы задать дальше. Отвечай ТОЛЬКО JSON массивом строк, без markdown.",
+        },
+        { role: "user", content: `Последний вопрос пользователя: "${userMessage}". Предложи follow-up вопросы.` },
+      ],
+      temperature: 0.5,
+      max_tokens: 150,
+    });
+    const text = result.choices[0]?.message?.content?.trim();
+    if (text) {
+      const suggestions = JSON.parse(text) as string[];
+      if (Array.isArray(suggestions) && suggestions.length > 0) {
+        yield `__SUGGESTIONS__${JSON.stringify(suggestions)}__SUGGESTIONS__`;
+      }
+    }
+  } catch {
+    // Non-critical — silently skip suggestions
   }
 }
