@@ -6,113 +6,76 @@ import { Composer } from "../components/Composer";
 import { SuggestedPrompts } from "../components/SuggestedPrompts";
 import { Toast } from "../components/Toast";
 import { ChatTabs } from "../components/ChatTabs";
-import type { ChatTab } from "../components/ChatTabs";
 
 const DOC_SUGGESTIONS = [
-  "Проверь реквизиты",
-  "Найди проблемы и риски",
-  "Объясни условия",
+  "Что ты умеешь?",
+  "Проверь реквизиты сторон",
+  "Найди риски и проблемы",
+  "Объясни ключевые условия",
 ];
 
 const GENERAL_SUGGESTIONS = [
-  "Как составить претензию?",
-  "Сроки исковой давности",
+  "Что ты умеешь?",
+  "Составь шаблон претензии по договору поставки",
+  "Какие существенные условия договора аренды?",
+  "Чем отличается неустойка от штрафа?",
 ];
 
-let nextTabId = 1;
-function createTab(): ChatTab {
-  const id = `tab-${nextTabId++}`;
-  return { id, title: "Новый чат", hasMessages: false };
-}
-
 export function ChatPage() {
-  const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
-  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
-    documentText: isOfficeReady ? documentText : "",
-    documentTitle: isOfficeReady ? documentTitle : "",
-    storageKey: isOfficeReady ? documentHash : "browser-chat",
+  const { documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
+  const {
+    sessions,
+    activeSessionId,
+    sessionsLoaded,
+    messages,
+    suggestions,
+    isStreaming,
+    hasFirstToken,
+    toolStatus,
+    error,
+    sendMessage,
+    stopGeneration,
+    switchSession,
+    newChat,
+    closeSession,
+  } = useChat({
+    documentText: isOfficeReady ? documentText : undefined,
+    documentTitle: isOfficeReady ? documentTitle : undefined,
   });
 
   const [input, setInput] = useState("");
   const [toast, setToast] = useState<string | null>(null);
-  const [tabs, setTabs] = useState<ChatTab[]>(() => [createTab()]);
-  const [activeTabId, setActiveTabId] = useState(() => tabs[0]!.id);
 
   const handleSend = useCallback(async () => {
     const text = input.trim();
     if (!text) return;
     setInput("");
-    // Update tab title from first message
-    setTabs((prev) =>
-      prev.map((t) =>
-        t.id === activeTabId && !t.hasMessages
-          ? { ...t, title: text.slice(0, 25), hasMessages: true }
-          : t.id === activeTabId
-            ? { ...t, hasMessages: true }
-            : t,
-      ),
-    );
     await refreshDocument();
     sendMessage(text);
-  }, [input, activeTabId, refreshDocument, sendMessage]);
+  }, [input, refreshDocument, sendMessage]);
 
   const handleSuggestion = useCallback(async (text: string) => {
-    setTabs((prev) =>
-      prev.map((t) =>
-        t.id === activeTabId && !t.hasMessages
-          ? { ...t, title: text.slice(0, 25), hasMessages: true }
-          : t.id === activeTabId
-            ? { ...t, hasMessages: true }
-            : t,
-      ),
-    );
     await refreshDocument();
     sendMessage(text);
-  }, [activeTabId, refreshDocument, sendMessage]);
-
-  const handleSelectTab = useCallback((id: string) => {
-    if (id === activeTabId) return;
-    setActiveTabId(id);
-    resetChat();
-  }, [activeTabId, resetChat]);
-
-  const handleNewTab = useCallback(() => {
-    const tab = createTab();
-    setTabs((prev) => [...prev, tab]);
-    setActiveTabId(tab.id);
-    resetChat();
-  }, [resetChat]);
-
-  const handleCloseTab = useCallback((id: string) => {
-    setTabs((prev) => {
-      const next = prev.filter((t) => t.id !== id);
-      if (next.length === 0) {
-        const tab = createTab();
-        next.push(tab);
-      }
-      if (id === activeTabId) {
-        const closedIdx = prev.findIndex((t) => t.id === id);
-        const newActive = next[Math.min(closedIdx, next.length - 1)]!;
-        setActiveTabId(newActive.id);
-        resetChat();
-      }
-      return next;
-    });
-  }, [activeTabId, resetChat]);
+  }, [refreshDocument, sendMessage]);
 
   const isEmpty = messages.length === 0 && !isStreaming;
   const hasDocument = isOfficeReady && !!documentText;
   const emptySuggestions = hasDocument ? DOC_SUGGESTIONS : GENERAL_SUGGESTIONS;
 
+  if (!sessionsLoaded) return null;
+
   return (
     <div className="chat-page">
-      <ChatTabs
-        tabs={tabs}
-        activeTabId={activeTabId}
-        onSelect={handleSelectTab}
-        onClose={handleCloseTab}
-        onNew={handleNewTab}
-      />
+      {sessions.length > 0 && (
+        <ChatTabs
+          sessions={sessions}
+          activeSessionId={activeSessionId}
+          onSelect={switchSession}
+          onClose={closeSession}
+          onNew={newChat}
+        />
+      )}
       {isEmpty ? (
         <div className="chat-page__empty">
           <div className="chat-page__welcome">

@@ -215,6 +215,63 @@ export async function chatRoutes(app: FastifyInstance) {
     },
   );
 
+  // GET /api/sessions — list user's chat sessions
+  app.get("/api/sessions", async (request: FastifyRequest, reply: FastifyReply) => {
+    const rows = await getDb()
+      .select({
+        id: chatSessions.id,
+        documentTitle: chatSessions.documentTitle,
+        createdAt: chatSessions.createdAt,
+        updatedAt: chatSessions.updatedAt,
+      })
+      .from(chatSessions)
+      .where(eq(chatSessions.userId, request.user.id))
+      .orderBy(asc(chatSessions.updatedAt));
+
+    // Get last message preview for each session
+    const sessionsWithPreview = await Promise.all(
+      rows.map(async (s) => {
+        const [lastMsg] = await getDb()
+          .select({ content: messages.content, role: messages.role })
+          .from(messages)
+          .where(eq(messages.sessionId, s.id))
+          .orderBy(asc(messages.createdAt))
+          .limit(1);
+        return {
+          ...s,
+          preview: lastMsg?.content?.slice(0, 50) ?? null,
+        };
+      }),
+    );
+
+    return reply.send({ sessions: sessionsWithPreview });
+  });
+
+  // DELETE /api/sessions/:sessionId — delete a chat session
+  app.delete<{ Params: SessionParams }>(
+    "/api/sessions/:sessionId",
+    async (request, reply) => {
+      const { sessionId } = request.params;
+
+      const [session] = await getDb()
+        .select({ id: chatSessions.id, userId: chatSessions.userId })
+        .from(chatSessions)
+        .where(eq(chatSessions.id, sessionId))
+        .limit(1);
+
+      if (!session) {
+        return reply.status(404).send({ error: "Сессия не найдена." });
+      }
+
+      if (session.userId !== request.user.id) {
+        return reply.status(403).send({ error: "Нет доступа к этой сессии." });
+      }
+
+      await getDb().delete(chatSessions).where(eq(chatSessions.id, sessionId));
+      return reply.send({ ok: true });
+    },
+  );
+
   // GET /api/sessions/:sessionId/messages — get chat history
   app.get<{ Params: SessionParams }>(
     "/api/sessions/:sessionId/messages",
