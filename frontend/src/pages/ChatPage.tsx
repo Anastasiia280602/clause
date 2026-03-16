@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ReactNode } from "react";
 import { useChat } from "../hooks/useChat";
 import { useDocumentHash } from "../hooks/useDocumentHash";
 import { MessageList } from "../components/MessageList";
@@ -6,19 +6,25 @@ import { Composer } from "../components/Composer";
 import { SuggestedPrompts } from "../components/SuggestedPrompts";
 import { Toast } from "../components/Toast";
 import { ChatTabs } from "../components/ChatTabs";
+import { IconScales, IconDocSearch, IconShield, IconContract } from "../components/SketchIcons";
 
-const DOC_SUGGESTIONS = [
-  { emoji: "\u2696\uFE0F", text: "Что ты умеешь?" },
-  { emoji: "\uD83D\uDD0D", text: "Проверь реквизиты сторон" },
-  { emoji: "\u26A0\uFE0F", text: "Найди риски и проблемы" },
-  { emoji: "\uD83D\uDCCB", text: "Объясни ключевые условия" },
+interface Suggestion {
+  icon: ReactNode;
+  text: string;
+}
+
+const DOC_SUGGESTIONS: Suggestion[] = [
+  { icon: <IconScales />, text: "Что ты умеешь?" },
+  { icon: <IconDocSearch />, text: "Проверь реквизиты сторон" },
+  { icon: <IconShield />, text: "Найди риски и проблемы" },
+  { icon: <IconContract />, text: "Объясни ключевые условия" },
 ];
 
-const GENERAL_SUGGESTIONS = [
-  { emoji: "\u2696\uFE0F", text: "Что ты умеешь?" },
-  { emoji: "\uD83D\uDCCB", text: "Какие условия договора аренды?" },
-  { emoji: "\uD83D\uDD0D", text: "Чем отличается неустойка от штрафа?" },
-  { emoji: "\uD83D\uDCD1", text: "На что смотреть в договоре поставки?" },
+const GENERAL_SUGGESTIONS: Suggestion[] = [
+  { icon: <IconScales />, text: "Что ты умеешь?" },
+  { icon: <IconContract />, text: "Какие условия договора аренды?" },
+  { icon: <IconShield />, text: "Чем отличается неустойка от штрафа?" },
+  { icon: <IconDocSearch />, text: "На что смотреть в договоре поставки?" },
 ];
 
 interface ChatPageProps {
@@ -102,7 +108,7 @@ export function ChatPage({ userName }: ChatPageProps) {
                 className="chat-page__suggestion-card"
                 onClick={() => handleSuggestion(item.text)}
               >
-                <span className="chat-page__suggestion-emoji">{item.emoji}</span>
+                <span className="chat-page__suggestion-icon">{item.icon}</span>
                 <span className="chat-page__suggestion-text">{item.text}</span>
               </button>
             ))}
