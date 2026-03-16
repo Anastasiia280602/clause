@@ -44,9 +44,8 @@ export function useTheme() {
 
   const cycleTheme = useCallback(() => {
     setMode((current) => {
-      const order: ThemeMode[] = ["light", "dark", "system"];
-      const idx = order.indexOf(current);
-      return order[(idx + 1) % order.length] as ThemeMode;
+      const currentResolved = resolveTheme(current);
+      return currentResolved === "light" ? "dark" : "light";
     });
   }, []);
 

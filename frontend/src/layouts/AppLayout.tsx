@@ -14,38 +14,22 @@ interface AppLayoutProps {
   onLogout?: () => Promise<void>;
 }
 
+// Same SVGs as landing theme toggle
 const SunIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="5" />
-    <line x1="12" y1="1" x2="12" y2="3" />
-    <line x1="12" y1="21" x2="12" y2="23" />
-    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-    <line x1="1" y1="12" x2="3" y2="12" />
-    <line x1="21" y1="12" x2="23" y2="12" />
-    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M12 3.5c0.2-0.8 0.1-1.5-0.1-1.8M12 20.5c-0.1 0.7 0.1 1.4 0.1 1.8M4.2 4.3c-0.5-0.6-1-0.9-1.3-1M19.8 19.7c0.4 0.5 0.9 0.9 1.2 1M1.8 12c-0.7-0.1-1.3 0.1-1.6 0.1M22.2 12c0.6 0.1 1.2-0.1 1.5-0.1M4.2 19.7c-0.6 0.5-0.9 1-1 1.3M19.8 4.3c0.5-0.5 0.9-1 1-1.3"/>
+    <circle cx="12" cy="12" r="4.5" strokeWidth="1.6"/>
   </svg>
 );
 
 const MoonIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+    <path d="M20.5 12.5c-0.3 4.2-3.8 7.8-8.2 7.8C7.4 20.3 3.5 16.6 3.5 11.8c0-3.8 2.5-7 6-8.2 0.3-0.1 0.5 0.2 0.3 0.5-1.2 2-1.5 4.5-0.5 6.8 1.2 2.8 3.8 4.5 6.8 4.3 0.5 0 1-0.1 1.5-0.2 1-0.3 1.8-0.7 2.6-1.2 0.3-0.2 0.5 0.2 0.3 0.7z"/>
   </svg>
 );
-
-const MonitorIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-    <line x1="8" y1="21" x2="16" y2="21" />
-    <line x1="12" y1="17" x2="12" y2="21" />
-  </svg>
-);
-
-const themeLabels = { light: "Светлая тема", dark: "Тёмная тема", system: "Системная тема" } as const;
 
 export function AppLayout({ user, onLogout }: AppLayoutProps) {
-  const { mode, resolved, cycleTheme } = useTheme();
+  const { resolved, cycleTheme } = useTheme();
   const logoSrc = resolved === "dark" ? "/logo-full-dark.svg" : "/logo-full.svg";
 
   // In Office add-in, skip sidebar — use simple layout
@@ -99,8 +83,8 @@ export function AppLayout({ user, onLogout }: AppLayoutProps) {
         <div className="sidebar__top">
           <div className="sidebar__logo-row">
             <NavLink to="/chat" className="sidebar__logo-link"><img src={logoSrc} alt="Clause" className="sidebar__logo" /></NavLink>
-            <button type="button" className="sidebar__theme-toggle" onClick={cycleTheme} title={themeLabels[mode]}>
-              {mode === "light" ? <SunIcon /> : mode === "dark" ? <MoonIcon /> : <MonitorIcon />}
+            <button type="button" className="sidebar__theme-toggle" onClick={cycleTheme} aria-label="Переключить тему">
+              {resolved === "dark" ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
           <nav className="sidebar__nav">
