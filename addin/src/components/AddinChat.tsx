@@ -1,24 +1,24 @@
+/**
+ * @deprecated This component is kept for reference only.
+ * The new UI uses ChatPage instead.
+ */
+
 import { useState } from "react";
-import { ChatHeader } from "./ChatHeader";
 import { Composer } from "./Composer";
-import { EmptyState } from "./EmptyState";
-import { InstallGuide } from "./InstallGuide";
 import { MessageList } from "./MessageList";
 import { SuggestedPrompts } from "./SuggestedPrompts";
 import { Toast } from "./Toast";
 import { useChat } from "../hooks/useChat";
 import { useDocumentHash } from "../hooks/useDocumentHash";
-import { useTheme } from "../hooks/useTheme";
 
 interface AddinChatProps {
   user: { id: string; email: string; name: string | null; avatarUrl: string | null };
   logout: () => void;
 }
 
-export function AddinChat({ user, logout }: AddinChatProps) {
-  const { theme, toggleTheme } = useTheme();
-  const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
-  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
+export function AddinChat(_props: AddinChatProps) {
+  const { documentHash, documentTitle, documentText, refreshDocument } = useDocumentHash();
+  const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration } = useChat({
     documentText,
     documentTitle,
     storageKey: documentHash,
@@ -40,23 +40,13 @@ export function AddinChat({ user, logout }: AddinChatProps) {
     sendMessage(text);
   };
 
-  if (!isOfficeReady) {
-    return (
-      <div className="app">
-        <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} userName={user.name} />
-        <InstallGuide />
-      </div>
-    );
-  }
-
   const isEmpty = messages.length === 0 && !isStreaming;
 
   return (
     <div className="app">
-      <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} userName={user.name} />
       {isEmpty ? (
         <div className="app__center">
-          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} userName={user.name} />
+          <p>Спросите что угодно о документе</p>
         </div>
       ) : (
         <MessageList

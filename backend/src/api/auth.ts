@@ -128,10 +128,17 @@ async function handleOAuthCallback(provider: "yandex" | "google", info: OAuthUse
     <h2>Авторизация успешна</h2>
     <p>Окно закроется автоматически.</p>
     <script>
-      // Try to close the window — the polling in the app will pick up the tokens.
-      // If window.close() is blocked by browser, redirect to landing after a delay.
+      // Store tokens in localStorage so the app can pick them up on redirect.
+      // This covers the browser redirect flow (same origin).
+      // The add-in polling flow reads tokens from the DB, so this doesn't conflict.
+      try {
+        localStorage.setItem('clause-access-token', '${accessToken}');
+        localStorage.setItem('clause-refresh-token', '${refreshToken}');
+      } catch(e) {}
+      // Try to close the window (works for add-in popup flow).
+      // If window.close() is blocked (browser redirect flow), redirect to /chat.
       try { window.close(); } catch(e) {}
-      setTimeout(function(){ window.location.href = '/chat'; }, 3000);
+      setTimeout(function(){ window.location.href = '/chat'; }, 1500);
     </script>
   </div>
 </body></html>`);
