@@ -14,14 +14,14 @@ interface Suggestion {
 }
 
 const DOC_SUGGESTIONS: Suggestion[] = [
-  { icon: <IconScales />, text: "Что ты умеешь?" },
+  { icon: <IconScales />, text: "Расскажи, что ты умеешь?" },
   { icon: <IconDocSearch />, text: "Проверь реквизиты сторон" },
   { icon: <IconShield />, text: "Найди риски и проблемы" },
   { icon: <IconContract />, text: "Объясни ключевые условия" },
 ];
 
 const GENERAL_SUGGESTIONS: Suggestion[] = [
-  { icon: <IconScales />, text: "Что ты умеешь?" },
+  { icon: <IconScales />, text: "Расскажи, что ты умеешь?" },
   { icon: <IconContract />, text: "Какие условия договора аренды?" },
   { icon: <IconShield />, text: "Чем отличается неустойка от штрафа?" },
   { icon: <IconDocSearch />, text: "На что смотреть в договоре поставки?" },
@@ -92,14 +92,14 @@ export function ChatPage({ userName }: ChatPageProps) {
       />
       {isEmpty ? (
         <div className="chat-page__empty">
+          <p className="chat-page__cta">Задайте любой вопрос по российскому праву</p>
           <div className="chat-page__welcome">
             <h1 className="chat-page__title">
-              {firstName ? `${firstName}, чем могу помочь?` : "Чем могу помочь?"}
+              {firstName ? `Приветствую, ${firstName}!` : "Приветствую!"}
             </h1>
-            <p className="chat-page__subtitle-muted">
-              Задайте вопрос или загрузите договор в Word
-            </p>
+            <p className="chat-page__title-sub">Чем могу помочь?</p>
           </div>
+          <p className="chat-page__examples-label">Примеры вопросов:</p>
           <div className="chat-page__suggestion-grid">
             {emptySuggestions.map((item) => (
               <button
