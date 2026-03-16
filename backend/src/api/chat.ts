@@ -63,11 +63,9 @@ export async function chatRoutes(app: FastifyInstance) {
     if (contentType.includes("application/json")) {
       // Plain text from Office.js body.getText()
       const body = request.body as { text?: string; title?: string };
-      if (!body.text?.trim()) {
-        return reply.status(400).send({ error: "Текст документа пуст." });
-      }
-      documentText = body.text.trim();
-      filename = body.title ?? "document";
+      // Пустой текст допустим — режим без документа (браузер, общие вопросы)
+      documentText = body.text?.trim() ?? "";
+      filename = body.title || "без документа";
     } else {
       // Multipart .docx upload
       const file = await request.file();
