@@ -14,7 +14,10 @@ export function DashboardSettings() {
         </div>
       </div>
 
-      <button type="button" className="dash-settings__logout" onClick={logout}>
+      <button type="button" className="dash-settings__logout" onClick={async () => {
+        await logout();
+        window.location.href = '/login';
+      }}>
         Выйти
       </button>
     </div>
