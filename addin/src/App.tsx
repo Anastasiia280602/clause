@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Routes, Route, Navigate } from "react-router-dom";
+import { env } from "./lib/env";
 import "./App.css";
 import { AuthScreen } from "./components/AuthScreen";
 import { AddinChat } from "./components/AddinChat";
@@ -39,19 +40,24 @@ export function App() {
     );
   }
 
+  // Office.js перехватывает window.history — BrowserRouter ломается.
+  // В add-in используем MemoryRouter, в браузере — BrowserRouter.
+  const Router = env.isOffice ? MemoryRouter : BrowserRouter;
+  const routerProps = env.isOffice ? { initialEntries: ["/chat"] } : {};
+
   if (!user) {
     return (
-      <BrowserRouter>
+      <Router {...routerProps}>
         <Routes>
           <Route path="/login" element={<AuthScreen onLogin={login} onEmailAuth={handleEmailAuth} />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     );
   }
 
   return (
-    <BrowserRouter>
+    <Router {...routerProps}>
       <Routes>
         <Route element={<AppLayout user={user} logout={logout} />}>
           <Route path="/chat" element={<AddinChat user={user} logout={logout} />} />
@@ -62,6 +68,6 @@ export function App() {
         <Route path="/" element={<Navigate to="/chat" replace />} />
         <Route path="*" element={<Navigate to="/chat" replace />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }
