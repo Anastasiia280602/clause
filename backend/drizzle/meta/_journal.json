@@ -15,6 +15,13 @@
       "when": 1773679216459,
       "tag": "0001_chief_liz_osborn",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1773692047879,
+      "tag": "0002_sudden_jasper_sitwell",
+      "breakpoints": true
     }
   ]
 }

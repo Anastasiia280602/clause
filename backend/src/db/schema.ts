@@ -59,6 +59,7 @@ export const chatSessions = pgTable("chat_sessions", {
   documentText: text("document_text"),
   documentTitle: text("document_title").notNull(),
   chatSummary: text("chat_summary"),
+  lastSuggestions: jsonb("last_suggestions").$type<string[]>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

@@ -39,7 +39,9 @@ export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, 
 
   useEffect(() => {
     if (!userScrolledUp) {
+      scrollingToBottomRef.current = true;
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => { scrollingToBottomRef.current = false; }, 600);
     }
   }, [messages, isStreaming, userScrolledUp]);
 

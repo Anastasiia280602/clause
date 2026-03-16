@@ -169,6 +169,7 @@ export async function chatRoutes(app: FastifyInstance) {
       });
 
       let fullResponse = "";
+      let lastSuggestions: string[] | null = null;
       const statusRegex = /^__STATUS__(.+)__STATUS__$/;
       const suggestionsRegex = /^__SUGGESTIONS__(.+)__SUGGESTIONS__$/;
 
@@ -185,6 +186,7 @@ export async function chatRoutes(app: FastifyInstance) {
             reply.raw.write(`data: ${JSON.stringify({ toolStatus })}\n\n`);
           } else if (suggestionsMatch) {
             const suggestions = JSON.parse(suggestionsMatch[1]);
+            lastSuggestions = suggestions;
             reply.raw.write(`data: ${JSON.stringify({ suggestions })}\n\n`);
           } else {
             fullResponse += chunk;
@@ -211,6 +213,11 @@ export async function chatRoutes(app: FastifyInstance) {
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 
+      // Save suggestions to session
+      if (lastSuggestions) {
+        await getDb().update(chatSessions).set({ lastSuggestions }).where(eq(chatSessions.id, sessionId));
+      }
+
       // Save assistant message to DB
       await getDb().insert(messages).values({
         sessionId,
@@ -229,6 +236,7 @@ export async function chatRoutes(app: FastifyInstance) {
       .select({
         id: chatSessions.id,
         documentTitle: chatSessions.documentTitle,
+        lastSuggestions: chatSessions.lastSuggestions,
         createdAt: chatSessions.createdAt,
         updatedAt: chatSessions.updatedAt,
       })

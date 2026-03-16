@@ -1,0 +1,4 @@
+[   29742ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://localhost:5173/api/sessions:0
+[  137277ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://localhost:5173/api/sessions:0
+[  192547ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://localhost:5173/api/sessions:0
+[  229490ms] [ERROR] Failed to load resource: the server responded with a status of 400 (Bad Request) @ https://localhost:5173/api/sessions:0

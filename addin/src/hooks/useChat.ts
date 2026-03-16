@@ -14,6 +14,7 @@ export interface ChatSession {
   id: string;
   documentTitle: string;
   preview: string | null;
+  lastSuggestions: string[] | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -135,9 +136,15 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
   useEffect(() => {
     if (!activeSessionId) {
       setMessages([]);
+      setSuggestions([]);
       return;
     }
+    // Don't reload messages if we're currently streaming (session just created)
+    if (isStreaming) return;
     fetchMessages(activeSessionId).then(setMessages);
+    // Restore suggestions from server data
+    const session = sessions.find((s) => s.id === activeSessionId);
+    setSuggestions(session?.lastSuggestions ?? []);
   }, [activeSessionId]);
 
   // ── Typewriter ──────────────────────────────────────────────────────────
@@ -214,6 +221,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
             id: sessionId!,
             documentTitle: documentTitleRef.current || "Новый чат",
             preview: text.slice(0, 50),
+            lastSuggestions: null,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           },
@@ -257,7 +265,13 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
           try {
             const parsed = JSON.parse(raw);
             if (parsed.toolStatus) setToolStatus(parsed.toolStatus);
-            if (parsed.suggestions) setSuggestions(parsed.suggestions);
+            if (parsed.suggestions) {
+              setSuggestions(parsed.suggestions);
+              // Update local session data so tab switch restores them
+              setSessions((prev) => prev.map((s) =>
+                s.id === activeSessionId ? { ...s, lastSuggestions: parsed.suggestions } : s,
+              ));
+            }
             if (parsed.delta) {
               if (!gotFirstToken) {
                 gotFirstToken = true;
