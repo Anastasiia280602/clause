@@ -1,138 +1,215 @@
+const scenes = [
+  {
+    title: 'Откройте документ — Clause прочитает его',
+    body: 'Clause работает прямо в Microsoft Word. Откройте договор, запустите надстройку — и AI-ассистент сразу прочитает документ и будет готов к вашим вопросам.',
+  },
+  {
+    title: 'Проверьте реквизиты за секунды',
+    body: 'ИНН, ОГРН, КПП, юридический адрес — всё проверяется по государственным базам данных. Вы узнаете о расхождениях до подписания договора.',
+  },
+  {
+    title: 'Найдите риски, которые легко пропустить',
+    body: 'Штрафные санкции без ограничений, автопролонгация, односторонний отказ — Clause подсветит проблемные места прямо в тексте документа.',
+  },
+]
+
+function Svg1() {
+  return (
+    <svg viewBox="0 0 480 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="16" y="12" width="448" height="296" rx="10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+      <line x1="16" y1="42" x2="464" y2="42.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.3"/>
+      <circle cx="36" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <circle cx="52" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <circle cx="68" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <path d="M170 27c1-0.5 22 0.5 38 0s30-0.5 42 0.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.25"/>
+      <path d="M36 62c0.5-0.3 70 0.8 110-0.2s50 0.5 75 0" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" opacity="0.5"/>
+      <path d="M36 78c1-0.4 30 0.5 50 0s25-0.3 40 0.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.25"/>
+      <path d="M36 100c1.2-0.5 50 0.6 85 0.2s45-0.3 70 0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 114c0.8 0.3 42-0.4 68 0.3s35 0.2 62-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 128c1-0.2 55 0.5 80-0.1s32 0.3 58 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 142c0.5 0.3 38-0.4 62 0.2s40 0.2 55-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 164c0.5-0.3 60 0.8 95-0.2s42 0.5 65 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.45"/>
+      <path d="M36 182c1.2-0.5 46 0.4 75 0.1s40-0.2 62 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 196c0.8 0.3 36-0.4 58 0.3s32 0.2 50-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 210c1-0.2 52 0.5 78-0.1s35 0.3 60 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 224c0.5 0.3 40-0.4 65 0.2s38 0.2 52-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 246c0.5-0.3 55 0.8 85-0.2s38 0.5 60 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.45"/>
+      <path d="M36 264c1.2-0.5 42 0.4 68 0.1s36-0.2 55 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 278c0.8 0.3 34-0.4 54 0.3s30 0.2 48-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <path d="M36 292c1-0.2 48 0.5 72-0.1s32 0.3 50 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.18"/>
+      <line x1="310" y1="43" x2="310.5" y2="308" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.2"/>
+      <rect x="311" y="43" width="153" height="265" fill="currentColor" opacity="0.025"/>
+      <path d="M300 170c-6-1-10 0-10 0" stroke="#FE5537" strokeWidth="1.5" strokeLinecap="round" opacity="0.45"/>
+      <path d="M295 166l-5 4.5 5 4.5" stroke="#FE5537" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.45"/>
+      <path d="M332 60l3-7 3 7M329 63.5l7-3-7-3M338 63.5l-7-3 7-3" stroke="#FE5537" strokeWidth="1.4" strokeLinecap="round"/>
+      <path d="M346 62c1-0.3 14 0.5 24 0s16-0.3 26 0.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.5"/>
+      <rect x="328" y="98" width="120" height="46" rx="12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.25"/>
+      <text x="340" y="114" fontFamily="Georgia, serif" fontSize="9" fill="currentColor" opacity="0.6">Я прочитал договор —</text>
+      <text x="340" y="128" fontFamily="Georgia, serif" fontSize="9" fill="currentColor" opacity="0.6">12 страниц, 47 пунктов.</text>
+      <rect x="328" y="152" width="120" height="38" rx="12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.25"/>
+      <text x="340" y="168" fontFamily="Georgia, serif" fontSize="9" fill="currentColor" opacity="0.55">Вижу 3 возможных</text>
+      <text x="340" y="180" fontFamily="Georgia, serif" fontSize="9" fill="currentColor" opacity="0.55">проблемы. Показать?</text>
+      <rect x="328" y="198" width="118" height="24" rx="9" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.22"/>
+      <text x="340" y="214" fontFamily="Inter, sans-serif" fontSize="8" fill="currentColor" opacity="0.35">Проверить реквизиты</text>
+      <rect x="328" y="228" width="118" height="24" rx="9" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.22"/>
+      <text x="340" y="244" fontFamily="Inter, sans-serif" fontSize="8" fill="currentColor" opacity="0.35">Найти риски</text>
+      <rect x="328" y="270" width="118" height="26" rx="11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.25"/>
+      <path d="M342 284c0.5-0.2 14 0.3 28-0.1" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.18"/>
+      <circle cx="434" cy="283" r="9" stroke="#FE5537" strokeWidth="1.2" fill="#FE5537" fillOpacity="0.1"/>
+      <path d="M432 286l2.5-5.5 2.5 5.5" stroke="#FE5537" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
+function Svg2() {
+  return (
+    <svg viewBox="0 0 480 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="16" y="12" width="448" height="296" rx="10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+      <line x1="16" y1="42" x2="464" y2="42.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.3"/>
+      <circle cx="36" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <circle cx="52" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <circle cx="68" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <path d="M170 27c1-0.5 22 0.5 38 0s30-0.5 42 0.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.25"/>
+      <path d="M36 62c0.5-0.3 70 0.8 110-0.2s50 0.5 75 0" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" opacity="0.5"/>
+      <path d="M36 78c1-0.4 30 0.5 50 0s25-0.3 40 0.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.2"/>
+      <path d="M36 100c1.2-0.5 50 0.6 85 0.2s45-0.3 70 0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 114c0.8 0.3 42-0.4 68 0.3s35 0.2 62-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <rect x="34" y="124" width="168" height="18" rx="4" fill="#FE5537" opacity="0.14"/>
+      <path d="M36 134c1-0.2 55 0.5 80-0.1s32 0.3 58 0.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.3"/>
+      <line x1="34" y1="124" x2="34" y2="142" stroke="#FE5537" strokeWidth="2.5" strokeLinecap="round"/>
+      <text x="40" y="137" fontFamily="Consolas, monospace" fontSize="9" fill="#FE5537" opacity="0.7">ИНН: 7707083893</text>
+      <path d="M204 134c12 0 28-4 45-4s30 2 55 6" stroke="#FE5537" strokeWidth="1" strokeLinecap="round" strokeDasharray="5 3.5" opacity="0.4"/>
+      <path d="M36 156c0.5 0.3 38-0.4 62 0.2s40 0.2 55-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 170c0.5-0.3 60 0.8 95-0.2s42 0.5 65 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.35"/>
+      <path d="M36 186c1.2-0.5 46 0.4 75 0.1s40-0.2 62 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 200c0.8 0.3 36-0.4 58 0.3s32 0.2 50-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 214c1-0.2 52 0.5 78-0.1s35 0.3 60 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 234c0.5-0.3 55 0.8 85-0.2s38 0.5 60 0" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.35"/>
+      <path d="M36 250c1.2-0.5 42 0.4 68 0.1s36-0.2 55 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 264c0.8 0.3 34-0.4 54 0.3s30 0.2 48-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 278c1-0.2 48 0.5 72-0.1s32 0.3 50 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 292c0.5 0.3 40-0.4 65 0.2s38 0.2 52-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <line x1="310" y1="43" x2="310.5" y2="308" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.2"/>
+      <rect x="311" y="43" width="153" height="265" fill="currentColor" opacity="0.025"/>
+      <path d="M332 60l3-7 3 7M329 63.5l7-3-7-3M338 63.5l-7-3 7-3" stroke="#FE5537" strokeWidth="1.4" strokeLinecap="round"/>
+      <path d="M346 62c1-0.3 14 0.5 24 0s16-0.3 26 0.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.5"/>
+      <path d="M332 84l2-5 2 5M329.5 86.5l5-2-5-2M336.5 86.5l-5-2 5-2" stroke="#FE5537" strokeWidth="1" strokeLinecap="round" opacity="0.5"/>
+      <text x="342" y="87" fontFamily="Georgia, serif" fontSize="8.5" fill="currentColor" opacity="0.5">Результат проверки:</text>
+      <line x1="325" y1="98" x2="452" y2="98" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" opacity="0.15"/>
+      <text x="330" y="116" fontFamily="Inter, sans-serif" fontSize="8.5" fill="#FE5537" opacity="0.7">ИНН</text>
+      <text x="365" y="116" fontFamily="Consolas, monospace" fontSize="8" fill="#FE5537" opacity="0.6">7707083893</text>
+      <circle cx="445" cy="112" r="7" stroke="#FE5537" strokeWidth="1.4"/>
+      <path d="M441 108l8 8M449 108l-8 8" stroke="#FE5537" strokeWidth="1.4" strokeLinecap="round"/>
+      <line x1="325" y1="124" x2="452" y2="124" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" opacity="0.1"/>
+      <text x="330" y="140" fontFamily="Inter, sans-serif" fontSize="8.5" fill="currentColor" opacity="0.45">ОГРН</text>
+      <text x="365" y="140" fontFamily="Consolas, monospace" fontSize="7.5" fill="currentColor" opacity="0.5">1027700132195</text>
+      <circle cx="445" cy="136" r="7" stroke="#22C55E" strokeWidth="1.4"/>
+      <path d="M441.5 136l2.5 3 5-5.5" stroke="#22C55E" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+      <line x1="325" y1="148" x2="452" y2="148" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" opacity="0.1"/>
+      <text x="330" y="164" fontFamily="Inter, sans-serif" fontSize="8.5" fill="currentColor" opacity="0.45">КПП</text>
+      <text x="365" y="164" fontFamily="Consolas, monospace" fontSize="8" fill="currentColor" opacity="0.5">770701001</text>
+      <circle cx="445" cy="160" r="7" stroke="#22C55E" strokeWidth="1.4"/>
+      <path d="M441.5 160l2.5 3 5-5.5" stroke="#22C55E" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+      <line x1="325" y1="172" x2="452" y2="172" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" opacity="0.1"/>
+      <text x="330" y="188" fontFamily="Inter, sans-serif" fontSize="8.5" fill="currentColor" opacity="0.45">Адрес</text>
+      <text x="365" y="188" fontFamily="Consolas, monospace" fontSize="7" fill="currentColor" opacity="0.5">г. Москва...</text>
+      <circle cx="445" cy="184" r="7" stroke="#22C55E" strokeWidth="1.4"/>
+      <path d="M441.5 184l2.5 3 5-5.5" stroke="#22C55E" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+      <rect x="325" y="200" width="127" height="36" rx="8" fill="#FE5537" opacity="0.07" stroke="#FE5537" strokeWidth="0.8"/>
+      <text x="334" y="215" fontFamily="Inter, sans-serif" fontSize="7.5" fill="#FE5537" opacity="0.7">ИНН не совпадает</text>
+      <text x="334" y="228" fontFamily="Inter, sans-serif" fontSize="7" fill="currentColor" opacity="0.35">В ЕГРЮЛ: 7707083894</text>
+      <rect x="328" y="270" width="118" height="26" rx="11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.25"/>
+      <path d="M342 284c0.5-0.2 14 0.3 28-0.1" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.18"/>
+      <circle cx="434" cy="283" r="9" stroke="#FE5537" strokeWidth="1.2" fill="#FE5537" fillOpacity="0.1"/>
+      <path d="M432 286l2.5-5.5 2.5 5.5" stroke="#FE5537" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
+function Svg3() {
+  return (
+    <svg viewBox="0 0 480 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="16" y="12" width="448" height="296" rx="10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+      <line x1="16" y1="42" x2="464" y2="42.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.3"/>
+      <circle cx="36" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <circle cx="52" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <circle cx="68" cy="27" r="5" stroke="currentColor" strokeWidth="1.2" opacity="0.3"/>
+      <path d="M170 27c1-0.5 22 0.5 38 0s30-0.5 42 0.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.25"/>
+      <path d="M36 62c0.5-0.3 70 0.8 110-0.2s50 0.5 75 0" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" opacity="0.45"/>
+      <path d="M36 78c1-0.4 30 0.5 50 0s25-0.3 40 0.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.2"/>
+      <path d="M36 96c1.2-0.5 50 0.6 85 0.2s45-0.3 70 0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <rect x="34" y="108" width="182" height="18" rx="4" fill="#FE5537" opacity="0.14"/>
+      <path d="M36 118c0.8 0.3 48-0.4 76 0.3s42 0.2 68-0.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.3"/>
+      <line x1="34" y1="108" x2="34" y2="126" stroke="#FE5537" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="M36 140c1-0.2 55 0.5 80-0.1s32 0.3 58 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 154c0.5 0.3 38-0.4 62 0.2s40 0.2 55-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 172c0.5-0.3 60 0.8 95-0.2s42 0.5 65 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.4"/>
+      <rect x="34" y="184" width="160" height="18" rx="4" fill="#FFE066" opacity="0.2"/>
+      <path d="M36 194c1.2-0.5 46 0.4 72 0.1s38-0.2 58 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.3"/>
+      <line x1="34" y1="184" x2="34" y2="202" stroke="#FFE066" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="M36 216c0.8 0.3 36-0.4 58 0.3s32 0.2 50-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 230c1-0.2 52 0.5 78-0.1s35 0.3 60 0.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <rect x="34" y="242" width="175" height="18" rx="4" fill="#FE5537" opacity="0.12"/>
+      <path d="M36 252c0.5 0.3 40-0.4 65 0.2s42 0.2 62-0.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.28"/>
+      <line x1="34" y1="242" x2="34" y2="260" stroke="#FE5537" strokeWidth="2.5" strokeLinecap="round"/>
+      <path d="M36 274c0.5-0.3 55 0.8 85-0.2s38 0.5 60 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M36 288c1.2-0.5 42 0.4 68 0.1s36-0.2 55 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.15"/>
+      <path d="M218 118c14 0 30-5 45-6s28 2 48 4" stroke="#FE5537" strokeWidth="1" strokeLinecap="round" strokeDasharray="5 3.5" opacity="0.35"/>
+      <path d="M196 194c18 0 34 8 50 10s30 0 52-2" stroke="#FFE066" strokeWidth="1" strokeLinecap="round" strokeDasharray="5 3.5" opacity="0.35"/>
+      <path d="M211 252c16 0 28 12 44 14s28 0 48-4" stroke="#FE5537" strokeWidth="1" strokeLinecap="round" strokeDasharray="5 3.5" opacity="0.3"/>
+      <line x1="310" y1="43" x2="310.5" y2="308" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.2"/>
+      <rect x="311" y="43" width="153" height="265" fill="currentColor" opacity="0.025"/>
+      <path d="M332 60l3-7 3 7M329 63.5l7-3-7-3M338 63.5l-7-3 7-3" stroke="#FE5537" strokeWidth="1.4" strokeLinecap="round"/>
+      <path d="M346 62c1-0.3 14 0.5 24 0s16-0.3 26 0.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.5"/>
+      <path d="M332 84l2-5 2 5M329.5 86.5l5-2-5-2M336.5 86.5l-5-2 5-2" stroke="#FE5537" strokeWidth="1" strokeLinecap="round" opacity="0.5"/>
+      <text x="342" y="87" fontFamily="Georgia, serif" fontSize="8.5" fill="currentColor" opacity="0.5">Найдено 3 риска:</text>
+      <rect x="325" y="100" width="130" height="42" rx="8" fill="#FE5537" opacity="0.06"/>
+      <rect x="330" y="106" width="48" height="14" rx="6" fill="#FE5537" opacity="0.15"/>
+      <text x="338" y="116" fontFamily="Inter, sans-serif" fontSize="7" fill="#FE5537" fontWeight="600" opacity="0.85">Высокий</text>
+      <text x="330" y="134" fontFamily="Inter, sans-serif" fontSize="7.5" fill="currentColor" opacity="0.5">Штрафы без</text>
+      <path d="M330 132c0.5-0.2 24 0.2 50 0" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.3"/>
+      <rect x="325" y="150" width="130" height="42" rx="8" fill="#FFE066" opacity="0.08"/>
+      <rect x="330" y="156" width="48" height="14" rx="6" fill="#FFE066" opacity="0.2"/>
+      <text x="338" y="166" fontFamily="Inter, sans-serif" fontSize="7" fill="#B8860B" fontWeight="600" opacity="0.9">Средний</text>
+      <path d="M330 182c0.5-0.2 28 0.2 55 0" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.3"/>
+      <rect x="325" y="200" width="130" height="42" rx="8" fill="#FE5537" opacity="0.06"/>
+      <rect x="330" y="206" width="48" height="14" rx="6" fill="#FE5537" opacity="0.15"/>
+      <text x="338" y="216" fontFamily="Inter, sans-serif" fontSize="7" fill="#FE5537" fontWeight="600" opacity="0.85">Высокий</text>
+      <path d="M330 232c0.5-0.2 26 0.2 52 0" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.3"/>
+      <rect x="325" y="250" width="130" height="22" rx="7" fill="currentColor" opacity="0.04" stroke="currentColor" strokeWidth="0.8"/>
+      <text x="340" y="264" fontFamily="Inter, sans-serif" fontSize="7.5" fill="currentColor" opacity="0.4">2 высоких, 1 средний</text>
+      <rect x="328" y="280" width="118" height="24" rx="11" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.25"/>
+      <path d="M342 293c0.5-0.2 14 0.3 28-0.1" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.18"/>
+      <circle cx="434" cy="292" r="8" stroke="#FE5537" strokeWidth="1.2" fill="#FE5537" fillOpacity="0.1"/>
+      <path d="M432 295l2.5-5 2.5 5" stroke="#FE5537" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
+const svgComponents = [Svg1, Svg2, Svg3]
+
 export function InstallPage() {
   return (
     <div className="page">
       <div className="install-page">
-        <h1 className="install-page__heading">Установите Clause в Word</h1>
-        <p className="install-page__subtitle">
-          Анализируйте документы прямо внутри Word — без копирования текста
-        </p>
+        <h1 className="install-page__heading">Как это работает</h1>
 
-        <div className="install-page__steps-grid">
-          {/* Step 1: Word + document */}
-          <div className="install-page__step-card">
-            <div className="install-page__step-illustration">
-              <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Word icon */}
-                <rect x="70" y="30" width="90" height="110" rx="8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                {/* Word "W" */}
-                <text x="96" y="95" fontFamily="Georgia, serif" fontSize="42" fontWeight="bold" fill="#2B579A" opacity="0.8">W</text>
-                {/* Document behind */}
-                <rect x="140" y="50" width="90" height="120" rx="6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.35"/>
-                {/* Document lines */}
-                <path d="M155 72c0.5-0.2 20 0.3 38 0s18-0.2 26 0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.2"/>
-                <path d="M155 86c1-0.3 16 0.4 30 0.1s14-0.2 22 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.2"/>
-                <path d="M155 100c0.5 0.2 18-0.3 32 0.2s16 0.1 20-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.2"/>
-                <path d="M155 114c1-0.2 14 0.3 26 0s12-0.2 18 0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.2"/>
-                <path d="M155 128c0.5-0.3 20 0.5 34 0.1s14 0.2 22-0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.2"/>
-                <path d="M155 142c1 0.2 12-0.4 24 0.2s10 0.1 16 0" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.2"/>
-                {/* Coral highlight on one line */}
-                <rect x="153" y="95" width="60" height="12" rx="3" fill="#FE5537" opacity="0.12"/>
-                <line x1="153" y1="95" x2="153" y2="107" stroke="#FE5537" strokeWidth="2" strokeLinecap="round"/>
-                {/* Yellow accent sparkle */}
-                <circle cx="248" cy="42" r="4" fill="#FFE066" opacity="0.5"/>
-                <circle cx="60" cy="145" r="3" fill="#FFE066" opacity="0.4"/>
-              </svg>
-            </div>
-            <p className="install-page__step-caption">Откройте Word с любым договором</p>
-          </div>
-
-          {/* Step 2: Ribbon with "Надстройки" */}
-          <div className="install-page__step-card">
-            <div className="install-page__step-illustration">
-              <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Window frame */}
-                <rect x="30" y="24" width="240" height="152" rx="8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                {/* Title bar */}
-                <line x1="30" y1="48" x2="270" y2="48.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.3"/>
-                {/* Dots */}
-                <circle cx="46" cy="36" r="4" stroke="currentColor" strokeWidth="1.1" opacity="0.3"/>
-                <circle cx="58" cy="36" r="4" stroke="currentColor" strokeWidth="1.1" opacity="0.3"/>
-                <circle cx="70" cy="36" r="4" stroke="currentColor" strokeWidth="1.1" opacity="0.3"/>
-                {/* Tab bar */}
-                <rect x="30" y="48" width="240" height="22" fill="currentColor" opacity="0.03"/>
-                {/* Tabs */}
-                <text x="42" y="63" fontFamily="Inter, sans-serif" fontSize="8" fill="currentColor" opacity="0.3">Файл</text>
-                <text x="72" y="63" fontFamily="Inter, sans-serif" fontSize="8" fill="currentColor" opacity="0.3">Главная</text>
-                {/* "Вставка" tab - highlighted */}
-                <rect x="112" y="49" width="52" height="20" rx="3" fill="#FE5537" opacity="0.12"/>
-                <text x="118" y="63" fontFamily="Inter, sans-serif" fontSize="8" fill="#FE5537" fontWeight="600" opacity="0.85">Вставка</text>
-                <text x="174" y="63" fontFamily="Inter, sans-serif" fontSize="8" fill="currentColor" opacity="0.3">Рисование</text>
-                {/* Ribbon area */}
-                <rect x="30" y="70" width="240" height="32" fill="currentColor" opacity="0.02"/>
-                <line x1="30" y1="102" x2="270" y2="102" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" opacity="0.15"/>
-                {/* "Надстройки" button in ribbon */}
-                <rect x="178" y="76" width="68" height="20" rx="5" stroke="#FE5537" strokeWidth="1.5" strokeLinecap="round" fill="#FE5537" fillOpacity="0.06"/>
-                <text x="188" y="90" fontFamily="Inter, sans-serif" fontSize="8" fill="#FE5537" opacity="0.8">Надстройки</text>
-                {/* Arrow pointing to button */}
-                <path d="M172 86c-8 0-14-2-20-4" stroke="#FE5537" strokeWidth="1.5" strokeLinecap="round" opacity="0.6"/>
-                <path d="M154 78l-4 4.5 6 1" stroke="#FE5537" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.6"/>
-                {/* Document body lines */}
-                <path d="M48 116c1-0.3 40 0.5 70 0s30-0.2 50 0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.12"/>
-                <path d="M48 130c0.5 0.2 35-0.3 58 0.2s28 0.1 44-0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.12"/>
-                <path d="M48 144c1-0.2 42 0.4 66 0s26-0.3 40 0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.12"/>
-                <path d="M48 158c0.5 0.3 30-0.4 50 0.2s24 0.2 36-0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.12"/>
-                {/* Yellow accent */}
-                <circle cx="280" cy="180" r="5" fill="#FFE066" opacity="0.4"/>
-              </svg>
-            </div>
-            <p className="install-page__step-caption">Перейдите во Вставка → Надстройки</p>
-          </div>
-
-          {/* Step 3: Clause panel in Word */}
-          <div className="install-page__step-card">
-            <div className="install-page__step-illustration">
-              <svg viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Window frame */}
-                <rect x="20" y="16" width="260" height="168" rx="8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                {/* Title bar */}
-                <line x1="20" y1="40" x2="280" y2="40.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.3"/>
-                <circle cx="36" cy="28" r="4" stroke="currentColor" strokeWidth="1.1" opacity="0.3"/>
-                <circle cx="48" cy="28" r="4" stroke="currentColor" strokeWidth="1.1" opacity="0.3"/>
-                <circle cx="60" cy="28" r="4" stroke="currentColor" strokeWidth="1.1" opacity="0.3"/>
-                {/* Document area (left 60%) */}
-                <path d="M36 56c0.5-0.3 40 0.5 65 0s30-0.3 45 0.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" opacity="0.35"/>
-                <path d="M36 70c1-0.2 30 0.4 50 0.1s22-0.2 36 0" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.15"/>
-                <path d="M36 82c0.5 0.2 28-0.3 46 0.2s20 0.1 34-0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.15"/>
-                {/* Coral highlight */}
-                <rect x="34" y="90" width="100" height="14" rx="3" fill="#FE5537" opacity="0.12"/>
-                <line x1="34" y1="90" x2="34" y2="104" stroke="#FE5537" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M36 98c0.8 0.3 26-0.4 42 0.3s22 0.1 38-0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.25"/>
-                {/* More lines */}
-                <path d="M36 116c1-0.2 32 0.4 52 0.1s24-0.2 38 0" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.15"/>
-                {/* Yellow highlight */}
-                <rect x="34" y="124" width="90" height="14" rx="3" fill="#FFE066" opacity="0.18"/>
-                <line x1="34" y1="124" x2="34" y2="138" stroke="#FFE066" strokeWidth="2" strokeLinecap="round"/>
-                <path d="M36 132c0.5-0.3 24 0.4 40 0s18-0.2 30 0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.25"/>
-                <path d="M36 148c0.5 0.3 30-0.4 48 0.2s22 0.1 36-0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.15"/>
-                <path d="M36 160c1-0.2 26 0.4 44 0s20-0.3 32 0.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.15"/>
-                {/* Divider */}
-                <line x1="185" y1="41" x2="185.5" y2="184" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.18"/>
-                {/* Clause panel (right) */}
-                <rect x="186" y="41" width="94" height="143" fill="currentColor" opacity="0.02"/>
-                {/* Panel header spark */}
-                <path d="M202 54l2-5 2 5M199 57l5-2-5-2M207 57l-5-2 5-2" stroke="#FE5537" strokeWidth="1.2" strokeLinecap="round"/>
-                <path d="M214 55c0.5-0.2 10 0.3 18 0s10-0.2 16 0.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.45"/>
-                {/* Chat bubble */}
-                <rect x="196" y="68" width="76" height="30" rx="8" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" opacity="0.2"/>
-                <text x="204" y="80" fontFamily="Georgia, serif" fontSize="7" fill="currentColor" opacity="0.5">Нашёл 2 риска</text>
-                <text x="204" y="91" fontFamily="Georgia, serif" fontSize="7" fill="currentColor" opacity="0.5">в этом договоре.</text>
-                {/* Risk card */}
-                <rect x="196" y="106" width="76" height="24" rx="6" fill="#FE5537" fillOpacity="0.06" stroke="#FE5537" strokeWidth="0.8" opacity="0.15"/>
-                <rect x="200" y="110" width="32" height="10" rx="4" fill="#FE5537" opacity="0.13"/>
-                <text x="205" y="118" fontFamily="Inter, sans-serif" fontSize="6" fill="#FE5537" opacity="0.8">Высокий</text>
-                {/* Risk card 2 */}
-                <rect x="196" y="136" width="76" height="24" rx="6" fill="#FFE066" fillOpacity="0.08" stroke="#FFE066" strokeWidth="0.8" opacity="0.15"/>
-                <rect x="200" y="140" width="32" height="10" rx="4" fill="#FFE066" opacity="0.18"/>
-                <text x="205" y="148" fontFamily="Inter, sans-serif" fontSize="6" fill="#B8860B" opacity="0.8">Средний</text>
-                {/* Input */}
-                <rect x="196" y="166" width="76" height="16" rx="7" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.2"/>
-                {/* Dashed connectors */}
-                <path d="M136 98c10 0 20-8 30-10s12 2 26 4" stroke="#FE5537" strokeWidth="0.8" strokeLinecap="round" strokeDasharray="4 3" opacity="0.3"/>
-                <path d="M126 132c12 0 22 10 32 12s14 0 24-2" stroke="#FFE066" strokeWidth="0.8" strokeLinecap="round" strokeDasharray="4 3" opacity="0.3"/>
-              </svg>
-            </div>
-            <p className="install-page__step-caption">Запустите Clause и начните работу</p>
-          </div>
+        <div className="install-page__scenes">
+          {scenes.map((scene, i) => {
+            const SvgComponent = svgComponents[i] as React.ComponentType
+            const isEven = i % 2 === 1
+            return (
+              <div key={i} className={`install-page__scene ${isEven ? 'install-page__scene--even' : ''}`}>
+                <div className={`install-page__scene-text ${isEven ? 'install-page__scene-text--last' : ''}`}>
+                  <h3 className="install-page__scene-title">{scene.title}</h3>
+                  <p className="install-page__scene-body">{scene.body}</p>
+                </div>
+                <div className={`install-page__scene-illustration ${isEven ? 'install-page__scene-illustration--first' : ''}`}>
+                  <SvgComponent />
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         <a
@@ -156,5 +233,5 @@ export function InstallPage() {
         </div>
       </div>
     </div>
-  );
+  )
 }
