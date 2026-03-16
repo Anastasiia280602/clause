@@ -16,10 +16,11 @@ function formatDate(dateStr: string): string {
   const now = new Date();
   const diff = now.getTime() - date.getTime();
   const days = Math.floor(diff / 86400000);
-  if (days === 0) return "сегодня";
-  if (days === 1) return "вчера";
-  if (days < 7) return `${days}д назад`;
-  return date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  const time = date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  if (days === 0) return `сегодня, ${time}`;
+  if (days === 1) return `вчера, ${time}`;
+  if (days < 7) return `${days}д назад, ${time}`;
+  return date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + `, ${time}`;
 }
 
 export function ChatTabs({
@@ -83,7 +84,7 @@ export function ChatTabs({
             className={`chat-tabs__tab ${session.id === activeSessionId ? "chat-tabs__tab--active" : ""}`}
             onClick={() => onSelect(session.id)}
           >
-            <span className="chat-tabs__tab-title">{getTabTitle(session)}</span>
+            <span className="chat-tabs__tab-title">✦ {getTabTitle(session)}</span>
             <span
               className="chat-tabs__tab-close"
               onClick={(e) => handleCloseTab(e, session.id)}
