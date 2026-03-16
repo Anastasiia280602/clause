@@ -203,11 +203,19 @@ export async function chatRoutes(app: FastifyInstance) {
         `data: ${JSON.stringify({ done: true, toolsUsed: ["answer_question"] })}\n\n`,
       );
 
+      // Clean suggest_next_questions text from response before saving
+      // (model sometimes prints tool calls as text instead of using tool_calls)
+      const cleanResponse = fullResponse
+        .replace(/```(?:tool_call|json)?\s*suggest_next_questions[\s\S]*?```/g, "")
+        .replace(/suggest_next_questions\(\{[\s\S]*?\}\)/g, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
       // Save assistant message to DB
       await getDb().insert(messages).values({
         sessionId,
         role: "assistant",
-        content: fullResponse,
+        content: cleanResponse || fullResponse,
         toolsUsed: ["answer_question"],
       });
 

@@ -93,6 +93,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
   const [error, setError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const silentAbortRef = useRef(false); // true = don't show "Генерация остановлена"
   const fullTextRef = useRef("");
   const visibleWordCountRef = useRef(0);
   const tickerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -284,11 +285,16 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
       );
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
-        await waitForTickerDone(aiMsg.id);
-        setMessages((prev) => [
-          ...prev,
-          { id: crypto.randomUUID(), role: "system", content: "Генерация остановлена" },
-        ]);
+        if (silentAbortRef.current) {
+          silentAbortRef.current = false;
+          stopTicker();
+        } else {
+          await waitForTickerDone(aiMsg.id);
+          setMessages((prev) => [
+            ...prev,
+            { id: crypto.randomUUID(), role: "system", content: "Генерация остановлена" },
+          ]);
+        }
       } else {
         stopTicker();
         const errorContent = "Извините, произошла ошибка на моей стороне. Пожалуйста, попробуйте отправить сообщение ещё раз.";
@@ -312,6 +318,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
 
   const switchSession = useCallback((sessionId: string) => {
     if (sessionId === activeSessionId) return;
+    silentAbortRef.current = true;
     abortRef.current?.abort();
     stopTicker();
     setIsStreaming(false);
@@ -322,6 +329,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
   }, [activeSessionId]);
 
   const newChat = useCallback(() => {
+    silentAbortRef.current = true;
     abortRef.current?.abort();
     stopTicker();
     setIsStreaming(false);
