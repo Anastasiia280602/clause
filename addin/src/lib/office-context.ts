@@ -1,4 +1,14 @@
-// Detect add-in context by URL path (Office.onReady is async and too late for initial routing)
+// Detect add-in context and persist in sessionStorage
+// (path changes during login redirect, so we can't just check current path)
+let _isOfficeHost: boolean | null = null;
+
 export function getIsOfficeHost(): boolean {
-  return window.location.pathname.startsWith('/addin');
+  if (_isOfficeHost === null) {
+    _isOfficeHost = window.location.pathname.startsWith('/addin')
+      || sessionStorage.getItem('clause-office-host') === '1';
+  }
+  if (_isOfficeHost) {
+    sessionStorage.setItem('clause-office-host', '1');
+  }
+  return _isOfficeHost;
 }
