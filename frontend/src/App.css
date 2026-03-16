@@ -428,6 +428,14 @@
   margin: 0 0 var(--space-4);
 }
 
+.highlight-marker {
+  background-image: url('/highlight.svg');
+  background-repeat: no-repeat;
+  background-size: 100% 90%;
+  background-position: center 60%;
+  padding: 0 0.15em;
+}
+
 .chat-page__title {
   font-family: var(--font-display);
   font-size: var(--text-xl);
