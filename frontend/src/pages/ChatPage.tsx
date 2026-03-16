@@ -93,13 +93,11 @@ export function ChatPage({ userName }: ChatPageProps) {
       {isEmpty ? (
         <div className="chat-page__empty">
           <p className="chat-page__cta">Задайте любой вопрос по российскому праву</p>
-          <div className="chat-page__welcome">
+          <div className="chat-page__welcome highlight-marker">
             <h1 className="chat-page__title">
-              <span className="highlight-marker">{firstName ? `Приветствую, ${firstName}!` : "Приветствую!"}</span>
+              {firstName ? `Приветствую, ${firstName}!` : "Приветствую!"}
             </h1>
-            <p className="chat-page__title-sub">
-              <span className="highlight-marker">Чем могу помочь?</span>
-            </p>
+            <p className="chat-page__title-sub">Чем могу помочь?</p>
           </div>
           <p className="chat-page__examples-label">Примеры вопросов:</p>
           <div className="chat-page__suggestion-grid">
