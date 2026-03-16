@@ -29,11 +29,7 @@ if [ -f .env.prod ]; then
   scp .env.prod "$SERVER:$REMOTE_DIR/.env.prod"
 fi
 
-# 3. Reset DB (Better Auth migration — new schema, old tables must go)
-echo "→ Resetting database schema..."
-ssh "$SERVER" "cd $REMOTE_DIR && docker compose -f infra/docker-compose.prod.yml up -d postgres && sleep 3 && docker compose -f infra/docker-compose.prod.yml exec postgres psql -U clause -d clause -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' && docker compose -f infra/docker-compose.prod.yml exec postgres psql -U clause -d clause -c 'DROP SCHEMA IF EXISTS drizzle CASCADE;'" || echo "DB reset skipped (may already be clean)"
-
-# 4. Build and start on server
+# 3. Build and start on server (migrations run automatically in Dockerfile CMD)
 echo "→ Building and starting..."
 ssh "$SERVER" "cd $REMOTE_DIR && docker compose -f infra/docker-compose.prod.yml up -d --build"
 
