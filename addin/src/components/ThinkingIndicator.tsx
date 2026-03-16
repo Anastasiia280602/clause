@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 
 const PHASES = [
-  "Изучаю документ",
-  "Анализирую условия",
-  "Проверяю формулировки",
-  "Готовлю ответ",
+  "Думаю...",
+  "Анализирую...",
+  "Формулирую ответ...",
 ];
 
 const TOOL_LABELS: Record<string, string> = {

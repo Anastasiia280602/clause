@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useChat } from "../hooks/useChat";
 import { useDocumentHash } from "../hooks/useDocumentHash";
 import { MessageList } from "../components/MessageList";
 import { Composer } from "../components/Composer";
 import { SuggestedPrompts } from "../components/SuggestedPrompts";
 import { Toast } from "../components/Toast";
+import { ChatTabs } from "../components/ChatTabs";
+import type { ChatTab } from "../components/ChatTabs";
 
 const DOC_SUGGESTIONS = [
   "Проверь реквизиты",
@@ -17,6 +19,12 @@ const GENERAL_SUGGESTIONS = [
   "Сроки исковой давности",
 ];
 
+let nextTabId = 1;
+function createTab(): ChatTab {
+  const id = `tab-${nextTabId++}`;
+  return { id, title: "Новый чат", hasMessages: false };
+}
+
 export function ChatPage() {
   const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
   const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration, resetChat } = useChat({
@@ -27,19 +35,70 @@ export function ChatPage() {
 
   const [input, setInput] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [tabs, setTabs] = useState<ChatTab[]>(() => [createTab()]);
+  const [activeTabId, setActiveTabId] = useState(() => tabs[0]!.id);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(async () => {
     const text = input.trim();
     if (!text) return;
     setInput("");
+    // Update tab title from first message
+    setTabs((prev) =>
+      prev.map((t) =>
+        t.id === activeTabId && !t.hasMessages
+          ? { ...t, title: text.slice(0, 25), hasMessages: true }
+          : t.id === activeTabId
+            ? { ...t, hasMessages: true }
+            : t,
+      ),
+    );
     await refreshDocument();
     sendMessage(text);
-  };
+  }, [input, activeTabId, refreshDocument, sendMessage]);
 
-  const handleSuggestion = async (text: string) => {
+  const handleSuggestion = useCallback(async (text: string) => {
+    setTabs((prev) =>
+      prev.map((t) =>
+        t.id === activeTabId && !t.hasMessages
+          ? { ...t, title: text.slice(0, 25), hasMessages: true }
+          : t.id === activeTabId
+            ? { ...t, hasMessages: true }
+            : t,
+      ),
+    );
     await refreshDocument();
     sendMessage(text);
-  };
+  }, [activeTabId, refreshDocument, sendMessage]);
+
+  const handleSelectTab = useCallback((id: string) => {
+    if (id === activeTabId) return;
+    setActiveTabId(id);
+    resetChat();
+  }, [activeTabId, resetChat]);
+
+  const handleNewTab = useCallback(() => {
+    const tab = createTab();
+    setTabs((prev) => [...prev, tab]);
+    setActiveTabId(tab.id);
+    resetChat();
+  }, [resetChat]);
+
+  const handleCloseTab = useCallback((id: string) => {
+    setTabs((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      if (next.length === 0) {
+        const tab = createTab();
+        next.push(tab);
+      }
+      if (id === activeTabId) {
+        const closedIdx = prev.findIndex((t) => t.id === id);
+        const newActive = next[Math.min(closedIdx, next.length - 1)]!;
+        setActiveTabId(newActive.id);
+        resetChat();
+      }
+      return next;
+    });
+  }, [activeTabId, resetChat]);
 
   const isEmpty = messages.length === 0 && !isStreaming;
   const hasDocument = isOfficeReady && !!documentText;
@@ -47,6 +106,13 @@ export function ChatPage() {
 
   return (
     <div className="chat-page">
+      <ChatTabs
+        tabs={tabs}
+        activeTabId={activeTabId}
+        onSelect={handleSelectTab}
+        onClose={handleCloseTab}
+        onNew={handleNewTab}
+      />
       {isEmpty ? (
         <div className="chat-page__empty">
           <div className="chat-page__welcome">
@@ -72,12 +138,6 @@ export function ChatPage() {
           </div>
         </div>
       ) : (
-        <>
-        {messages.length > 0 && (
-          <button type="button" className="chat-page__new-chat" onClick={resetChat}>
-            + Новый чат
-          </button>
-        )}
         <MessageList
           messages={messages}
           isStreaming={isStreaming}
@@ -85,7 +145,6 @@ export function ChatPage() {
           toolStatus={toolStatus}
           onToast={setToast}
         />
-        </>
       )}
       {error && (
         <div className="error-banner">
