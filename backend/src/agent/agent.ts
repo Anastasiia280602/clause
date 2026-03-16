@@ -52,6 +52,8 @@ export async function* handleMessage(
     model: process.env["OPENAI_MODEL"] ?? "gpt-5.4",
     messages,
     tools: TOOLS,
+    tool_choice: "auto",
+    parallel_tool_calls: false,
     stream: true,
     temperature: 0.3,
   });
@@ -146,6 +148,8 @@ export async function* handleMessage(
     model: process.env["OPENAI_MODEL"] ?? "gpt-5.4",
     messages: [...messages, assistantMsg, ...toolResultMessages],
     tools: TOOLS,
+    tool_choice: "auto",
+    parallel_tool_calls: false,
     stream: true,
     temperature: 0.3,
   });

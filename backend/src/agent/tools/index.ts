@@ -6,7 +6,7 @@ export const TOOLS: ChatCompletionTool[] = [
     function: {
       name: "check_requisites",
       description:
-        "Валидировать реквизиты сторон договора: проверить контрольные суммы (ИНН, ОГРН, р/с, к/с) и сверить данные с ЕГРЮЛ через DaData. Ты сам извлекаешь реквизиты из документа и передаёшь их сюда.",
+        "Validate contract party details: checksums for INN, OGRN, bank accounts, and verify against EGRUL via DaData. Call when user asks to check requisites, verify a contract, or when you see party details in the document. Extract all available fields from the document text and pass them.",
       parameters: {
         type: "object",
         properties: {
@@ -39,7 +39,7 @@ export const TOOLS: ChatCompletionTool[] = [
     function: {
       name: "suggest_next_questions",
       description:
-        "Suggest 2-3 follow-up questions for the user after answering.",
+        "Always call after every response. Suggest 2-3 specific follow-up questions in Russian relevant to the conversation. Never write these questions in the response text.",
       parameters: {
         type: "object",
         properties: {
