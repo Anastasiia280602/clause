@@ -1336,6 +1336,10 @@
 
 .auth-screen__back-link {
   align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--text-muted);

@@ -4,10 +4,9 @@ import mammoth from "mammoth";
 import { randomUUID } from "node:crypto";
 import { eq, asc } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { sessions, messages } from "../db/schema.js";
+import { chatSessions, messages } from "../db/schema.js";
 import { handleMessage, type ChatMessage } from "../agent/agent.js";
 import { authMiddleware } from "./middleware/auth.js";
-
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -45,7 +44,7 @@ function extractTitle(markdown: string, fallbackFilename: string): string {
 // ── Plugin ───────────────────────────────────────────────────────────────────
 
 export async function chatRoutes(app: FastifyInstance) {
-  app.addHook('preHandler', authMiddleware);
+  app.addHook("preHandler", authMiddleware);
 
   await app.register(multipart, {
     limits: {
@@ -100,9 +99,9 @@ export async function chatRoutes(app: FastifyInstance) {
     const sessionId = randomUUID();
     const documentTitle = extractTitle(documentText, filename);
 
-    await getDb().insert(sessions).values({
+    await getDb().insert(chatSessions).values({
       id: sessionId,
-      userId: request.user!.userId,
+      userId: request.user.id,
       documentText,
       documentTitle,
     });
@@ -125,12 +124,16 @@ export async function chatRoutes(app: FastifyInstance) {
       // Load session from DB
       const [session] = await getDb()
         .select()
-        .from(sessions)
-        .where(eq(sessions.id, sessionId))
+        .from(chatSessions)
+        .where(eq(chatSessions.id, sessionId))
         .limit(1);
 
       if (!session) {
         return reply.status(404).send({ error: "Сессия не найдена." });
+      }
+
+      if (session.userId !== request.user.id) {
+        return reply.status(403).send({ error: "Нет доступа к этой сессии." });
       }
 
       // Load chat history from DB
@@ -221,13 +224,17 @@ export async function chatRoutes(app: FastifyInstance) {
 
       // Verify session exists
       const [session] = await getDb()
-        .select({ id: sessions.id })
-        .from(sessions)
-        .where(eq(sessions.id, sessionId))
+        .select({ id: chatSessions.id, userId: chatSessions.userId })
+        .from(chatSessions)
+        .where(eq(chatSessions.id, sessionId))
         .limit(1);
 
       if (!session) {
         return reply.status(404).send({ error: "Сессия не найдена." });
+      }
+
+      if (session.userId !== request.user.id) {
+        return reply.status(403).send({ error: "Нет доступа к этой сессии." });
       }
 
       const dbMessages = await getDb()

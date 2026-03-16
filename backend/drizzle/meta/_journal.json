@@ -5,36 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1773507696184,
-      "tag": "0000_purple_blonde_phantom",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1773592700605,
-      "tag": "0001_mushy_prodigy",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1773593700046,
-      "tag": "0002_rainy_impossible_man",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1773596335070,
-      "tag": "0003_heavy_lockjaw",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1773604389240,
-      "tag": "0004_tricky_enchantress",
+      "when": 1773669420119,
+      "tag": "0000_colossal_the_fallen",
       "breakpoints": true
     }
   ]

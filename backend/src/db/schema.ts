@@ -1,60 +1,61 @@
-import { boolean, pgTable, text, timestamp, uuid, jsonb, integer, pgEnum, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, jsonb, integer, boolean, pgEnum } from "drizzle-orm/pg-core";
 
-// ── Auth ────────────────────────────────────────────
+// ── Better Auth (managed by better-auth CLI) ────────
 
-export const authProviderEnum = pgEnum("auth_provider", ["yandex", "google", "email"]);
-
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  name: text("name"),
-  avatarUrl: text("avatar_url"),
-  passwordHash: text("password_hash"),
-  provider: authProviderEnum("provider").notNull(),
-  providerId: text("provider_id").notNull(),
   emailVerified: boolean("email_verified").notNull().default(false),
-  newsletterConsent: boolean("newsletter_consent").notNull().default(true),
+  image: text("image"),
+  newsletterConsent: boolean("newsletter_consent").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-}, (table) => [
-  index("users_provider_idx").on(table.provider, table.providerId),
-]);
-
-export const refreshTokens = pgTable("refresh_tokens", {
-  id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  tokenHash: text("token_hash").notNull(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (table) => [
-  index("refresh_tokens_user_id_idx").on(table.userId),
-]);
-
-export const authSessions = pgTable("auth_sessions", {
-  id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  provider: authProviderEnum("provider").notNull(),
-  status: text("status").notNull().default("pending"), // pending | completed | expired
-  accessToken: text("access_token"),
-  refreshToken: text("refresh_token"),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const verificationCodes = pgTable("verification_codes", {
-  id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  email: text("email").notNull(),
-  code: text("code").notNull(),
+export const session = pgTable("session", {
+  id: text("id").primaryKey(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  token: text("token").notNull().unique(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const account = pgTable("account", {
+  id: text("id").primaryKey(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const verification = pgTable("verification", {
+  id: text("id").primaryKey(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 // ── Chat ────────────────────────────────────────────
 
 export const roleEnum = pgEnum("message_role", ["user", "assistant"]);
 
-export const sessions = pgTable("sessions", {
+export const chatSessions = pgTable("chat_sessions", {
   id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   documentText: text("document_text").notNull(),
   documentTitle: text("document_title").notNull(),
   chatSummary: text("chat_summary"),
@@ -64,7 +65,7 @@ export const sessions = pgTable("sessions", {
 
 export const messages = pgTable("messages", {
   id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
-  sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+  sessionId: uuid("session_id").notNull().references(() => chatSessions.id, { onDelete: "cascade" }),
   role: roleEnum("role").notNull(),
   content: text("content").notNull(),
   toolsUsed: jsonb("tools_used"),

@@ -1,170 +1,146 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-
-import { API_BASE } from "../config.js";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 interface VerifyScreenProps {
   email: string;
-  accessToken: string;
-  onVerified: () => void;
+  onVerify: (email: string, otp: string) => Promise<void>;
+  onResend: (email: string) => Promise<void>;
+  error: string | null;
+  isLoading: boolean;
 }
 
-function maskEmail(email: string): string {
-  const [local, domain] = email.split("@");
-  if (!local || !domain) return email;
-  const visible = local.slice(0, 2);
-  return `${visible}***@${domain}`;
-}
+const OTP_LENGTH = 6;
+const RESEND_COOLDOWN = 60;
 
-export function VerifyScreen({ email, accessToken, onVerified }: VerifyScreenProps) {
-  const [digits, setDigits] = useState(["", "", "", ""]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [resendTimer, setResendTimer] = useState(60);
-  const [shaking, setShaking] = useState(false);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+export function VerifyScreen({
+  email,
+  onVerify,
+  onResend,
+  error,
+  isLoading,
+}: VerifyScreenProps) {
+  const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN);
+  const [shake, setShake] = useState(false);
+  const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Auto-focus first input
+  // Обратный отсчёт для повторной отправки
   useEffect(() => {
-    inputRefs.current[0]?.focus();
-  }, []);
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => setCooldown((c) => c - 1), 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
 
-  // Resend countdown
+  // Шейк при ошибке
   useEffect(() => {
-    if (resendTimer <= 0) return;
-    const id = setInterval(() => setResendTimer((t) => t - 1), 1000);
-    return () => clearInterval(id);
-  }, [resendTimer]);
+    if (error) {
+      setShake(true);
+      const timer = setTimeout(() => setShake(false), 400);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
-  const submit = useCallback(async (code: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`${API_BASE}/api/auth/verify`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        onVerified();
-      } else {
-        setError((data as { error?: string }).error || "Ошибка проверки кода");
-        setShaking(true);
-        setTimeout(() => setShaking(false), 500);
-        // Clear inputs
-        setDigits(["", "", "", ""]);
-        setTimeout(() => inputRefs.current[0]?.focus(), 100);
+  const handleChange = useCallback(
+    (index: number, value: string) => {
+      // Поддержка вставки полного кода
+      if (value.length > 1) {
+        const pasted = value.replace(/\D/g, "").slice(0, OTP_LENGTH).split("");
+        const newDigits = [...digits];
+        for (let i = 0; i < pasted.length; i++) {
+          newDigits[i] = pasted[i] ?? "";
+        }
+        setDigits(newDigits);
+        const focusIdx = Math.min(pasted.length, OTP_LENGTH - 1);
+        inputsRef.current[focusIdx]?.focus();
+
+        if (pasted.length === OTP_LENGTH) {
+          onVerify(email, newDigits.join(""));
+        }
+        return;
       }
-    } catch {
-      setError("Нет соединения с сервером");
-    } finally {
-      setLoading(false);
-    }
-  }, [accessToken, onVerified]);
 
-  const handleChange = (index: number, value: string) => {
-    // Only digits
-    const digit = value.replace(/\D/g, "").slice(-1);
-    const next = [...digits];
-    next[index] = digit;
-    setDigits(next);
-    setError(null);
+      const digit = value.replace(/\D/g, "");
+      const newDigits = [...digits];
+      newDigits[index] = digit;
+      setDigits(newDigits);
 
-    if (digit && index < 3) {
-      inputRefs.current[index + 1]?.focus();
-    }
+      if (digit && index < OTP_LENGTH - 1) {
+        inputsRef.current[index + 1]?.focus();
+      }
 
-    // Auto-submit when all filled
-    if (digit && index === 3 && next.every((d) => d)) {
-      submit(next.join(""));
-    }
-  };
+      // Автоотправка при заполнении всех полей
+      if (digit && newDigits.every((d) => d)) {
+        onVerify(email, newDigits.join(""));
+      }
+    },
+    [digits, email, onVerify],
+  );
 
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !digits[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e: React.ClipboardEvent) => {
-    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
-    if (text.length === 4) {
-      e.preventDefault();
-      const next = text.split("");
-      setDigits(next);
-      inputRefs.current[3]?.focus();
-      submit(text);
-    }
-  };
+  const handleKeyDown = useCallback(
+    (index: number, e: KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Backspace" && !digits[index] && index > 0) {
+        inputsRef.current[index - 1]?.focus();
+      }
+    },
+    [digits],
+  );
 
   const handleResend = async () => {
-    if (resendTimer > 0) return;
-    try {
-      await fetch(`${API_BASE}/api/auth/resend-code`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      setResendTimer(60);
-      setError(null);
-    } catch {
-      setError("Не удалось отправить код");
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = digits.join("");
-    if (code.length === 4) {
-      submit(code);
-    }
+    if (cooldown > 0 || isLoading) return;
+    await onResend(email);
+    setCooldown(RESEND_COOLDOWN);
   };
 
   return (
     <div className="auth-screen">
       <div className="auth-screen__content">
-        <img src="/logo-c.svg" alt="Clause" className="auth-screen__logo" />
-        <h2 className="verify-screen__title">Подтвердите email</h2>
+        <img src="/logo-full.svg" alt="Clause" className="auth-screen__logo" />
+
+        <h2 className="verify-screen__title">Подтверждение email</h2>
         <p className="verify-screen__subtitle">
-          Мы отправили код на<br />{maskEmail(email)}
+          Мы отправили код подтверждения на{" "}
+          <strong>{email}</strong>
         </p>
 
-        {error && <div className="auth-screen__error" aria-live="polite">{error}</div>}
+        {error && <div className="auth-screen__error">{error}</div>}
 
-        <form className="verify-screen__form" onSubmit={handleSubmit}>
-          <div className={`verify-code-inputs ${shaking ? "verify-code-inputs--shake" : ""}`}>
+        <div className="verify-screen__form">
+          <div className={`verify-code-inputs ${shake ? "verify-code-inputs--shake" : ""}`}>
             {digits.map((digit, i) => (
               <input
                 key={i}
-                ref={(el) => { inputRefs.current[i] = el; }}
+                ref={(el) => { inputsRef.current[i] = el; }}
                 type="text"
                 inputMode="numeric"
-                maxLength={1}
+                maxLength={OTP_LENGTH}
+                className={`verify-code-input ${error ? "verify-code-input--error" : ""}`}
                 value={digit}
                 onChange={(e) => handleChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
-                onPaste={i === 0 ? handlePaste : undefined}
-                className={`verify-code-input ${error ? "verify-code-input--error" : ""}`}
-                disabled={loading}
-                autoComplete="one-time-code"
+                onFocus={(e) => e.target.select()}
+                autoFocus={i === 0}
               />
             ))}
           </div>
 
-          <button type="submit" className="auth-btn auth-btn--primary" disabled={loading || digits.some((d) => !d)}>
-            {loading ? <span className="auth-btn__spinner" /> : "Подтвердить"}
+          <button
+            type="button"
+            className="auth-btn auth-btn--primary"
+            disabled={isLoading || digits.some((d) => !d)}
+            onClick={() => onVerify(email, digits.join(""))}
+          >
+            {isLoading ? <span className="auth-btn__spinner" /> : "Подтвердить"}
           </button>
-        </form>
+        </div>
 
         <button
           type="button"
-          className={`verify-resend ${resendTimer > 0 ? "verify-resend--disabled" : ""}`}
+          className={`verify-resend ${cooldown > 0 ? "verify-resend--disabled" : ""}`}
           onClick={handleResend}
-          disabled={resendTimer > 0}
+          disabled={cooldown > 0 || isLoading}
         >
-          {resendTimer > 0 ? `Отправить повторно (${resendTimer}с)` : "Отправить код повторно"}
+          {cooldown > 0
+            ? `Отправить повторно (${cooldown}с)`
+            : "Отправить код повторно"}
         </button>
       </div>
     </div>

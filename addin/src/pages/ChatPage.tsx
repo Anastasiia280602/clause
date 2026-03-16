@@ -6,17 +6,13 @@ import { Composer } from "../components/Composer";
 import { SuggestedPrompts } from "../components/SuggestedPrompts";
 import { Toast } from "../components/Toast";
 
-interface ChatPageProps {
-  user: { id: string; email: string; name: string | null; avatarUrl: string | null };
-}
-
 const DEFAULT_SUGGESTIONS = [
   "Проверь риски в этом договоре",
   "Найди проблемы с реквизитами",
   "Объясни ключевые условия",
 ];
 
-export function ChatPage({ user }: ChatPageProps) {
+export function ChatPage() {
   const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
   const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration } = useChat({
     documentText: isOfficeReady ? documentText : "",
@@ -49,7 +45,7 @@ export function ChatPage({ user }: ChatPageProps) {
           <div className="chat-page__welcome">
             <span className="chat-page__spark">&#10022;</span>
             <h1 className="chat-page__title">
-              {user.name ? `${user.name}, спросите` : "Спросите"} что угодно о документе
+              Спросите что угодно о документе
             </h1>
             <p className="chat-page__subtitle">
               Clause проанализирует договор и ответит на ваши вопросы

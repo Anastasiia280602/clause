@@ -9,10 +9,14 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },
-  workers: 1, // Run serially to avoid rate-limit interference between projects
+  workers: 1,
   projects: [
     { name: 'browser-flow', testMatch: 'browser-flow.spec.ts' },
     { name: 'addin-flow', testMatch: 'addin-flow.spec.ts' },
     { name: 'api', testMatch: 'api.spec.ts' },
+    { name: 'auth-api', testMatch: 'auth-api.spec.ts' },
+    { name: 'auth-ui', testMatch: 'auth-ui.spec.ts' },
+    { name: 'protected-routes', testMatch: 'protected-routes.spec.ts' },
+    { name: 'addin-auth', testMatch: 'addin-auth.spec.ts' },
   ],
 });

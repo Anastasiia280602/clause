@@ -1,193 +1,288 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { authClient } from "../lib/auth-client";
+import { env } from "../lib/env";
+import { API_BASE } from "../config";
 
-import { API_BASE } from "../config.js";
-import { env } from "../lib/env.js";
+const BEARER_TOKEN_KEY = "bearer_token";
+const PENDING_VERIFICATION_KEY = "clause-pending-verification";
 
 interface User {
   id: string;
+  name: string;
   email: string;
-  name: string | null;
-  avatarUrl: string | null;
+  image?: string | null;
+  emailVerified: boolean;
 }
 
-export interface AuthState {
+interface UseAuthOptions {
+  /** Callback для OAuth в add-in (polling реализуется отдельно) */
+  onAddinOAuth?: (provider: string) => void;
+}
+
+interface UseAuthReturn {
   user: User | null;
   isLoading: boolean;
-  oauthPending: boolean;
-  login: (provider: "yandex" | "google" | "email") => void;
-  loginWithEmail: (data: { accessToken: string; refreshToken: string; user?: User }) => void;
-  logout: () => void;
+  isAuthenticated: boolean;
+  needsVerification: boolean;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
+  registerWithEmail: (data: {
+    name: string;
+    email: string;
+    password: string;
+    newsletterConsent: boolean;
+  }) => Promise<void>;
+  loginWithOAuth: (provider: "google" | "yandex") => Promise<void>;
+  logout: () => Promise<void>;
+  verifyEmail: (email: string, otp: string) => Promise<void>;
+  sendVerificationOtp: (email: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  error: string | null;
 }
 
-async function fetchMe(token: string): Promise<User | null> {
+function saveBearerToken(token: string) {
   try {
-    const res = await fetch(`${API_BASE}/api/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return null;
-    return await res.json();
+    localStorage.setItem(BEARER_TOKEN_KEY, token);
+  } catch {
+    // ignore
+  }
+}
+
+function clearBearerToken() {
+  try {
+    localStorage.removeItem(BEARER_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function setPendingVerification(email: string) {
+  try {
+    localStorage.setItem(PENDING_VERIFICATION_KEY, email);
+  } catch {
+    // ignore
+  }
+}
+
+function getPendingVerification(): string | null {
+  try {
+    return localStorage.getItem(PENDING_VERIFICATION_KEY);
   } catch {
     return null;
   }
 }
 
-async function tryRefresh(): Promise<string | null> {
-  const refreshToken = localStorage.getItem("clause-refresh-token");
-  if (!refreshToken) return null;
+function clearPendingVerification() {
   try {
-    const res = await fetch(`${API_BASE}/api/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken, accessToken: localStorage.getItem("clause-access-token") || "" }),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    localStorage.setItem("clause-access-token", data.accessToken);
-    localStorage.setItem("clause-refresh-token", data.refreshToken);
-    return data.accessToken;
+    localStorage.removeItem(PENDING_VERIFICATION_KEY);
   } catch {
-    return null;
+    // ignore
   }
 }
 
-export function useAuth(): AuthState {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [oauthPending, setOauthPending] = useState(false);
+export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
+  const session = authClient.useSession();
+  const [error, setError] = useState<string | null>(null);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(
+    getPendingVerification,
+  );
 
-  // Check auth on mount
-  useEffect(() => {
-    let cancelled = false;
+  const user = (session.data?.user as User | undefined) ?? null;
+  const isLoading = session.isPending;
+  const isAuthenticated = !!user;
+  const needsVerification = !!pendingEmail && !isAuthenticated;
 
-    async function init() {
-      let token = localStorage.getItem("clause-access-token");
-
-      if (token) {
-        const me = await fetchMe(token);
-        if (me && !cancelled) {
-          setUser(me);
-
-          setIsLoading(false);
-          return;
-        }
-        // Token expired, try refresh
-        token = await tryRefresh();
-        if (token && !cancelled) {
-          const me = await fetchMe(token);
-          if (me) {
-            setUser(me);
-            if (window.location.pathname === '/login') {
-              window.history.replaceState({}, '', '/');
-            }
-            setIsLoading(false);
-            return;
-          }
-        }
-      }
-
-      if (!cancelled) {
-        localStorage.removeItem("clause-access-token");
-        localStorage.removeItem("clause-refresh-token");
-        setIsLoading(false);
-      }
-    }
-
-    init();
-
-    // Listen for forced logout from authFetch 401 handler
-    const handleForcedLogout = () => {
-      setUser(null);
-    };
-    window.addEventListener("clause-logout", handleForcedLogout);
-
-    return () => { cancelled = true; window.removeEventListener("clause-logout", handleForcedLogout); };
-  }, []);
-
-  const login = useCallback(async (provider: "yandex" | "google" | "email") => {
-    if (provider === "email") return;
-
-    try {
-      setOauthPending(true);
-
-      // 1. Init auth session on backend
-      const res = await fetch(`${API_BASE}/api/auth/init`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider }),
+  const loginWithEmail = useCallback(
+    async (email: string, password: string) => {
+      setError(null);
+      const result = await authClient.signIn.email({
+        email,
+        password,
+        fetchOptions: env.isOffice
+          ? { headers: { "x-request-token": "true" } }
+          : undefined,
       });
-      const { sessionId, authUrl } = await res.json();
 
-      // 2. Open auth URL
-      if (env.isOffice && typeof Office !== "undefined" && Office.context?.ui?.openBrowserWindow) {
-        // Add-in: open in system browser, poll for result
-        Office.context.ui.openBrowserWindow(authUrl);
-      } else {
-        // Browser: standard redirect (no popup, no polling)
-        window.location.href = authUrl;
-        return; // Don't start polling — backend callback will handle everything
+      if (result.error) {
+        setError(result.error.message ?? "Ошибка входа");
+        return;
       }
 
-      // 3. Poll for completion (add-in only)
-      const pollInterval = setInterval(async () => {
+      // Сохраняем bearer token для add-in
+      if (env.isOffice && result.data?.token) {
+        saveBearerToken(result.data.token as string);
+      }
+    },
+    [],
+  );
+
+  const registerWithEmail = useCallback(
+    async (data: {
+      name: string;
+      email: string;
+      password: string;
+      newsletterConsent: boolean;
+    }) => {
+      setError(null);
+      const result = await authClient.signUp.email({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        newsletterConsent: data.newsletterConsent,
+      } as Parameters<typeof authClient.signUp.email>[0]);
+
+      if (result.error) {
+        setError(result.error.message ?? "Ошибка регистрации");
+        return;
+      }
+
+      // Сохраняем bearer token для add-in
+      if (env.isOffice && result.data?.token) {
+        saveBearerToken(result.data.token as string);
+      }
+
+      // Отправляем OTP для подтверждения email
+      await authClient.emailOtp.sendVerificationOtp({
+        email: data.email,
+        type: "email-verification",
+      });
+
+      setPendingEmail(data.email);
+      setPendingVerification(data.email);
+    },
+    [],
+  );
+
+  const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const loginWithOAuth = useCallback(
+    async (provider: "google" | "yandex") => {
+      setError(null);
+
+      if (env.isOffice) {
+        // Add-in: открываем системный браузер + polling
         try {
-          const statusRes = await fetch(`${API_BASE}/api/auth/status/${sessionId}`);
-          const data = await statusRes.json();
+          const initRes = await fetch(`${API_BASE}/api/addin-auth/init`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ provider }),
+          });
+          if (!initRes.ok) throw new Error("Не удалось начать авторизацию");
+          const { sessionCode, authUrl } = await initRes.json();
 
-          if (data.status === "completed") {
-            clearInterval(pollInterval);
-            localStorage.setItem("clause-access-token", data.accessToken);
-            localStorage.setItem("clause-refresh-token", data.refreshToken);
-            const me = await fetchMe(data.accessToken);
-            if (me) {
-              setUser(me);
-              if (window.location.pathname === '/login') {
-                window.history.replaceState({}, '', '/');
-              }
-            }
-            setOauthPending(false);
-          } else if (data.status === "expired" || data.status === "not_found") {
-            clearInterval(pollInterval);
-            setOauthPending(false);
+          // Открываем системный браузер
+          if (typeof Office !== "undefined" && Office.context?.ui) {
+            Office.context.ui.openBrowserWindow(authUrl);
+          } else {
+            window.open(authUrl, "_blank");
           }
-        } catch {
-          // Network error, keep polling
+
+          // Polling каждые 2 сек, таймаут 5 мин
+          const startTime = Date.now();
+          const maxWait = 5 * 60 * 1000;
+
+          if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+
+          pollTimerRef.current = setInterval(async () => {
+            if (Date.now() - startTime > maxWait) {
+              if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+              pollTimerRef.current = null;
+              setError("Время авторизации истекло. Попробуйте снова.");
+              return;
+            }
+
+            try {
+              const pollRes = await fetch(`${API_BASE}/api/addin-auth/poll?code=${sessionCode}`);
+              if (!pollRes.ok) return;
+              const data = await pollRes.json();
+
+              if (data.status === "completed" && data.token) {
+                if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+                pollTimerRef.current = null;
+                saveBearerToken(data.token);
+                // Обновляем сессию
+                session.refetch();
+              }
+            } catch {
+              // Продолжаем polling
+            }
+          }, 2000);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Ошибка OAuth");
         }
-      }, 2000);
+        return;
+      }
 
-      // Stop polling after 5 minutes
-      setTimeout(() => {
-        clearInterval(pollInterval);
-        setOauthPending(false);
-      }, 5 * 60 * 1000);
-    } catch {
-      setOauthPending(false);
+      // В браузере — стандартный редирект
+      await authClient.signIn.social({
+        provider,
+        callbackURL: window.location.origin + "/chat",
+      });
+    },
+    [],
+  );
+
+  const logout = useCallback(async () => {
+    setError(null);
+    await authClient.signOut();
+    clearBearerToken();
+    clearPendingVerification();
+    setPendingEmail(null);
+  }, []);
+
+  const verifyEmail = useCallback(async (email: string, otp: string) => {
+    setError(null);
+    const result = await authClient.emailOtp.verifyEmail({
+      email,
+      otp,
+    });
+
+    if (result.error) {
+      setError(result.error.message ?? "Неверный код");
+      return;
+    }
+
+    clearPendingVerification();
+    setPendingEmail(null);
+  }, []);
+
+  const sendVerificationOtp = useCallback(async (email: string) => {
+    setError(null);
+    const result = await authClient.emailOtp.sendVerificationOtp({
+      email,
+      type: "email-verification",
+    });
+
+    if (result.error) {
+      setError(result.error.message ?? "Не удалось отправить код");
     }
   }, []);
 
-  const loginWithEmail = useCallback((data: { accessToken: string; refreshToken: string; user?: User }) => {
-    localStorage.setItem("clause-access-token", data.accessToken);
-    localStorage.setItem("clause-refresh-token", data.refreshToken);
-    if (data.user) {
-      setUser(data.user);
-    } else {
-      fetchMe(data.accessToken).then((me) => { if (me) setUser(me); });
+  const resetPassword = useCallback(async (email: string) => {
+    setError(null);
+    const result = await authClient.emailOtp.sendVerificationOtp({
+      email,
+      type: "forget-password",
+    });
+
+    if (result.error) {
+      setError(result.error.message ?? "Не удалось отправить ссылку");
     }
   }, []);
 
-  const logout = useCallback(() => {
-    const refreshToken = localStorage.getItem("clause-refresh-token");
-    const accessToken = localStorage.getItem("clause-access-token");
-    // Мгновенный logout — не ждём сервер
-    localStorage.removeItem("clause-access-token");
-    localStorage.removeItem("clause-refresh-token");
-    setUser(null);
-    // Фоновый запрос (с accessToken чтобы backend не сканировал всю БД)
-    fetch(`${API_BASE}/api/auth/logout`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken, accessToken: accessToken || "" }),
-    }).catch(() => {});
-  }, []);
-
-  return { user, isLoading, oauthPending, login, loginWithEmail, logout };
+  return {
+    user,
+    isLoading,
+    isAuthenticated,
+    needsVerification,
+    loginWithEmail,
+    registerWithEmail,
+    loginWithOAuth,
+    logout,
+    verifyEmail,
+    sendVerificationOtp,
+    resetPassword,
+    error,
+    /** Email ожидающий подтверждения */
+    ...(pendingEmail ? { pendingEmail } : {}),
+  } as UseAuthReturn & { pendingEmail?: string };
 }

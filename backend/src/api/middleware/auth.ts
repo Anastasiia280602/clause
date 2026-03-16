@@ -1,24 +1,24 @@
-import { FastifyRequest, FastifyReply } from "fastify";
-import jwt from "jsonwebtoken";
-
-declare module "fastify" {
-  interface FastifyRequest {
-    user?: { userId: string; email: string };
-  }
-}
+import type { FastifyRequest, FastifyReply } from "fastify";
+import { fromNodeHeaders } from "better-auth/node";
+import { auth } from "../../auth.js";
 
 export async function authMiddleware(request: FastifyRequest, reply: FastifyReply) {
-  const auth = request.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Требуется авторизация" });
+  const session = await auth.api.getSession({
+    headers: fromNodeHeaders(request.headers),
+  });
+
+  if (!session) {
+    return reply.status(401).send({ error: "Не авторизован" });
   }
-  const token = auth.slice(7);
-  try {
-    const secret = process.env["JWT_SECRET"];
-    if (!secret) throw new Error("JWT_SECRET environment variable is required");
-    const payload = jwt.verify(token, secret, { algorithms: ["HS256"] }) as { userId: string; email: string };
-    request.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Невалидный или истёкший токен" });
+
+  request.user = session.user;
+  request.session = session.session;
+}
+
+// Augment Fastify types
+declare module "fastify" {
+  interface FastifyRequest {
+    user: typeof auth.$Infer.Session.user;
+    session: typeof auth.$Infer.Session.session;
   }
 }

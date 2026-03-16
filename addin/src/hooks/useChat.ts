@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { API_BASE } from "../config.js";
-import { authFetch } from "../lib/auth-fetch.js";
 
 /** Words to reveal per animation frame tick */
 const WORDS_PER_TICK = 1;
@@ -78,9 +77,12 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
   const ensureSession = async (): Promise<string> => {
     if (sessionIdRef.current) return sessionIdRef.current;
 
-    const res = await authFetch(`${API_BASE}/api/sessions`, {
+    const res = await fetch(`${API_BASE}/api/sessions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(localStorage.getItem("bearer_token") ? { Authorization: `Bearer ${localStorage.getItem("bearer_token")}` } : {}),
+      },
       body: JSON.stringify({ text: documentTextRef.current, title: documentTitleRef.current }),
     });
 
@@ -154,9 +156,12 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const res = await authFetch(`${API_BASE}/api/sessions/${sessionId}/messages`, {
+      const res = await fetch(`${API_BASE}/api/sessions/${sessionId}/messages`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(localStorage.getItem("bearer_token") ? { Authorization: `Bearer ${localStorage.getItem("bearer_token")}` } : {}),
+        },
         body: JSON.stringify({ content: text }),
         signal: controller.signal,
       });

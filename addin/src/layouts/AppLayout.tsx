@@ -1,12 +1,19 @@
 import { Outlet, NavLink } from "react-router-dom";
 import { env } from "../lib/env.js";
 
-interface AppLayoutProps {
-  user: { id: string; email: string; name: string | null; avatarUrl: string | null };
-  logout: () => void;
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  image?: string | null;
 }
 
-export function AppLayout({ user, logout }: AppLayoutProps) {
+interface AppLayoutProps {
+  user?: User | null;
+  onLogout?: () => Promise<void>;
+}
+
+export function AppLayout({ user, onLogout }: AppLayoutProps) {
   // In Office add-in, skip sidebar — use simple layout
   if (env.isOffice) {
     return <Outlet />;
@@ -90,16 +97,17 @@ export function AppLayout({ user, logout }: AppLayoutProps) {
             </NavLink>
           </nav>
         </div>
-
-        <div className="sidebar__bottom">
-          <div className="sidebar__user">
-            <span className="sidebar__user-name">{user.name || user.email}</span>
-            <span className="sidebar__user-email">{user.email}</span>
+        {user && (
+          <div className="sidebar__bottom">
+            <div className="sidebar__user">
+              <span className="sidebar__user-name">{user.name}</span>
+              <span className="sidebar__user-email">{user.email}</span>
+            </div>
+            <button type="button" className="sidebar__logout" onClick={onLogout}>
+              Выйти
+            </button>
           </div>
-          <button type="button" className="sidebar__logout" onClick={logout}>
-            Выйти
-          </button>
-        </div>
+        )}
       </aside>
 
       <main className="app-layout__main">

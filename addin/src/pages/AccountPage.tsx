@@ -1,72 +1,73 @@
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  image?: string | null;
+}
+
 interface AccountPageProps {
-  user: { id: string; email: string; name: string | null; avatarUrl: string | null };
-  logout: () => void;
+  user?: User | null;
+  onLogout?: () => Promise<void>;
 }
 
-function getInitials(name: string | null, email: string): string {
-  if (name) {
-    const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase();
-    return name.slice(0, 2).toUpperCase();
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+export function AccountPage({ user, onLogout }: AccountPageProps) {
+  if (!user) {
+    return (
+      <div className="page">
+        <div className="account-page">
+          <h1 className="account-page__heading">Аккаунт</h1>
+          <p>Загрузка...</p>
+        </div>
+      </div>
+    );
   }
-  return email.slice(0, 2).toUpperCase();
-}
-
-export function AccountPage({ user, logout }: AccountPageProps) {
-  const initials = getInitials(user.name, user.email);
 
   return (
     <div className="page">
       <div className="account-page">
         <h1 className="account-page__heading">Аккаунт</h1>
 
-        {/* Profile */}
-        <section className="account-page__section">
+        <div className="account-page__section">
           <h2 className="account-page__section-title">Профиль</h2>
           <div className="account-page__profile">
-            <div className="account-page__avatar">{initials}</div>
+            {user.image ? (
+              <img
+                src={user.image}
+                alt={user.name}
+                className="account-page__avatar"
+                style={{ objectFit: "cover" }}
+              />
+            ) : (
+              <div className="account-page__avatar">
+                {getInitials(user.name)}
+              </div>
+            )}
             <div className="account-page__profile-info">
-              <span className="account-page__name">{user.name || "Без имени"}</span>
+              <span className="account-page__name">{user.name}</span>
               <span className="account-page__email">{user.email}</span>
             </div>
           </div>
-        </section>
+        </div>
 
-        {/* Subscription */}
-        <section className="account-page__section">
-          <h2 className="account-page__section-title">Подписка</h2>
-          <div className="account-page__card">
-            <div className="account-page__plan-row">
-              <span className="account-page__plan-name">Бесплатный</span>
-              <span className="account-page__badge">Текущий</span>
-            </div>
-            <p className="account-page__plan-limit">1 документ / месяц</p>
-            <button type="button" className="account-page__upgrade" disabled>
-              Улучшить тариф
-              <span className="account-page__coming-soon">скоро</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Stats */}
-        <section className="account-page__section">
-          <h2 className="account-page__section-title">Статистика</h2>
-          <div className="account-page__stats">
-            <div className="account-page__stat">
-              <span className="account-page__stat-label">Документов проверено</span>
-              <span className="account-page__stat-value">0</span>
-            </div>
-            <div className="account-page__stat">
-              <span className="account-page__stat-label">Осталось в этом месяце</span>
-              <span className="account-page__stat-value">1</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Logout */}
-        <button type="button" className="account-page__logout" onClick={logout}>
-          Выйти из аккаунта
-        </button>
+        <div className="account-page__section">
+          <button
+            type="button"
+            className="account-page__logout"
+            onClick={onLogout}
+          >
+            Выйти из аккаунта
+          </button>
+        </div>
       </div>
     </div>
   );
