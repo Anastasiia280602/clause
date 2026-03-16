@@ -124,7 +124,9 @@
 .sidebar__theme-toggle {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   background: none;
   border: none;
   font-family: var(--font-body);
@@ -464,14 +466,15 @@
 .highlight-marker {
   background-image: url('/highlight.svg');
   background-repeat: no-repeat;
-  background-size: 105% 100%;
+  background-size: 115% 120%;
   background-position: center center;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
 .highlight-marker,
 .highlight-marker h1,
-.highlight-marker p {
+.highlight-marker p,
+.install-page__cta {
   color: #1a1a1a !important;
 }
 
@@ -751,7 +754,8 @@
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: var(--font-bold);
-  color: var(--text-brand);
+  color: var(--text-primary);
+  text-align: center;
   margin: 0 0 var(--space-8);
 }
 
