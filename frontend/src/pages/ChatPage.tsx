@@ -8,17 +8,17 @@ import { Toast } from "../components/Toast";
 import { ChatTabs } from "../components/ChatTabs";
 
 const DOC_SUGGESTIONS = [
-  "Что ты умеешь?",
-  "Проверь реквизиты сторон",
-  "Найди риски и проблемы",
-  "Объясни ключевые условия",
+  { emoji: "\u2696\uFE0F", text: "Что ты умеешь?" },
+  { emoji: "\uD83D\uDD0D", text: "Проверь реквизиты сторон" },
+  { emoji: "\u26A0\uFE0F", text: "Найди риски и проблемы" },
+  { emoji: "\uD83D\uDCCB", text: "Объясни ключевые условия" },
 ];
 
 const GENERAL_SUGGESTIONS = [
-  "Что ты умеешь?",
-  "Какие существенные условия договора аренды?",
-  "Чем отличается неустойка от штрафа?",
-  "На что обратить внимание в договоре поставки?",
+  { emoji: "\u2696\uFE0F", text: "Что ты умеешь?" },
+  { emoji: "\uD83D\uDCCB", text: "Какие условия договора аренды?" },
+  { emoji: "\uD83D\uDD0D", text: "Чем отличается неустойка от штрафа?" },
+  { emoji: "\uD83D\uDCD1", text: "На что смотреть в договоре поставки?" },
 ];
 
 interface ChatPageProps {
@@ -91,18 +91,19 @@ export function ChatPage({ userName }: ChatPageProps) {
               {firstName ? `${firstName}, чем могу помочь?` : "Чем могу помочь?"}
             </h1>
             <p className="chat-page__subtitle-muted">
-              Задайте вопрос по российскому праву или загрузите договор через Word
+              Задайте вопрос или загрузите договор в Word
             </p>
           </div>
-          <div className="chat-page__suggestions">
-            {emptySuggestions.map((text) => (
+          <div className="chat-page__suggestion-grid">
+            {emptySuggestions.map((item) => (
               <button
-                key={text}
+                key={item.text}
                 type="button"
-                className="chat-page__suggestion-link"
-                onClick={() => handleSuggestion(text)}
+                className="chat-page__suggestion-card"
+                onClick={() => handleSuggestion(item.text)}
               >
-                {text}
+                <span className="chat-page__suggestion-emoji">{item.emoji}</span>
+                <span className="chat-page__suggestion-text">{item.text}</span>
               </button>
             ))}
           </div>

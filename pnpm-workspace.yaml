@@ -1,5 +1,5 @@
 packages:
   - "packages/*"
-  - "addin"
+  - "frontend"
   - "backend"
   - "landing"

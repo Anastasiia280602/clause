@@ -1,5 +1,5 @@
 {
-  "name": "@clause/addin",
+  "name": "@clause/frontend",
   "private": true,
   "type": "module",
   "scripts": {

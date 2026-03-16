@@ -16,13 +16,15 @@
 Подробно: `specs/000-project-constitution.md`
 
 ```
-addin/          — Word Add-in (React + TypeScript + Vite)
+frontend/       — веб-приложение (React + TypeScript + Vite)
 backend/        — API + AI agent (Fastify, TypeScript)
-landing/        — лендинг (Astro) — заглушка
+addin/          — Word Add-in модуль (Office.js интеграция)
+landing/        — лендинг (Astro)
 packages/shared — общие типы
 specs/          — спецификации фич
 golden/         — тестовые документы
 infra/          — Docker Compose
+e2e/            — E2E тесты (Playwright)
 ```
 
 ## Запуск
