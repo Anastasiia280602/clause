@@ -88,8 +88,11 @@ export async function* handleMessage(
   for (const tc of toolCalls) {
     if (tc.name === "suggest_next_questions") {
       try {
-        const args = JSON.parse(tc.arguments) as { suggestions: string[] };
-        yield `__SUGGESTIONS__${JSON.stringify(args.suggestions)}__SUGGESTIONS__`;
+        const args = JSON.parse(tc.arguments) as { questions?: string[]; suggestions?: string[] };
+        const questions = args.questions ?? args.suggestions ?? [];
+        if (questions.length > 0) {
+          yield `__SUGGESTIONS__${JSON.stringify(questions)}__SUGGESTIONS__`;
+        }
       } catch { /* ignore */ }
     } else {
       realToolCalls.push(tc);
@@ -172,8 +175,11 @@ export async function* handleMessage(
   for (const tc of toolCalls.slice(realToolCalls.length)) {
     if (tc?.name === "suggest_next_questions") {
       try {
-        const args = JSON.parse(tc.arguments) as { suggestions: string[] };
-        yield `__SUGGESTIONS__${JSON.stringify(args.suggestions)}__SUGGESTIONS__`;
+        const args = JSON.parse(tc.arguments) as { questions?: string[]; suggestions?: string[] };
+        const questions = args.questions ?? args.suggestions ?? [];
+        if (questions.length > 0) {
+          yield `__SUGGESTIONS__${JSON.stringify(questions)}__SUGGESTIONS__`;
+        }
       } catch { /* ignore */ }
     }
   }

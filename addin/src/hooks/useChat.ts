@@ -76,7 +76,12 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
   // Sessions (tabs)
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
-  const [openTabs, setOpenTabs] = useState<string[]>([]); // IDs of open tabs
+  const [openTabs, setOpenTabs] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem("clause-open-tabs");
+      return stored ? JSON.parse(stored) : [];
+    } catch { return []; }
+  });
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
 
   // Messages for active session
@@ -92,6 +97,11 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
   const visibleWordCountRef = useRef(0);
   const tickerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Persist open tabs
+  useEffect(() => {
+    try { localStorage.setItem("clause-open-tabs", JSON.stringify(openTabs)); } catch { /* */ }
+  }, [openTabs]);
+
   const documentTextRef = useRef(documentText);
   const documentTitleRef = useRef(documentTitle);
   documentTextRef.current = documentText;
@@ -103,8 +113,15 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     fetchSessions().then((list) => {
       setSessions(list);
       setSessionsLoaded(true);
-      // Auto-open last session as a tab
-      if (list.length > 0) {
+
+      const sessionIds = new Set(list.map((s) => s.id));
+      // Restore open tabs from localStorage, filter out deleted sessions
+      const storedTabs = openTabs.filter((id) => sessionIds.has(id));
+
+      if (storedTabs.length > 0) {
+        setOpenTabs(storedTabs);
+        setActiveSessionId(storedTabs[storedTabs.length - 1]!);
+      } else if (list.length > 0) {
         const last = list[list.length - 1]!;
         setOpenTabs([last.id]);
         setActiveSessionId(last.id);
