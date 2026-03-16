@@ -16,17 +16,22 @@ const DOC_SUGGESTIONS = [
 
 const GENERAL_SUGGESTIONS = [
   "Что ты умеешь?",
-  "Составь шаблон претензии по договору поставки",
   "Какие существенные условия договора аренды?",
   "Чем отличается неустойка от штрафа?",
+  "На что обратить внимание в договоре поставки?",
 ];
 
-export function ChatPage() {
+interface ChatPageProps {
+  userName?: string | null;
+}
+
+export function ChatPage({ userName }: ChatPageProps) {
   const { documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
   const {
     sessions,
     activeSessionId,
     sessionsLoaded,
+    openTabs,
     messages,
     suggestions,
     isStreaming,
@@ -37,7 +42,8 @@ export function ChatPage() {
     stopGeneration,
     switchSession,
     newChat,
-    closeSession,
+    closeTab,
+    deleteSession,
   } = useChat({
     documentText: isOfficeReady ? documentText : undefined,
     documentTitle: isOfficeReady ? documentTitle : undefined,
@@ -63,29 +69,27 @@ export function ChatPage() {
   const hasDocument = isOfficeReady && !!documentText;
   const emptySuggestions = hasDocument ? DOC_SUGGESTIONS : GENERAL_SUGGESTIONS;
 
+  const firstName = userName?.split(" ")[0] ?? null;
+
   if (!sessionsLoaded) return null;
 
   return (
     <div className="chat-page">
-      {sessions.length > 0 && (
-        <ChatTabs
-          sessions={sessions}
-          activeSessionId={activeSessionId}
-          onSelect={switchSession}
-          onClose={closeSession}
-          onNew={newChat}
-        />
-      )}
+      <ChatTabs
+        openTabs={openTabs}
+        allSessions={sessions}
+        activeSessionId={activeSessionId}
+        onSelect={switchSession}
+        onClose={closeTab}
+        onNew={newChat}
+        onDelete={deleteSession}
+      />
       {isEmpty ? (
         <div className="chat-page__empty">
           <div className="chat-page__welcome">
-            <span className="chat-page__spark">&#10022;</span>
             <h1 className="chat-page__title">
-              {hasDocument ? "Спросите что угодно о документе" : "Задайте любой юридический вопрос"}
+              {firstName ? `${firstName}, чем могу помочь?` : "Чем могу помочь?"}
             </h1>
-            <p className="chat-page__subtitle">
-              {hasDocument ? "Clause проанализирует договор и ответит на ваши вопросы" : "Clause поможет разобраться в юридических вопросах"}
-            </p>
           </div>
           <div className="chat-page__suggestions">
             {emptySuggestions.map((text) => (

@@ -74,7 +74,7 @@ export function App() {
     <Router {...routerProps}>
       <Routes>
         <Route element={<AppLayout user={auth.user} onLogout={auth.logout} />}>
-          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/chat" element={<ChatPage userName={auth.user?.name ?? null} />} />
           <Route path="/install" element={<InstallPage />} />
           <Route path="/account" element={<AccountPage user={auth.user} onLogout={auth.logout} />} />
         </Route>

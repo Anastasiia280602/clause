@@ -76,6 +76,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
   // Sessions (tabs)
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [openTabs, setOpenTabs] = useState<string[]>([]); // IDs of open tabs
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
 
   // Messages for active session
@@ -102,9 +103,10 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     fetchSessions().then((list) => {
       setSessions(list);
       setSessionsLoaded(true);
-      // Auto-select last updated session, or none
+      // Auto-open last session as a tab
       if (list.length > 0) {
         const last = list[list.length - 1]!;
+        setOpenTabs([last.id]);
         setActiveSessionId(last.id);
       }
     });
@@ -186,7 +188,8 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
       if (!sessionId) {
         sessionId = await createSession(documentTextRef.current, documentTitleRef.current);
         setActiveSessionId(sessionId);
-        // Add to sessions list
+        // Add to sessions list and open tabs
+        setOpenTabs((prev) => [...prev.filter((id) => id !== sessionId), sessionId!]);
         setSessions((prev) => [
           ...prev,
           {
@@ -297,6 +300,8 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     setIsStreaming(false);
     setSuggestions([]);
     setActiveSessionId(sessionId);
+    // Ensure tab is open
+    setOpenTabs((prev) => prev.includes(sessionId) ? prev : [...prev, sessionId]);
   }, [activeSessionId]);
 
   const newChat = useCallback(() => {
@@ -308,9 +313,28 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     setActiveSessionId(null);
   }, []);
 
-  const closeSession = useCallback(async (sessionId: string) => {
+  // Close tab (hide, not delete)
+  const closeTab = useCallback((sessionId: string) => {
+    setOpenTabs((prev) => {
+      const next = prev.filter((id) => id !== sessionId);
+      if (sessionId === activeSessionId) {
+        // Switch to last remaining tab or new chat
+        const newActive = next.length > 0 ? next[next.length - 1]! : null;
+        setActiveSessionId(newActive);
+        if (!newActive) {
+          setMessages([]);
+          setSuggestions([]);
+        }
+      }
+      return next;
+    });
+  }, [activeSessionId]);
+
+  // Delete session permanently from server
+  const deleteSessionFn = useCallback(async (sessionId: string) => {
     await deleteSession(sessionId);
     setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+    setOpenTabs((prev) => prev.filter((id) => id !== sessionId));
     if (sessionId === activeSessionId) {
       setActiveSessionId(null);
       setMessages([]);
@@ -326,6 +350,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     // Session state
     sessions,
     activeSessionId,
+    openTabs,
     sessionsLoaded,
     // Message state
     messages,
@@ -339,6 +364,7 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     stopGeneration,
     switchSession,
     newChat,
-    closeSession,
+    closeTab,
+    deleteSession: deleteSessionFn,
   };
 }

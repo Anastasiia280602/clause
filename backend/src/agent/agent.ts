@@ -101,14 +101,32 @@ export async function* handleMessage(
     }
   }
 
-  // If we already streamed content and no real tool calls, generate suggestions if missing
+  // If we already streamed content and no real tool calls — done
   if (hasContent && realToolCalls.length === 0) {
     if (!hasSuggestions) {
       yield* generateSuggestions(messages, userMessage);
     }
     return;
   }
-  if (realToolCalls.length === 0) return;
+
+  // Model returned ONLY suggest_next_questions without content — need to get actual answer
+  if (realToolCalls.length === 0 && !hasContent) {
+    const retryStream = await openai.chat.completions.create({
+      model: process.env["OPENAI_MODEL"] ?? "gpt-5.4",
+      messages,
+      stream: true,
+      temperature: 0.3,
+      // No tools — force text response
+    });
+    for await (const chunk of retryStream) {
+      const delta = chunk.choices[0]?.delta?.content;
+      if (delta) yield delta;
+    }
+    if (!hasSuggestions) {
+      yield* generateSuggestions(messages, userMessage);
+    }
+    return;
+  }
 
   // Execute real tool calls
   const toolResultMessages: ChatCompletionMessageParam[] = [];
