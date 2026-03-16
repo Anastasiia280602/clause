@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChatHeader } from "./ChatHeader";
 import { Composer } from "./Composer";
 import { EmptyState } from "./EmptyState";
+import { InstallGuide } from "./InstallGuide";
 import { MessageList } from "./MessageList";
 import { SuggestedPrompts } from "./SuggestedPrompts";
 import { Toast } from "./Toast";
@@ -39,6 +40,14 @@ export function AddinChat({ user, logout }: AddinChatProps) {
     sendMessage(text);
   };
 
+  if (!isOfficeReady) {
+    return (
+      <div className="app-container">
+        <InstallGuide />
+      </div>
+    );
+  }
+
   const isEmpty = messages.length === 0 && !isStreaming;
 
   return (
@@ -46,7 +55,7 @@ export function AddinChat({ user, logout }: AddinChatProps) {
       <ChatHeader onNewChat={resetChat} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} userName={user.name} />
       {isEmpty ? (
         <div className="app__center">
-          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} isOfficeReady={isOfficeReady} userName={user.name} />
+          <EmptyState onSuggestionClick={handleSuggestion} documentTitle={documentTitle} userName={user.name} />
         </div>
       ) : (
         <MessageList
@@ -69,7 +78,6 @@ export function AddinChat({ user, logout }: AddinChatProps) {
         onSend={handleSend}
         onStop={stopGeneration}
         isStreaming={isStreaming}
-        disabled={!isOfficeReady}
       />
       {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
     </div>

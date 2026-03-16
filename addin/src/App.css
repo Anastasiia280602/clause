@@ -1260,36 +1260,33 @@
   color: var(--text-secondary);
 }
 
-/* ========== Install Guide (no-document state) ========== */
+/* === Install Guide (browser mode, no Office) === */
 .install-guide {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 100vh;
   padding: var(--space-4);
+  background: var(--bg-primary);
+}
+
+.install-guide__content {
+  max-width: 400px;
   text-align: center;
-  width: 100%;
-  max-width: 320px;
 }
 
 .install-guide__title {
-  font-family: 'Lora', Georgia, serif;
-  font-size: var(--text-xl);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
   font-weight: 700;
-  color: #3A032D;
-  margin: 0 0 var(--space-2);
-  line-height: 1.2;
-}
-
-[data-theme="dark"] .install-guide__title {
   color: var(--text-primary);
+  margin-bottom: var(--space-2);
 }
 
 .install-guide__subtitle {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
   color: var(--text-secondary);
-  margin: 0 0 var(--space-6);
-  line-height: var(--leading-normal);
+  margin-bottom: var(--space-6);
+  line-height: 1.5;
 }
 
 .install-guide__steps {
@@ -1297,77 +1294,54 @@
   flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-6);
-  width: 100%;
+  text-align: left;
 }
 
 .install-guide__step {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: var(--bg-surface);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-lg);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  color: var(--text-primary);
-  text-align: left;
+  border-radius: 12px;
+  border: 1px solid var(--border-default);
 }
 
 .install-guide__step-num {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #FFE066;
   color: #3A032D;
-  font-family: 'Lora', Georgia, serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 700;
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
   flex-shrink: 0;
 }
 
 .install-guide__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: none;
+  display: inline-block;
+  padding: var(--space-3) var(--space-5);
+  background: url('/highlight.svg') center/contain no-repeat;
+  background-size: 100% 100%;
   color: #3A032D;
-  border: none;
-  padding: 12px 28px;
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
+  font-weight: 600;
   text-decoration: none;
-  z-index: 1;
-  transition: transform 150ms ease;
-}
-
-.install-guide__cta::before {
-  content: '';
-  position: absolute;
-  inset: -4px -8px;
-  z-index: -1;
-  background: url('/highlight.svg') no-repeat center / 100% 100%;
-}
-
-[data-theme="dark"] .install-guide__cta {
-  color: #18101A;
+  font-size: 1rem;
+  margin-bottom: var(--space-4);
 }
 
 .install-guide__cta:hover {
-  transform: scale(1.03);
+  opacity: 0.9;
+  transform: scale(1.02);
 }
 
-.install-guide__already {
-  margin-top: var(--space-4);
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
+.install-guide__hint {
   color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 /* ========== Suggested Prompts ========== */

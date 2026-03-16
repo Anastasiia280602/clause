@@ -4,15 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Clause</title>
-    <script>
-      // Load Office.js ONLY on /addin/ routes (it breaks history.replaceState in browser)
-      if (window.location.pathname.startsWith('/addin')) {
-        localStorage.setItem('clause-is-addin', '1');
-        var s = document.createElement('script');
-        s.src = 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
-        document.head.appendChild(s);
-      }
-    </script>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   </head>
   <body>
     <div id="root"></div>
