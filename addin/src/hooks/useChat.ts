@@ -235,9 +235,16 @@ export function useChat({ documentText, documentTitle, storageKey = "default" }:
         setMessages((prev) => [...prev, systemMsg]);
       } else {
         stopTicker();
-        const msg = err instanceof Error ? err.message : "Произошла ошибка";
-        setError(msg);
-        setMessages((prev) => prev.filter((m) => m.id !== aiMsg.id || m.content));
+        // Показываем ошибку как сообщение от ассистента, чтобы не терялась при перезагрузке
+        const errorContent = "Извините, произошла ошибка на моей стороне. Пожалуйста, попробуйте отправить сообщение ещё раз.";
+        setMessages((prev) => {
+          // Если AI-сообщение пустое — заменяем его на ошибку, иначе добавляем новое
+          const hasContent = prev.some((m) => m.id === aiMsg.id && m.content);
+          if (hasContent) {
+            return [...prev, { id: crypto.randomUUID(), role: "assistant" as const, content: errorContent }];
+          }
+          return prev.map((m) => m.id === aiMsg.id ? { ...m, content: errorContent } : m);
+        });
       }
     } finally {
       setIsStreaming(false);

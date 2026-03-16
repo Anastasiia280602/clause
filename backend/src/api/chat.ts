@@ -85,7 +85,9 @@ export async function chatRoutes(app: FastifyInstance) {
       documentText = result.value.trim();
     }
 
-    if (!documentText) {
+    // Пустой текст допустим в режиме без документа (браузер, общие вопросы)
+    // 400 только для multipart-загрузки пустого файла
+    if (!documentText && !contentType.includes("application/json")) {
       return reply.status(400).send({ error: "Документ пуст." });
     }
 
