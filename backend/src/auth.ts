@@ -116,7 +116,7 @@ export const auth = betterAuth({
             return {
               id: data.id,
               email: data.default_email,
-              name: data.display_name || data.real_name || "",
+              name: data.real_name || data.display_name || "",
               image: data.default_avatar_id
                 ? `https://avatars.yandex.net/get-yapic/${data.default_avatar_id}/islands-200`
                 : undefined,
