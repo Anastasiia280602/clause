@@ -72,16 +72,25 @@ export const auth = betterAuth({
       overrideDefaultEmailVerification: true,
       sendVerificationOTP: async ({ email, otp, type }) => {
         const subjects: Record<string, string> = {
-          "email-verification": "Код подтверждения — Clause",
-          "forget-password": "Сброс пароля — Clause",
-          "sign-in": "Код входа — Clause",
+          "email-verification": `${otp} — код подтверждения Clause`,
+          "forget-password": `${otp} — сброс пароля Clause`,
+          "sign-in": `${otp} — код входа Clause`,
         };
-        await resend.emails.send({
+        const titles: Record<string, string> = {
+          "email-verification": "Ваш код подтверждения:",
+          "forget-password": "Код для сброса пароля:",
+          "sign-in": "Код для входа:",
+        };
+        const digits = otp.split("").map(d => `<span style="display:inline-block;font-family:'Georgia',serif;font-size:32px;font-weight:bold;color:#2d1b4e;letter-spacing:0;margin:0 6px">${d}</span>`).join("");
+        const { error } = await resend.emails.send({
           from: "Clause <noreply@getclause.ru>",
           to: email,
-          subject: subjects[type] || "Код — Clause",
-          html: `<p>Ваш код: <strong>${otp}</strong></p><p>Код действителен 10 минут.</p>`,
+          subject: subjects[type] || `${otp} — Clause`,
+          html: `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#faf9f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"><table width="100%" cellpadding="0" cellspacing="0" style="background:#faf9f6;padding:40px 0"><tr><td align="center"><table width="480" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;padding:40px;box-shadow:0 1px 3px rgba(0,0,0,0.08)"><tr><td align="center" style="padding-bottom:24px;font-family:'Georgia',serif;font-size:24px;font-weight:bold;font-style:italic;color:#2d1b4e">Clause</td></tr><tr><td align="center" style="padding-bottom:16px;font-size:15px;color:#888">${titles[type] || "Ваш код:"}</td></tr><tr><td align="center" style="padding-bottom:24px">${digits}</td></tr><tr><td align="center" style="font-size:13px;color:#aaa">Код действителен 10 минут</td></tr></table></td></tr></table></body></html>`,
         });
+        if (error) {
+          console.error("Failed to send OTP email:", error);
+        }
       },
     }),
     genericOAuth({

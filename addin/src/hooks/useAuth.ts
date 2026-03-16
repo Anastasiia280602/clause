@@ -140,12 +140,7 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
         saveBearerToken(result.data.token as string);
       }
 
-      // Отправляем OTP для подтверждения email
-      await authClient.emailOtp.sendVerificationOtp({
-        email: data.email,
-        type: "email-verification",
-      });
-
+      // OTP отправляется автоматически через sendVerificationOnSignUp
       setPendingEmail(data.email);
       setPendingVerification(data.email);
     },

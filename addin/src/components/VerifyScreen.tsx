@@ -10,6 +10,20 @@ interface VerifyScreenProps {
 
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN = 60;
+const COOLDOWN_KEY = "clause-otp-cooldown-until";
+
+function getRemainingCooldown(): number {
+  try {
+    const until = Number(localStorage.getItem(COOLDOWN_KEY) || 0);
+    return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  } catch { return 0; }
+}
+
+function setCooldownUntil() {
+  try {
+    localStorage.setItem(COOLDOWN_KEY, String(Date.now() + RESEND_COOLDOWN * 1000));
+  } catch { /* ignore */ }
+}
 
 export function VerifyScreen({
   email,
@@ -19,9 +33,16 @@ export function VerifyScreen({
   isLoading,
 }: VerifyScreenProps) {
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN);
+  const [cooldown, setCooldown] = useState(() => getRemainingCooldown() || RESEND_COOLDOWN);
   const [shake, setShake] = useState(false);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Сохраняем cooldown при первом рендере (если свежий)
+  useEffect(() => {
+    if (getRemainingCooldown() === 0 && cooldown === RESEND_COOLDOWN) {
+      setCooldownUntil();
+    }
+  }, []);
 
   // Обратный отсчёт для повторной отправки
   useEffect(() => {
@@ -87,6 +108,7 @@ export function VerifyScreen({
   const handleResend = async () => {
     if (cooldown > 0 || isLoading) return;
     await onResend(email);
+    setCooldownUntil();
     setCooldown(RESEND_COOLDOWN);
   };
 
