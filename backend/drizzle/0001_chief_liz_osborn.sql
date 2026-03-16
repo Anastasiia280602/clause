@@ -1,0 +1,1 @@
+ALTER TABLE "chat_sessions" ALTER COLUMN "document_text" DROP NOT NULL;

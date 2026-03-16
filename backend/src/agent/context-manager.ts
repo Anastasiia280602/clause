@@ -17,14 +17,18 @@ type OpenAIMessage = OpenAI.Chat.Completions.ChatCompletionMessageParam;
 
 export function buildMessages(
   systemPrompt: string,
-  documentText: string,
+  documentText: string | null,
   chatSummary: string | null,
   recentMessages: ChatMessage[],
   userMessage: string,
 ): OpenAIMessage[] {
-  const systemContent = chatSummary
-    ? `${systemPrompt}\n\n<document>\n${documentText}\n</document>\n\n<chat_summary>\n${chatSummary}\n</chat_summary>`
-    : `${systemPrompt}\n\n<document>\n${documentText}\n</document>`;
+  let systemContent = systemPrompt;
+  if (documentText) {
+    systemContent += `\n\n<document>\n${documentText}\n</document>`;
+  }
+  if (chatSummary) {
+    systemContent += `\n\n<chat_summary>\n${chatSummary}\n</chat_summary>`;
+  }
 
   const messages: OpenAIMessage[] = [
     { role: "system", content: systemContent },

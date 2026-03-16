@@ -17,11 +17,11 @@ async function executeToolCall(name: string, args: Record<string, unknown>): Pro
 }
 
 export async function* handleMessage(
-  documentText: string,
+  documentText: string | null,
   chatHistory: ChatMessage[],
   userMessage: string,
 ): AsyncGenerator<string> {
-  const documentTokens = countTokens(SYSTEM_PROMPT + documentText);
+  const documentTokens = countTokens(SYSTEM_PROMPT + (documentText ?? ""));
   const historyTokens = countTokens(
     chatHistory.map((m) => m.content).join("\n"),
   );

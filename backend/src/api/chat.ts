@@ -54,16 +54,15 @@ export async function chatRoutes(app: FastifyInstance) {
 
   // POST /api/sessions — upload .docx or send plain text, create session
   app.post("/api/sessions", async (request: FastifyRequest, reply: FastifyReply) => {
-    let documentText: string;
+    let documentText: string | null = null;
     let filename = "document";
 
     const contentType = request.headers["content-type"] ?? "";
 
     if (contentType.includes("application/json")) {
-      // Plain text from Office.js body.getText()
       const body = request.body as { text?: string; title?: string };
-      // Пустой текст допустим — режим без документа (браузер, общие вопросы)
-      documentText = body.text?.trim() ?? "";
+      const text = body.text?.trim();
+      documentText = text || null; // null = режим без документа
       filename = body.title || "без документа";
     } else {
       // Multipart .docx upload
@@ -85,13 +84,11 @@ export async function chatRoutes(app: FastifyInstance) {
       documentText = result.value.trim();
     }
 
-    // Пустой текст допустим в режиме без документа (браузер, общие вопросы)
-    // 400 только для multipart-загрузки пустого файла
-    if (!documentText && !contentType.includes("application/json")) {
+    if (documentText !== null && !documentText) {
       return reply.status(400).send({ error: "Документ пуст." });
     }
 
-    const pageCount = estimatePageCount(documentText);
+    const pageCount = documentText ? estimatePageCount(documentText) : 0;
     if (pageCount > MAX_PAGES) {
       return reply
         .status(400)
@@ -99,7 +96,7 @@ export async function chatRoutes(app: FastifyInstance) {
     }
 
     const sessionId = randomUUID();
-    const documentTitle = extractTitle(documentText, filename);
+    const documentTitle = documentText ? extractTitle(documentText, filename) : filename;
 
     await getDb().insert(chatSessions).values({
       id: sessionId,

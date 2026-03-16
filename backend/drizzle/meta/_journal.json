@@ -8,6 +8,13 @@
       "when": 1773669420119,
       "tag": "0000_colossal_the_fallen",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1773679216459,
+      "tag": "0001_chief_liz_osborn",
+      "breakpoints": true
     }
   ]
 }

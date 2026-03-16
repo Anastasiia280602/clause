@@ -56,7 +56,7 @@ export const roleEnum = pgEnum("message_role", ["user", "assistant"]);
 export const chatSessions = pgTable("chat_sessions", {
   id: uuid("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-  documentText: text("document_text").notNull(),
+  documentText: text("document_text"),
   documentTitle: text("document_title").notNull(),
   chatSummary: text("chat_summary"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
