@@ -90,13 +90,16 @@ export function ChatPage({ userName }: ChatPageProps) {
             <h1 className="chat-page__title">
               {firstName ? `${firstName}, чем могу помочь?` : "Чем могу помочь?"}
             </h1>
+            <p className="chat-page__subtitle-muted">
+              Задайте вопрос по российскому праву или загрузите договор через Word
+            </p>
           </div>
           <div className="chat-page__suggestions">
             {emptySuggestions.map((text) => (
               <button
                 key={text}
                 type="button"
-                className="chat-page__suggestion"
+                className="chat-page__suggestion-link"
                 onClick={() => handleSuggestion(text)}
               >
                 {text}

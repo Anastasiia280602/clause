@@ -142,10 +142,16 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
     // Don't reload messages if we're currently streaming (session just created)
     if (isStreaming) return;
     fetchMessages(activeSessionId).then(setMessages);
-    // Restore suggestions from server data
-    const session = sessions.find((s) => s.id === activeSessionId);
-    setSuggestions(session?.lastSuggestions ?? []);
   }, [activeSessionId]);
+
+  // Restore suggestions when sessions data is available
+  useEffect(() => {
+    if (!activeSessionId || isStreaming) return;
+    const session = sessions.find((s) => s.id === activeSessionId);
+    if (session?.lastSuggestions) {
+      setSuggestions(session.lastSuggestions);
+    }
+  }, [activeSessionId, sessions]);
 
   // ── Typewriter ──────────────────────────────────────────────────────────
 
@@ -303,11 +309,13 @@ export function useChat({ documentText, documentTitle }: UseChatOptions = {}) {
           silentAbortRef.current = false;
           stopTicker();
         } else {
-          await waitForTickerDone(aiMsg.id);
-          setMessages((prev) => [
-            ...prev,
-            { id: crypto.randomUUID(), role: "system", content: "Генерация остановлена" },
-          ]);
+          stopTicker();
+          // Replace AI message with "stopped" and add system message
+          setMessages((prev) =>
+            prev
+              .filter((m) => m.id !== aiMsg.id)
+              .concat({ id: crypto.randomUUID(), role: "system", content: "Генерация остановлена" }),
+          );
         }
       } else {
         stopTicker();

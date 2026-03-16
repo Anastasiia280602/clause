@@ -468,6 +468,31 @@
   transform: scale(0.98);
 }
 
+.chat-page__subtitle-muted {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-top: var(--space-2);
+}
+
+.chat-page__suggestion-link {
+  background: none;
+  border: none;
+  padding: var(--space-1) 0;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: left;
+  text-decoration: none;
+  transition: color var(--duration-fast);
+}
+
+.chat-page__suggestion-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 /* ========== Install Page ========== */
 .install-page {
   max-width: 800px;

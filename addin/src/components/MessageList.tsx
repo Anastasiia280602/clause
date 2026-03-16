@@ -87,11 +87,24 @@ export function MessageList({ messages, isStreaming, hasFirstToken, toolStatus, 
   );
 }
 
+function cleanAiContent(text: string): string {
+  return text
+    .replace(/```(?:tool_call|json)?\s*suggest_next_questions[\s\S]*?```/g, "")
+    .replace(/suggest_next_questions\(\{[\s\S]*?\}\)/g, "")
+    .replace(/to=suggest_next_questions[^\n]*/g, "")
+    .replace(/\{"questions":\s*\[[\s\S]*?\]\}/g, "")
+    .replace(/json_object\s*\{"questions"[\s\S]*?\}/g, "")
+    .replace(/天天中彩票的/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function AiMessage({ content, isStreaming, onToast }: { content: string; isStreaming: boolean; onToast: (msg: string) => void }) {
   const [copied, setCopied] = useState(false);
+  const displayContent = cleanAiContent(content);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(content);
+    await navigator.clipboard.writeText(displayContent);
     setCopied(true);
     onToast("Скопировано ✓");
     setTimeout(() => setCopied(false), 2000);
@@ -100,7 +113,7 @@ function AiMessage({ content, isStreaming, onToast }: { content: string; isStrea
   return (
     <div className="message__ai">
       <div className={`message__ai-content ${isStreaming ? "streaming-cursor" : ""}`}>
-        <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
+        <Markdown remarkPlugins={[remarkGfm]}>{displayContent}</Markdown>
       </div>
       {!isStreaming && content && (
         <div className="message__actions">
