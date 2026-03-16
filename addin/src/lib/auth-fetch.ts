@@ -36,7 +36,7 @@ async function tryRefreshToken(): Promise<string | null> {
     const res = await fetch(`${API_BASE}/api/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify({ refreshToken, accessToken: localStorage.getItem("clause-access-token") || "" }),
     });
     if (!res.ok) return null;
     const data = await res.json();

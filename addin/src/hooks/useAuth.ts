@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { API_BASE } from "../config.js";
+import { env } from "../lib/env.js";
 
 interface User {
   id: string;
@@ -37,7 +38,7 @@ async function tryRefresh(): Promise<string | null> {
     const res = await fetch(`${API_BASE}/api/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
+      body: JSON.stringify({ refreshToken, accessToken: localStorage.getItem("clause-access-token") || "" }),
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -65,9 +66,7 @@ export function useAuth(): AuthState {
         const me = await fetchMe(token);
         if (me && !cancelled) {
           setUser(me);
-          if (window.location.pathname === '/login') {
-            window.history.replaceState({}, '', '/');
-          }
+
           setIsLoading(false);
           return;
         }
@@ -118,15 +117,17 @@ export function useAuth(): AuthState {
       });
       const { sessionId, authUrl } = await res.json();
 
-      // 2. Open system browser
-      if (typeof Office !== "undefined" && Office.context?.ui?.openBrowserWindow) {
+      // 2. Open auth URL
+      if (env.isOffice && typeof Office !== "undefined" && Office.context?.ui?.openBrowserWindow) {
+        // Add-in: open in system browser, poll for result
         Office.context.ui.openBrowserWindow(authUrl);
       } else {
-        // Fallback for browser testing
-        window.open(authUrl, "_blank");
+        // Browser: standard redirect (no popup, no polling)
+        window.location.href = authUrl;
+        return; // Don't start polling — backend callback will handle everything
       }
 
-      // 3. Poll for completion
+      // 3. Poll for completion (add-in only)
       const pollInterval = setInterval(async () => {
         try {
           const statusRes = await fetch(`${API_BASE}/api/auth/status/${sessionId}`);
@@ -170,10 +171,6 @@ export function useAuth(): AuthState {
       setUser(data.user);
     } else {
       fetchMe(data.accessToken).then((me) => { if (me) setUser(me); });
-    }
-    // Clean URL after login (remove /login path)
-    if (window.location.pathname === '/login') {
-      window.history.replaceState({}, '', '/');
     }
   }, []);
 

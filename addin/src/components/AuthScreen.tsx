@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { API_BASE } from "../config.js";
+import { env } from "../lib/env.js";
 
 interface AuthScreenProps {
   onLogin: (provider: "yandex" | "google" | "email") => void;
@@ -76,7 +77,7 @@ export function AuthScreen({ onLogin, onEmailAuth }: AuthScreenProps) {
   return (
     <div className="auth-screen">
       <div className="auth-screen__content">
-        {!(typeof Office !== "undefined" && Office.context?.host) && (
+        {!env.isOffice && (
           <a href="https://getclause.ru" className="auth-screen__back-link">&larr; На главную</a>
         )}
         <img src="/logo-full.svg" alt="Clause" className="auth-screen__logo" />

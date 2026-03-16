@@ -38,35 +38,6 @@ async function generateRefreshToken(userId: string): Promise<string> {
   return token;
 }
 
-function callbackHtml(accessToken: string, refreshToken: string): string {
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"></head>
-<body>
-<p style="font-family:sans-serif;text-align:center;margin-top:40vh;">Авторизация успешна. Окно закроется автоматически.</p>
-<script>
-  var msg = JSON.stringify({ type: 'auth', accessToken: '${accessToken}', refreshToken: '${refreshToken}' });
-  // Office Dialog API
-  if (typeof Office !== 'undefined' && Office.context && Office.context.ui) {
-    Office.context.ui.messageParent(msg);
-  }
-  // Popup opened by window.open — postMessage to opener
-  if (window.opener) {
-    var origin = window.location.hostname === 'localhost' ? '*' : 'https://app.getclause.ru';
-    window.opener.postMessage(JSON.parse(msg), origin);
-    window.close();
-  } else {
-    // Direct browser flow (no opener) — store tokens and redirect
-    try {
-      localStorage.setItem('clause-access-token', '${accessToken}');
-      localStorage.setItem('clause-refresh-token', '${refreshToken}');
-    } catch(e) {}
-    window.location.href = '/';
-  }
-</script>
-<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-</body></html>`;
-}
-
 interface OAuthUserInfo {
   providerId: string;
   email: string;
@@ -160,13 +131,25 @@ async function handleOAuthCallback(provider: "yandex" | "google", info: OAuthUse
       // Try to close the window — the polling in the app will pick up the tokens.
       // If window.close() is blocked by browser, redirect to landing after a delay.
       try { window.close(); } catch(e) {}
-      setTimeout(function(){ window.location.href = 'https://getclause.ru'; }, 3000);
+      setTimeout(function(){ window.location.href = '/chat'; }, 3000);
     </script>
   </div>
 </body></html>`);
   }
 
-  reply.type("text/html").send(callbackHtml(accessToken, refreshToken));
+  // No state — direct browser flow. Store tokens in localStorage and redirect to /chat.
+  reply.type("text/html; charset=utf-8").send(`<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<p style="font-family:sans-serif;text-align:center;margin-top:40vh;">Авторизация успешна...</p>
+<script>
+  try {
+    localStorage.setItem('clause-access-token', '${accessToken}');
+    localStorage.setItem('clause-refresh-token', '${refreshToken}');
+  } catch(e) {}
+  window.location.href = '/chat';
+</script>
+</body></html>`);
 }
 
 // ── Yandex OAuth ─────────────────────────────────────────────────────────────
@@ -490,14 +473,6 @@ export async function authRoutes(app: FastifyInstance) {
     });
   });
 
-  // GET /api/auth/yandex — redirect to Yandex OAuth
-  app.get("/api/auth/yandex", async (_request: FastifyRequest, reply: FastifyReply) => {
-    const clientId = process.env["YANDEX_CLIENT_ID"];
-    const redirectUri = process.env["YANDEX_REDIRECT_URI"];
-    const url = `https://oauth.yandex.ru/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri!)}`;
-    return reply.redirect(url);
-  });
-
   // GET /api/auth/yandex/callback
   app.get<{ Querystring: { code: string; state?: string } }>(
     "/api/auth/yandex/callback",
@@ -515,14 +490,6 @@ export async function authRoutes(app: FastifyInstance) {
       }
     },
   );
-
-  // GET /api/auth/google — redirect to Google OAuth
-  app.get("/api/auth/google", async (_request: FastifyRequest, reply: FastifyReply) => {
-    const clientId = process.env["GOOGLE_CLIENT_ID"];
-    const redirectUri = process.env["GOOGLE_REDIRECT_URI"];
-    const url = `https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri!)}&scope=${encodeURIComponent("email profile")}`;
-    return reply.redirect(url);
-  });
 
   // GET /api/auth/google/callback
   app.get<{ Querystring: { code: string; state?: string } }>(
