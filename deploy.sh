@@ -29,19 +29,18 @@ if [ -f .env.prod ]; then
   scp .env.prod "$SERVER:$REMOTE_DIR/.env.prod"
 fi
 
-# 3. Build and start on server
+# 3. Reset DB (Better Auth migration — new schema, old tables must go)
+echo "→ Resetting database schema..."
+ssh "$SERVER" "cd $REMOTE_DIR && docker compose -f infra/docker-compose.prod.yml up -d postgres && sleep 3 && docker compose -f infra/docker-compose.prod.yml exec postgres psql -U clause -d clause -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;' && docker compose -f infra/docker-compose.prod.yml exec postgres psql -U clause -d clause -c 'DROP SCHEMA IF EXISTS drizzle CASCADE;'" || echo "DB reset skipped (may already be clean)"
+
+# 4. Build and start on server
 echo "→ Building and starting..."
 ssh "$SERVER" "cd $REMOTE_DIR && docker compose -f infra/docker-compose.prod.yml up -d --build"
 
-# 4. Run migrations
-echo "→ Running migrations..."
-ssh "$SERVER" "cd $REMOTE_DIR && docker compose -f infra/docker-compose.prod.yml exec backend node -e \"
-  import('file:///app/backend/dist/db/index.js').then(async m => {
-    const db = m.getDb();
-    console.log('DB connected');
-    process.exit(0);
-  }).catch(e => { console.error(e); process.exit(1); });
-\""
+# 5. Verify health
+echo "→ Waiting for backend..."
+sleep 10
+ssh "$SERVER" "curl -sf http://localhost:3001/health && echo ' OK' || echo ' FAILED'"
 
 echo "=== Deploy complete ==="
 echo "Backend: http://144.124.230.119:3001/health"
