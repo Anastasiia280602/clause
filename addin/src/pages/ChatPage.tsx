@@ -17,11 +17,11 @@ const DEFAULT_SUGGESTIONS = [
 ];
 
 export function ChatPage({ user }: ChatPageProps) {
-  const { documentHash, documentTitle, documentText, refreshDocument } = useDocumentHash();
+  const { documentHash, documentTitle, documentText, isOfficeReady, refreshDocument } = useDocumentHash();
   const { messages, suggestions, isStreaming, hasFirstToken, toolStatus, error, sendMessage, stopGeneration } = useChat({
-    documentText,
-    documentTitle,
-    storageKey: documentHash,
+    documentText: isOfficeReady ? documentText : "",
+    documentTitle: isOfficeReady ? documentTitle : "",
+    storageKey: isOfficeReady ? documentHash : "browser-chat",
   });
 
   const [input, setInput] = useState("");

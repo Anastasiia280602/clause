@@ -174,18 +174,19 @@ export function useAuth(): AuthState {
     }
   }, []);
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(() => {
     const refreshToken = localStorage.getItem("clause-refresh-token");
-    try {
-      await fetch(`${API_BASE}/api/auth/logout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      });
-    } catch { /* ignore */ }
+    const accessToken = localStorage.getItem("clause-access-token");
+    // Мгновенный logout — не ждём сервер
     localStorage.removeItem("clause-access-token");
     localStorage.removeItem("clause-refresh-token");
     setUser(null);
+    // Фоновый запрос (с accessToken чтобы backend не сканировал всю БД)
+    fetch(`${API_BASE}/api/auth/logout`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken, accessToken: accessToken || "" }),
+    }).catch(() => {});
   }, []);
 
   return { user, isLoading, oauthPending, login, loginWithEmail, logout };
