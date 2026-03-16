@@ -45,7 +45,8 @@ const MonitorIcon = () => (
 const themeLabels = { light: "Светлая тема", dark: "Тёмная тема", system: "Системная тема" } as const;
 
 export function AppLayout({ user, onLogout }: AppLayoutProps) {
-  const { mode, cycleTheme } = useTheme();
+  const { mode, resolved, cycleTheme } = useTheme();
+  const logoSrc = resolved === "dark" ? "/logo-full-dark.svg" : "/logo-full.svg";
 
   // In Office add-in, skip sidebar — use simple layout
   if (env.isOffice) {
@@ -57,7 +58,7 @@ export function AppLayout({ user, onLogout }: AppLayoutProps) {
       {/* Mobile top nav (<=640px) */}
       <div className="mobile-topnav">
         <div className="mobile-topnav__header">
-          <NavLink to="/chat"><img src="/logo-full.svg" alt="Clause" className="mobile-topnav__logo" /></NavLink>
+          <NavLink to="/chat"><img src={logoSrc} alt="Clause" className="mobile-topnav__logo" /></NavLink>
         </div>
         <nav className="mobile-topnav__tabs">
           <NavLink
@@ -96,7 +97,12 @@ export function AppLayout({ user, onLogout }: AppLayoutProps) {
       {/* Desktop sidebar (>640px) */}
       <aside className="sidebar">
         <div className="sidebar__top">
-          <NavLink to="/chat" className="sidebar__logo-link"><img src="/logo-full.svg" alt="Clause" className="sidebar__logo" /></NavLink>
+          <div className="sidebar__logo-row">
+            <NavLink to="/chat" className="sidebar__logo-link"><img src={logoSrc} alt="Clause" className="sidebar__logo" /></NavLink>
+            <button type="button" className="sidebar__theme-toggle" onClick={cycleTheme} title={themeLabels[mode]}>
+              {mode === "light" ? <SunIcon /> : mode === "dark" ? <MoonIcon /> : <MonitorIcon />}
+            </button>
+          </div>
           <nav className="sidebar__nav">
             <NavLink
               to="/chat"
@@ -137,10 +143,6 @@ export function AppLayout({ user, onLogout }: AppLayoutProps) {
               <span className="sidebar__user-email">{user.email}</span>
             </div>
             <div className="sidebar__actions">
-              <button type="button" className="sidebar__theme-toggle" onClick={cycleTheme} title={themeLabels[mode]}>
-                {mode === "light" ? <SunIcon /> : mode === "dark" ? <MoonIcon /> : <MonitorIcon />}
-                <span>{themeLabels[mode]}</span>
-              </button>
               <button type="button" className="sidebar__logout" onClick={onLogout}>
                 Выйти
               </button>

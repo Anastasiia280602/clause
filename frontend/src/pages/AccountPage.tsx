@@ -1,6 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authClient } from "../lib/auth-client";
 
+const API_BASE = import.meta.env.VITE_API_BASE ?? "";
+
+const FEATURES = [
+  "Чат с документом",
+  "Проверка реквизитов",
+  "Анализ рисков",
+  "Приоритетная поддержка",
+];
+
+const TIERS = [
+  { name: "Бесплатно", files: "1 файл/мес", price: "0", currency: "₽", period: "", included: 2, recommended: false },
+  { name: "Старт", files: "3 файла/мес", price: "190", currency: "₽", period: "/мес", included: 2, recommended: false },
+  { name: "Про", files: "10 файлов/мес", price: "490", currency: "₽", period: "/мес", included: 3, recommended: true },
+  { name: "Бизнес", files: "30 файлов/мес", price: "990", currency: "₽", period: "/мес", included: 4, recommended: false },
+];
+
 interface User {
   id: string;
   name: string;
@@ -115,6 +131,18 @@ function EditableName({
 }
 
 export function AccountPage({ user, onLogout }: AccountPageProps) {
+  const [chatCount, setChatCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("bearer_token");
+    fetch(`${API_BASE}/api/sessions`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("fetch failed"))))
+      .then((data: unknown[]) => setChatCount(data.length))
+      .catch(() => setChatCount(null));
+  }, []);
+
   if (!user) {
     return (
       <div className="page">
@@ -161,17 +189,53 @@ export function AccountPage({ user, onLogout }: AccountPageProps) {
         {/* Подписка */}
         <div className="account-page__section">
           <h2 className="account-page__section-title">Подписка</h2>
-          <div className="account-page__card">
-            <div className="account-page__plan-row">
-              <span className="account-page__plan-name">Бесплатный план</span>
-              <span className="account-page__badge account-page__badge--green">
-                Активна
-              </span>
-            </div>
+          <div className="account-page__tiers-grid">
+            {TIERS.map((tier, tierIdx) => {
+              const isCurrent = tierIdx === 0;
+              return (
+                <div
+                  key={tier.name}
+                  className={`account-page__tier-card${tier.recommended ? " account-page__tier-card--recommended" : ""}`}
+                  style={isCurrent ? { borderColor: "var(--color-burgundy-900)", borderWidth: 2 } : undefined}
+                >
+                  {tier.recommended && (
+                    <span className="account-page__tier-badge">Популярный</span>
+                  )}
+                  {isCurrent && (
+                    <span className="account-page__badge account-page__badge--green" style={{ position: "absolute", top: 8, right: 8 }}>
+                      Активна
+                    </span>
+                  )}
+                  <p className="account-page__tier-name">{tier.name}</p>
+                  <p className="account-page__tier-files">{tier.files}</p>
+                  <div className="account-page__tier-price">
+                    <span className="account-page__tier-price-value">{tier.price}</span>
+                    <span className="account-page__tier-price-unit">{tier.currency}{tier.period}</span>
+                  </div>
+                  <div className="account-page__tier-divider" />
+                  <ul className="account-page__tier-features">
+                    {FEATURES.map((feature, i) => (
+                      <li key={feature} className="account-page__tier-feature">
+                        <span className={i < tier.included ? "account-page__tier-check" : "account-page__tier-dash"}>
+                          {i < tier.included ? "✓" : "–"}
+                        </span>
+                        <span style={{ opacity: i < tier.included ? 1 : 0.4 }}>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {isCurrent ? (
+                    <button type="button" className="account-page__tier-btn account-page__tier-btn--current" disabled>
+                      Текущий план
+                    </button>
+                  ) : (
+                    <button type="button" className="account-page__tier-btn" disabled>
+                      Скоро
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <p className="account-page__coming-soon">
-            Расширенные тарифы — скоро
-          </p>
         </div>
 
         {/* Использование */}
@@ -180,14 +244,14 @@ export function AccountPage({ user, onLogout }: AccountPageProps) {
           <div className="account-page__stats-grid">
             <div className="account-page__stat-card">
               <span className="account-page__stat-label">Чатов</span>
-              <span className="account-page__stat-value">—</span>
+              <span className="account-page__stat-value">{chatCount !== null ? chatCount : "—"}</span>
             </div>
             <div className="account-page__stat-card">
               <span className="account-page__stat-label">Сообщений</span>
               <span className="account-page__stat-value">—</span>
             </div>
             <div className="account-page__stat-card">
-              <span className="account-page__stat-label">Проверок реквизитов</span>
+              <span className="account-page__stat-label">Документов проанализировано</span>
               <span className="account-page__stat-value">—</span>
             </div>
           </div>
