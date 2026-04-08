@@ -34,10 +34,10 @@ services:
     restart: always
     environment:
       PORT: "3000"
-      FLOWISE_USERNAME: admin
-      FLOWISE_PASSWORD: Clause2026!
       APIKEY_STORAGE_TYPE: json
       LOG_LEVEL: info
+      FLOWISE_USERNAME: admin
+      FLOWISE_PASSWORD: Clause2026!
     volumes:
       - flowise_data:/root/.flowise
 
