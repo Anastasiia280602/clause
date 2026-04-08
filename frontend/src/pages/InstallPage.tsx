@@ -35,9 +35,9 @@ export function InstallPage() {
           {/* Scene 2 — reversed */}
           <div className="install-page__scene install-page__scene--reverse">
             <div className="install-page__scene-text">
-              <h3 className="install-page__scene-title">Перейдите во Вставка → Надстройки</h3>
+              <h3 className="install-page__scene-title">Установите манифест Clause</h3>
               <p className="install-page__scene-body">
-                В ленте Word откройте вкладку «Вставка», нажмите «Надстройки» и найдите Clause в магазине AppSource.
+                Скачайте файл манифеста и скопируйте его в папку надстроек Word. Перезапустите Word — Clause появится на панели.
               </p>
             </div>
             <div className="install-page__scene-illustration">
@@ -117,12 +117,11 @@ export function InstallPage() {
         </div>
 
         <a
-          href="https://appsource.microsoft.com"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/manifest.prod.xml"
+          download="clause-manifest.xml"
           className="install-page__cta"
         >
-          Открыть AppSource
+          Скачать манифест
         </a>
 
         <div className="install-page__info">
@@ -132,7 +131,9 @@ export function InstallPage() {
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
           <span>
-            Чат с AI работает и в браузере. Установив add-in, вы сможете анализировать документы не выходя из Word.
+            <strong>Mac:</strong> скопируйте файл в ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/<br />
+            <strong>Windows:</strong> скопируйте в %LOCALAPPDATA%\Microsoft\Office\16.0\Wef\<br />
+            Перезапустите Word — Clause появится в надстройках.
           </span>
         </div>
       </div>
