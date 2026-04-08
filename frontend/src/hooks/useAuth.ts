@@ -98,18 +98,19 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
         email,
         password,
         fetchOptions: env.isOffice
-          ? { headers: { "x-request-token": "true" } }
+          ? {
+              headers: { "x-request-token": "true" },
+              onResponse(ctx) {
+                const token = ctx.response.headers.get("set-auth-token");
+                if (token) saveBearerToken(token);
+              },
+            }
           : undefined,
       });
 
       if (result.error) {
         setError(result.error.message ?? "Ошибка входа");
         return;
-      }
-
-      // Сохраняем bearer token для add-in
-      if (env.isOffice && result.data?.token) {
-        saveBearerToken(result.data.token as string);
       }
     },
     [],

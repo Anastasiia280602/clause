@@ -33,6 +33,7 @@ async function main() {
       ...(process.env["NODE_ENV"] !== "production" ? [/^https?:\/\/localhost(:\d+)?$/] : []),
     ],
     credentials: true,
+    exposedHeaders: ["set-auth-token"],
   });
 
   // Better Auth catch-all with per-endpoint rate limits

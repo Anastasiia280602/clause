@@ -6,4 +6,12 @@ import { API_BASE } from "../config";
 export const authClient = createAuthClient({
   baseURL: API_BASE || undefined,
   plugins: [emailOTPClient(), genericOAuthClient()],
+  fetchOptions: {
+    onRequest(ctx) {
+      const token = localStorage.getItem("bearer_token");
+      if (token) {
+        (ctx.headers as Headers).set("Authorization", `Bearer ${token}`);
+      }
+    },
+  },
 });
