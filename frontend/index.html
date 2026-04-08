@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Clause</title>
     <script>
-      // Office.js грузим ТОЛЬКО в add-in контексте (Word загружает страницу в iframe).
-      // В браузере Office.js ломает window.history, что крашит React Router.
-      // Определяем: если есть window.external.GetContext (Office iframe) или referrer содержит office,
-      // или localStorage флаг от предыдущей загрузки в Word.
-      if (window.frameElement || window !== window.parent || localStorage.getItem('clause-office-env') === '1') {
-        localStorage.setItem('clause-office-env', '1');
+      // Office.js грузим ТОЛЬКО в add-in контексте.
+      // Манифест добавляет ?office=1 к URL — так надёжно определяем контекст.
+      // window.frameElement/parent не работают: Word открывает webview, а не iframe.
+      var isOfficeContext = new URLSearchParams(window.location.search).get('office') === '1'
+        || window.frameElement !== null
+        || window !== window.parent;
+      if (isOfficeContext) {
         var s = document.createElement('script');
         s.src = 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
         document.head.appendChild(s);
+      } else {
+        // Чистим устаревший флаг, чтобы браузер не грузил Office.js
+        try { localStorage.removeItem('clause-office-env'); } catch(e) {}
       }
     </script>
   </head>

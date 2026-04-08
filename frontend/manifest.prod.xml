@@ -22,7 +22,7 @@
   </Hosts>
 
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://app.getclause.ru" />
+    <SourceLocation DefaultValue="https://app.getclause.ru/?office=1" />
   </DefaultSettings>
 
   <Permissions>ReadWriteDocument</Permissions>
@@ -78,7 +78,7 @@
         <bt:Image id="Icon.80x80" DefaultValue="https://app.getclause.ru/assets/icon-80.png" />
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://app.getclause.ru" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://app.getclause.ru/?office=1" />
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://getclause.ru" />
       </bt:Urls>
       <bt:ShortStrings>
