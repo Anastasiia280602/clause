@@ -50,11 +50,56 @@ export async function addinAuthRoutes(app: FastifyInstance) {
     });
 
     const baseUrl = process.env["BASE_URL"] || "http://localhost:3001";
-    // Better Auth OAuth URL — стандартный редирект
-    // callbackURL указывает куда Better Auth перенаправит после OAuth
-    const authUrl = `${baseUrl}/api/auth/sign-in/social?provider=${provider}&callbackURL=${encodeURIComponent(`${baseUrl}/api/addin-auth/callback?code=${sessionCode}`)}`;
+    // Открываем промежуточную страницу, которая сделает POST к sign-in/social.
+    // Прямой GET к sign-in/social возвращает JSON (не редирект) — браузер не идёт к OAuth-провайдеру.
+    const authUrl = `${baseUrl}/api/addin-auth/start?provider=${provider}&code=${sessionCode}`;
 
     return reply.send({ sessionCode, authUrl });
+  });
+
+  // Промежуточная страница — делает POST к sign-in/social из контекста системного браузера,
+  // чтобы Better Auth корректно сохранил state-cookie и перенаправил к OAuth-провайдеру.
+  app.get<{ Querystring: { provider?: string; code?: string } }>("/api/addin-auth/start", async (request, reply) => {
+    const { provider, code } = request.query;
+    if (!provider || !code || !pendingAuths.has(code)) {
+      return reply.status(400).type("text/html").send("<h1>Ошибка</h1><p>Сессия не найдена или истекла.</p>");
+    }
+
+    const baseUrl = process.env["BASE_URL"] || "http://localhost:3001";
+    const callbackUrl = `${baseUrl}/api/addin-auth/callback?code=${code}`;
+
+    return reply.type("text/html").send(`<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Авторизация Clause...</title>
+  <style>body{font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fafaf8;color:#1a1a1a}p{font-size:16px;color:#666}</style>
+</head>
+<body>
+  <p>Переходим к авторизации&hellip;</p>
+  <script>
+    (async function() {
+      try {
+        const res = await fetch('/api/auth/sign-in/social', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: ${JSON.stringify(provider)}, callbackURL: ${JSON.stringify(callbackUrl)} }),
+          credentials: 'include'
+        });
+        const data = await res.json();
+        const url = data.url || data.redirect;
+        if (url) {
+          window.location.href = url;
+        } else {
+          document.querySelector('p').textContent = 'Ошибка: не удалось получить ссылку для авторизации.';
+        }
+      } catch (e) {
+        document.querySelector('p').textContent = 'Ошибка соединения: ' + e.message;
+      }
+    })();
+  </script>
+</body>
+</html>`);
   });
 
   // Callback после OAuth — рендерит страницу "Успешно"
