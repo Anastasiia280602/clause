@@ -133,6 +133,7 @@ export function ChatPage({ userName }: ChatPageProps) {
         value={input}
         onChange={setInput}
         onSend={handleSend}
+        onSendDirect={handleSuggestion}
         onStop={stopGeneration}
         isStreaming={isStreaming}
       />

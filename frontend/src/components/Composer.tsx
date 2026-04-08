@@ -8,12 +8,13 @@ interface ComposerProps {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
+  onSendDirect?: (text: string) => void;
   onStop: () => void;
   isStreaming: boolean;
   disabled?: boolean;
 }
 
-export function Composer({ value, onChange, onSend, onStop, isStreaming, disabled }: ComposerProps) {
+export function Composer({ value, onChange, onSend, onSendDirect, onStop, isStreaming, disabled }: ComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -48,25 +49,33 @@ export function Composer({ value, onChange, onSend, onStop, isStreaming, disable
       const form = new FormData();
       form.append("audio", blob, "recording.webm");
 
+      const headers: Record<string, string> = {};
+      const token = localStorage.getItem("bearer_token");
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
       const res = await fetch(`${API_BASE}/api/voice/transcribe`, {
         method: "POST",
         body: form,
         credentials: "include",
+        headers,
       });
 
       if (!res.ok) throw new Error("Transcription failed");
 
       const data = (await res.json()) as { text: string };
       if (data.text) {
-        onChange(value ? `${value} ${data.text}` : data.text);
-        textareaRef.current?.focus();
+        if (onSendDirect) {
+          onSendDirect(data.text);
+        } else {
+          onChange(data.text);
+        }
       }
     } catch (err) {
       console.error("Voice transcription error:", err);
     } finally {
       setVoiceState("idle");
     }
-  }, [onChange, value]);
+  }, [onChange, onSendDirect]);
 
   const toggleRecording = useCallback(async () => {
     if (voiceState === "recording") {
