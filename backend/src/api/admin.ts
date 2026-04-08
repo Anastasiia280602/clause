@@ -3,7 +3,7 @@ import { sql, eq, gte, count, countDistinct } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { user, chatSessions, messages } from "../db/schema.js";
 
-const ADMIN_USER = "admin";
+const ADMIN_USER = "admin@getclause.ru";
 const ADMIN_PASS = "Clause2026!";
 
 function checkBasicAuth(request: FastifyRequest, reply: FastifyReply): boolean {
@@ -84,13 +84,13 @@ export async function adminRoutes(app: FastifyInstance) {
 
   // GET /api/admin/daily
   app.get("/api/admin/daily", async () => {
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
     const newUsersDaily = await db.execute(sql`
       SELECT date_trunc('day', created_at)::date as day,
              COUNT(*) as count
       FROM "user"
-      WHERE created_at >= ${thirtyDaysAgo}
+      WHERE created_at >= ${thirtyDaysAgo}::timestamptz
       GROUP BY day ORDER BY day
     `);
 
@@ -100,7 +100,7 @@ export async function adminRoutes(app: FastifyInstance) {
              COUNT(DISTINCT cs.user_id) as active_users
       FROM messages m
       JOIN chat_sessions cs ON cs.id = m.session_id
-      WHERE m.created_at >= ${thirtyDaysAgo} AND m.role = 'user'
+      WHERE m.created_at >= ${thirtyDaysAgo}::timestamptz AND m.role = 'user'
       GROUP BY day ORDER BY day
     `);
 
