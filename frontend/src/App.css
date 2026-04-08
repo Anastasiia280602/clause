@@ -142,6 +142,67 @@
   color: var(--text-secondary);
 }
 
+/* ========== Add-in Layout ========== */
+.addin-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg-primary);
+}
+
+.addin-layout__content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.addin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  min-height: 40px;
+  /* padding-right увеличен, чтобы не перекрываться с системной кнопкой "i" Office */
+  padding: 0 40px 0 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+}
+
+.addin-header__logo {
+  height: 18px;
+  width: auto;
+}
+
+.addin-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.addin-header__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--text-tertiary);
+  transition: background 0.15s, color 0.15s;
+  text-decoration: none;
+}
+
+.addin-header__tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.addin-header__tab--active {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
 /* ========== Mobile Top Nav (<=640px) ========== */
 .mobile-topnav {
   display: none;

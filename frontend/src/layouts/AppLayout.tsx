@@ -32,9 +32,37 @@ export function AppLayout({ user, onLogout }: AppLayoutProps) {
   const { resolved, cycleTheme } = useTheme();
   const logoSrc = resolved === "dark" ? "/logo-full-dark.svg" : "/logo-full.svg";
 
-  // In Office add-in, skip sidebar — use simple layout
+  // In Office add-in: минимальный хедер с навигацией (без сайдбара)
   if (env.isOffice) {
-    return <Outlet />;
+    return (
+      <div className="addin-layout">
+        <header className="addin-header">
+          <img src={logoSrc} alt="Clause" className="addin-header__logo" />
+          <nav className="addin-header__nav">
+            <NavLink
+              to="/chat"
+              className={({ isActive }) => `addin-header__tab ${isActive ? "addin-header__tab--active" : ""}`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+            </NavLink>
+            <NavLink
+              to="/account"
+              className={({ isActive }) => `addin-header__tab ${isActive ? "addin-header__tab--active" : ""}`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </NavLink>
+          </nav>
+        </header>
+        <div className="addin-layout__content">
+          <Outlet />
+        </div>
+      </div>
+    );
   }
 
   return (
