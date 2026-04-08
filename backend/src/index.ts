@@ -4,6 +4,8 @@ import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import { chatRoutes } from "./api/chat.js";
 import { addinAuthRoutes } from "./api/addin-auth.js";
+import { voiceRoutes } from "./api/voice.js";
+import { adminRoutes } from "./api/admin.js";
 import { auth } from "./auth.js";
 
 async function main() {
@@ -30,6 +32,7 @@ async function main() {
     origin: [
       'https://getclause.ru',
       'https://app.getclause.ru',
+      'https://admin.getclause.ru',
       ...(process.env["NODE_ENV"] !== "production" ? [/^https?:\/\/localhost(:\d+)?$/] : []),
     ],
     credentials: true,
@@ -69,6 +72,8 @@ async function main() {
 
   await app.register(addinAuthRoutes);
   await app.register(chatRoutes);
+  await app.register(voiceRoutes);
+  await app.register(adminRoutes);
 
   app.get("/health", async () => {
     return { status: "ok" };

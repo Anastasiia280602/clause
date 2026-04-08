@@ -229,6 +229,18 @@ export function IconGoogle({ size = 24, className = "" }: IconProps) {
   );
 }
 
+export function IconMic(props: IconProps) {
+  return svg(
+    props,
+    <>
+      <path d="M12,2.5 C10.5,2.5 9.5,3.5 9.5,5 C9.5,7 9.5,9 9.5,11 C9.5,12.5 10.5,13.5 12,13.5 C13.5,13.5 14.5,12.5 14.5,11 C14.5,9 14.5,7 14.5,5 C14.5,3.5 13.5,2.5 12,2.5Z" />
+      <path d="M7,10 C7,13 9.2,15.5 12,15.5 C14.8,15.5 17,13 17,10" />
+      <path d="M12,15.5 C12,17 12,18.5 12,20" />
+      <path d="M9,20 C10,20 11,20 12,20 C13,20 14,20 15,20" />
+    </>
+  );
+}
+
 export function IconMagnifier(props: IconProps) {
   return svg(
     props,

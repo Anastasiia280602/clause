@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clause Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e1e4ed;
+      --text2: #8b8fa3;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .login-overlay {
+      position: fixed; inset: 0; background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .login-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 32px; width: 340px;
+    }
+    .login-box h2 { margin-bottom: 20px; font-size: 20px; }
+    .login-box input {
+      width: 100%; padding: 10px 14px; margin-bottom: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 14px;
+    }
+    .login-box button {
+      width: 100%; padding: 10px; background: var(--accent);
+      border: none; border-radius: 8px; color: #fff; font-size: 14px;
+      cursor: pointer; font-weight: 600;
+    }
+    .login-box button:hover { opacity: 0.9; }
+    .login-error { color: var(--red); font-size: 13px; margin-bottom: 10px; display: none; }
+
+    header {
+      padding: 20px 32px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header .refresh { background: none; border: 1px solid var(--border); color: var(--text2);
+      padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    header .refresh:hover { border-color: var(--text2); }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+    }
+    .stat-card .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-card .value { font-size: 28px; font-weight: 700; }
+
+    .section { margin-bottom: 32px; }
+    .section h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text2); }
+
+    .chart-wrap {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td { padding: 12px 16px; text-align: left; font-size: 13px; }
+    th { background: var(--bg); color: var(--text2); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+    td { border-top: 1px solid var(--border); }
+    tr:hover td { background: rgba(99,102,241,0.05); }
+
+    .funnel-bar {
+      height: 28px; border-radius: 4px; background: var(--accent);
+      transition: width 0.5s ease; min-width: 2px;
+    }
+    .funnel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .funnel-label { width: 200px; font-size: 13px; color: var(--text2); text-align: right; }
+    .funnel-value { font-size: 13px; font-weight: 600; min-width: 40px; }
+
+    .loading { text-align: center; color: var(--text2); padding: 40px; }
+  </style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>Clause Admin</h2>
+    <div class="login-error" id="loginError">Неверный логин или пароль</div>
+    <input type="text" id="loginUser" placeholder="Логин" autocomplete="username">
+    <input type="password" id="loginPass" placeholder="Пароль" autocomplete="current-password">
+    <button onclick="doLogin()">Войти</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <h1>Clause Admin</h1>
+    <button class="refresh" onclick="loadAll()">Обновить</button>
+  </header>
+  <div class="container">
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="section">
+      <h3>Активность за 30 дней</h3>
+      <div class="chart-wrap">
+        <canvas id="dailyChart" height="80"></canvas>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="section">
+        <h3>Воронка</h3>
+        <div id="funnelWrap" class="chart-wrap"></div>
+      </div>
+      <div class="section">
+        <h3>Топ пользователей</h3>
+        <table id="topTable">
+          <thead><tr><th>Имя</th><th>Email</th><th>Сообщений</th><th>Сессий</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let authHeader = '';
+const API = '/api/admin';
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  authHeader = 'Basic ' + btoa(u + ':' + p);
+  fetch(API + '/stats', { headers: { Authorization: authHeader } })
+    .then(r => {
+      if (!r.ok) throw new Error();
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      localStorage.setItem('clause_admin_auth', authHeader);
+      loadAll();
+    })
+    .catch(() => {
+      document.getElementById('loginError').style.display = 'block';
+    });
+}
+
+// Auto-login from localStorage
+(function() {
+  const saved = localStorage.getItem('clause_admin_auth');
+  if (saved) {
+    authHeader = saved;
+    fetch(API + '/stats', { headers: { Authorization: authHeader } })
+      .then(r => {
+        if (!r.ok) throw new Error();
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        loadAll();
+      })
+      .catch(() => { localStorage.removeItem('clause_admin_auth'); });
+  }
+})();
+
+// Enter key on password field
+document.getElementById('loginPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function api(path) {
+  const r = await fetch(API + path, { headers: { Authorization: authHeader } });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+let dailyChart = null;
+
+async function loadAll() {
+  const [stats, funnel, daily, top] = await Promise.all([
+    api('/stats'), api('/funnel'), api('/daily'), api('/top-users')
+  ]);
+  renderStats(stats);
+  renderFunnel(funnel);
+  renderDaily(daily);
+  renderTop(top);
+}
+
+function renderStats(s) {
+  const items = [
+    { label: 'Пользователей', value: s.totalUsers },
+    { label: 'Новых за 7 дн', value: s.newUsers7d },
+    { label: 'Сессий чата', value: s.totalSessions },
+    { label: 'Сообщений', value: s.totalMessages },
+    { label: 'Сообщений за 7 дн', value: s.messages7d },
+    { label: 'Сообщ./польз.', value: s.avgMessagesPerUser },
+  ];
+  document.getElementById('statsGrid').innerHTML = items.map(i =>
+    `<div class="stat-card"><div class="label">${i.label}</div><div class="value">${i.value}</div></div>`
+  ).join('');
+}
+
+function renderFunnel(f) {
+  const steps = [
+    { label: 'Зарегистрированы', value: f.registered },
+    { label: 'Email подтверждён', value: f.verified },
+    { label: 'Есть сессия чата', value: f.withSession },
+    { label: '5+ сообщений', value: f.with5Messages },
+  ];
+  const max = Math.max(...steps.map(s => s.value), 1);
+  document.getElementById('funnelWrap').innerHTML = steps.map(s =>
+    `<div class="funnel-row">
+      <div class="funnel-label">${s.label}</div>
+      <div class="funnel-bar" style="width:${(s.value/max)*100}%"></div>
+      <div class="funnel-value">${s.value}</div>
+    </div>`
+  ).join('');
+}
+
+function renderDaily(data) {
+  const labels = data.map(d => d.day.slice(5));
+  if (dailyChart) dailyChart.destroy();
+  dailyChart = new Chart(document.getElementById('dailyChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Сообщения',
+          data: data.map(d => d.messages),
+          backgroundColor: 'rgba(99,102,241,0.7)',
+          borderRadius: 3,
+          order: 2,
+        },
+        {
+          label: 'Новые пользователи',
+          data: data.map(d => d.newUsers),
+          backgroundColor: 'rgba(34,197,94,0.7)',
+          borderRadius: 3,
+          order: 3,
+        },
+        {
+          label: 'Активные пользователи',
+          data: data.map(d => d.activeUsers),
+          type: 'line',
+          borderColor: '#eab308',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointRadius: 2,
+          tension: 0.3,
+          order: 1,
+        },
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: { legend: { labels: { color: '#8b8fa3', font: { size: 12 } } } },
+      scales: {
+        x: { ticks: { color: '#8b8fa3', font: { size: 11 } }, grid: { color: 'rgba(42,45,58,0.5)' } },
+        y: { ticks: { color: '#8b8fa3' }, grid: { color: 'rgba(42,45,58,0.5)' }, beginAtZero: true },
+      }
+    }
+  });
+}
+
+function renderTop(users) {
+  const tbody = document.querySelector('#topTable tbody');
+  tbody.innerHTML = users.map(u =>
+    `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.messageCount}</td><td>${u.sessionCount}</td></tr>`
+  ).join('');
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s || '';
+  return d.innerHTML;
+}
+</script>
+</body>
+</html>

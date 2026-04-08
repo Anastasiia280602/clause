@@ -1524,6 +1524,57 @@
 .composer__send--stop:hover { background: var(--color-gray-200); }
 .composer__send--stop:active { transform: scale(0.95); }
 
+/* Voice button */
+.composer__voice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--text-muted);
+  transition: background var(--duration-fast) ease, color var(--duration-fast) ease, transform 100ms ease;
+}
+
+.composer__voice:hover {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.composer__voice:active { transform: scale(0.95); }
+
+.composer__voice--recording {
+  background: var(--color-error, #ef4444);
+  color: #fff;
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+
+.composer__voice--recording:hover {
+  background: var(--color-error, #ef4444);
+  color: #fff;
+  opacity: 0.9;
+}
+
+.composer__voice--transcribing {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  animation: voice-spin 1s linear infinite;
+}
+
+@keyframes voice-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes voice-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
 /* ========== Error Banner ========== */
 .error-banner {
   padding: var(--space-2) var(--space-3);
