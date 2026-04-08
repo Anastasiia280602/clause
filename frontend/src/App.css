@@ -187,6 +187,11 @@
   justify-content: center;
   width: 32px;
   height: 32px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
   border-radius: 6px;
   color: var(--text-tertiary);
   transition: background 0.15s, color 0.15s;
