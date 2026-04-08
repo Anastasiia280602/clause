@@ -29,6 +29,18 @@ services:
       - postgres
       - redis
 
+  flowise:
+    image: flowiseai/flowise:latest
+    restart: always
+    environment:
+      PORT: "3000"
+      FLOWISE_USERNAME: admin
+      FLOWISE_PASSWORD: Clause2026!
+      APIKEY_STORAGE_TYPE: json
+      LOG_LEVEL: info
+    volumes:
+      - flowise_data:/root/.flowise
+
   landing:
     build:
       context: ..
@@ -41,6 +53,8 @@ services:
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - backend
+      - flowise
 
 volumes:
   pgdata:
+  flowise_data:
