@@ -39,6 +39,9 @@ export function AppLayout({ user, onLogout }: AppLayoutProps) {
         <header className="addin-header">
           <img src={logoSrc} alt="Clause" className="addin-header__logo" />
           <nav className="addin-header__nav">
+            <button type="button" className="addin-header__tab" onClick={cycleTheme} aria-label="Переключить тему">
+              {resolved === "dark" ? <SunIcon /> : <MoonIcon />}
+            </button>
             <NavLink
               to="/chat"
               className={({ isActive }) => `addin-header__tab ${isActive ? "addin-header__tab--active" : ""}`}
