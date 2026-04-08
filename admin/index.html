@@ -7,98 +7,92 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+
     :root {
-      --bg: #0f1117;
-      --card: #1a1d27;
-      --border: #2a2d3a;
-      --text: #e1e4ed;
-      --text2: #8b8fa3;
-      --accent: #6366f1;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
+      --bg: #fafaf8; --card: #fff; --border: #eee; --text: #1a1a1a; --text2: #888;
+      --accent: #2d1b4e; --accent-light: rgba(45,27,78,0.08);
+      --green: #16a34a; --yellow: #ca8a04; --red: #dc2626;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+    [data-theme="dark"] {
+      --bg: #1a1a1a; --card: #242424; --border: #333; --text: #e8e6e3; --text2: #999;
+      --accent: #9b7fd4; --accent-light: rgba(155,127,212,0.12);
+      --green: #22c55e; --yellow: #eab308; --red: #ef4444;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
-    .login-overlay {
-      position: fixed; inset: 0; background: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 100;
-    }
-    .login-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 32px; width: 340px;
-    }
-    .login-box h2 { margin-bottom: 20px; font-size: 20px; }
-    .login-box input {
-      width: 100%; padding: 10px 14px; margin-bottom: 12px;
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 8px; color: var(--text); font-size: 14px;
-    }
-    .login-box button {
-      width: 100%; padding: 10px; background: var(--accent);
-      border: none; border-radius: 8px; color: #fff; font-size: 14px;
-      cursor: pointer; font-weight: 600;
-    }
+
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; }
+
+    .login-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; width: 340px; box-shadow: var(--shadow); }
+    .login-box h2 { margin-bottom: 20px; font-size: 22px; }
+    .login-box input { width: 100%; padding: 10px 14px; margin-bottom: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; }
+    .login-box button { width: 100%; padding: 10px; background: var(--accent); border: none; border-radius: 8px; color: #fff; font-size: 14px; cursor: pointer; font-weight: 600; }
     .login-box button:hover { opacity: 0.9; }
     .login-error { color: var(--red); font-size: 13px; margin-bottom: 10px; display: none; }
 
-    header {
-      padding: 20px 32px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    header h1 { font-size: 20px; font-weight: 700; }
-    header .refresh { background: none; border: 1px solid var(--border); color: var(--text2);
-      padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-    header .refresh:hover { border-color: var(--text2); }
+    header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--card); }
+    header h1 { font-size: 22px; font-weight: 700; color: var(--accent); }
+    .header-actions { display: flex; gap: 8px; }
+    .btn { background: var(--card); border: 1px solid var(--border); color: var(--text2); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; box-shadow: var(--shadow); }
+    .btn:hover { border-color: var(--text2); }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .container { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
 
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 16px; margin-bottom: 32px;
-    }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 20px;
-    }
-    .stat-card .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .stat-card .value { font-size: 28px; font-weight: 700; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); }
+    .kpi-card .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .kpi-card .value { font-size: 28px; font-weight: 700; font-family: Georgia, serif; }
+    .kpi-card .delta { font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .delta.up { color: var(--green); }
+    .delta.down { color: var(--red); }
+    .delta.neutral { color: var(--text2); }
 
     .section { margin-bottom: 32px; }
-    .section h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text2); }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section h3 { font-size: 16px; font-weight: 600; color: var(--text2); }
+    .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); }
 
-    .chart-wrap {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 20px;
-    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+    @media (max-width: 800px) { .two-col, .three-col { grid-template-columns: 1fr; } }
 
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+    .funnel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .funnel-label { width: 160px; font-size: 13px; color: var(--text2); text-align: right; flex-shrink: 0; }
+    .funnel-bar-wrap { flex: 1; height: 28px; background: var(--accent-light); border-radius: 4px; overflow: hidden; }
+    .funnel-bar { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.5s ease; min-width: 2px; }
+    .funnel-value { font-size: 13px; font-weight: 600; min-width: 40px; }
+    .funnel-pct { font-size: 11px; color: var(--text2); min-width: 40px; }
 
-    table {
-      width: 100%; border-collapse: collapse;
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      overflow: hidden;
-    }
-    th, td { padding: 12px 16px; text-align: left; font-size: 13px; }
+    .retention-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 24px; text-align: center; box-shadow: var(--shadow); }
+    .retention-card .ret-label { font-size: 14px; color: var(--text2); margin-bottom: 8px; }
+    .retention-card .ret-value { font-size: 36px; font-weight: 700; font-family: Georgia, serif; }
+    .ret-green { color: var(--green); }
+    .ret-yellow { color: var(--yellow); }
+    .ret-red { color: var(--red); }
+
+    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; box-shadow: var(--shadow); text-align: center; }
+    .mini-card .mini-label { font-size: 12px; color: var(--text2); text-transform: uppercase; margin-bottom: 8px; }
+    .mini-card .mini-value { font-size: 24px; font-weight: 700; font-family: Georgia, serif; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+    th, td { padding: 10px 14px; text-align: left; font-size: 13px; }
     th { background: var(--bg); color: var(--text2); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
     td { border-top: 1px solid var(--border); }
-    tr:hover td { background: rgba(99,102,241,0.05); }
+    tr:hover td { background: var(--accent-light); }
 
-    .funnel-bar {
-      height: 28px; border-radius: 4px; background: var(--accent);
-      transition: width 0.5s ease; min-width: 2px;
-    }
-    .funnel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .funnel-label { width: 200px; font-size: 13px; color: var(--text2); text-align: right; }
-    .funnel-value { font-size: 13px; font-weight: 600; min-width: 40px; }
+    .badge { display: inline-block; background: var(--accent-light); color: var(--accent); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin-left: 8px; }
+
+    .content-stats { display: flex; gap: 24px; margin-bottom: 32px; }
+    .content-stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; flex: 1; box-shadow: var(--shadow); }
+    .content-stat .cs-label { font-size: 12px; color: var(--text2); text-transform: uppercase; margin-bottom: 4px; }
+    .content-stat .cs-value { font-size: 20px; font-weight: 700; }
 
     .loading { text-align: center; color: var(--text2); padding: 40px; }
+    .period-toggle { display: flex; gap: 4px; }
+    .period-toggle .btn { padding: 4px 10px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -107,7 +101,7 @@
   <div class="login-box">
     <h2>Clause Admin</h2>
     <div class="login-error" id="loginError">Неверный логин или пароль</div>
-    <input type="text" id="loginUser" placeholder="Логин" autocomplete="username">
+    <input type="text" id="loginUser" placeholder="Email" autocomplete="username">
     <input type="password" id="loginPass" placeholder="Пароль" autocomplete="current-password">
     <button onclick="doLogin()">Войти</button>
   </div>
@@ -116,75 +110,137 @@
 <div id="app" style="display:none">
   <header>
     <h1>Clause Admin</h1>
-    <button class="refresh" onclick="loadAll()">Обновить</button>
+    <div class="header-actions">
+      <button class="btn" onclick="loadAll()">&#8635; Обновить</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">&#9790; Тема</button>
+    </div>
   </header>
   <div class="container">
-    <div class="stats-grid" id="statsGrid"></div>
 
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Growth Chart -->
     <div class="section">
-      <h3>Активность за 30 дней</h3>
-      <div class="chart-wrap">
-        <canvas id="dailyChart" height="80"></canvas>
+      <div class="section-header">
+        <h3>Регистрации</h3>
+        <div class="period-toggle">
+          <button class="btn active" id="growthDay" onclick="setGrowthPeriod('day')">По дням</button>
+          <button class="btn" id="growthWeek" onclick="setGrowthPeriod('week')">По неделям</button>
+        </div>
       </div>
+      <div class="chart-wrap"><canvas id="growthChart" height="80"></canvas></div>
+    </div>
+
+    <!-- Engagement Chart -->
+    <div class="section">
+      <div class="section-header"><h3>Активность за 30 дней</h3></div>
+      <div class="chart-wrap"><canvas id="engagementChart" height="80"></canvas></div>
     </div>
 
     <div class="two-col">
+      <!-- Funnel -->
       <div class="section">
-        <h3>Воронка</h3>
-        <div id="funnelWrap" class="chart-wrap"></div>
+        <h3 style="margin-bottom:16px">Воронка</h3>
+        <div class="chart-wrap" id="funnelWrap"></div>
       </div>
+      <!-- Retention -->
       <div class="section">
-        <h3>Топ пользователей</h3>
-        <table id="topTable">
-          <thead><tr><th>Имя</th><th>Email</th><th>Сообщений</th><th>Сессий</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <h3 style="margin-bottom:16px">Retention</h3>
+        <div class="three-col" id="retentionWrap" style="margin-bottom:0"></div>
       </div>
     </div>
+
+    <!-- Feature Adoption -->
+    <div class="section">
+      <h3 style="margin-bottom:16px">Использование фич</h3>
+      <div class="three-col" id="featuresWrap"></div>
+    </div>
+
+    <!-- Activity Patterns -->
+    <div class="section">
+      <h3 style="margin-bottom:16px">Паттерны активности</h3>
+      <div class="two-col" style="margin-bottom:0">
+        <div class="chart-wrap"><canvas id="hourChart" height="100"></canvas></div>
+        <div class="chart-wrap"><canvas id="dowChart" height="100"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Top Users -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Топ пользователей <span class="badge" id="inactiveBadge"></span></h3>
+      </div>
+      <table id="topTable">
+        <thead><tr><th>#</th><th>Имя</th><th>Email</th><th>Сообщений</th><th>Чатов</th><th>Последняя активность</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Content Stats -->
+    <div class="section">
+      <h3 style="margin-bottom:16px">Контент</h3>
+      <div class="content-stats" id="contentStats"></div>
+    </div>
+
   </div>
 </div>
 
 <script>
 let authHeader = '';
 const API = '/api/admin';
+let charts = {};
 
+// Theme
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+  localStorage.setItem('clause_admin_theme', isDark ? 'light' : 'dark');
+  Object.values(charts).forEach(c => c && c.destroy());
+  charts = {};
+  loadAll();
+}
+
+(function initTheme() {
+  const t = localStorage.getItem('clause_admin_theme');
+  if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+})();
+
+function getChartColors() {
+  const s = getComputedStyle(document.documentElement);
+  return {
+    text: s.getPropertyValue('--text2').trim() || '#888',
+    grid: s.getPropertyValue('--border').trim() || '#eee',
+    accent: s.getPropertyValue('--accent').trim() || '#2d1b4e',
+  };
+}
+
+// Auth
 function doLogin() {
   const u = document.getElementById('loginUser').value;
   const p = document.getElementById('loginPass').value;
   authHeader = 'Basic ' + btoa(u + ':' + p);
-  fetch(API + '/stats', { headers: { Authorization: authHeader } })
-    .then(r => {
-      if (!r.ok) throw new Error();
-      document.getElementById('loginOverlay').style.display = 'none';
-      document.getElementById('app').style.display = 'block';
-      localStorage.setItem('clause_admin_auth', authHeader);
-      loadAll();
-    })
-    .catch(() => {
-      document.getElementById('loginError').style.display = 'block';
-    });
+  fetch(API + '/overview', { headers: { Authorization: authHeader } })
+    .then(r => { if (!r.ok) throw new Error(); localStorage.setItem('clause_admin_auth', authHeader); show(); loadAll(); })
+    .catch(() => { document.getElementById('loginError').style.display = 'block'; });
 }
 
-// Auto-login from localStorage
-(function() {
+function show() {
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+(function autoLogin() {
   const saved = localStorage.getItem('clause_admin_auth');
   if (saved) {
     authHeader = saved;
-    fetch(API + '/stats', { headers: { Authorization: authHeader } })
-      .then(r => {
-        if (!r.ok) throw new Error();
-        document.getElementById('loginOverlay').style.display = 'none';
-        document.getElementById('app').style.display = 'block';
-        loadAll();
-      })
-      .catch(() => { localStorage.removeItem('clause_admin_auth'); });
+    fetch(API + '/overview', { headers: { Authorization: authHeader } })
+      .then(r => { if (!r.ok) throw new Error(); show(); loadAll(); })
+      .catch(() => localStorage.removeItem('clause_admin_auth'));
   }
 })();
 
-// Enter key on password field
-document.getElementById('loginPass').addEventListener('keydown', e => {
-  if (e.key === 'Enter') doLogin();
-});
+document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 
 async function api(path) {
   const r = await fetch(API + path, { headers: { Authorization: authHeader } });
@@ -192,108 +248,211 @@ async function api(path) {
   return r.json();
 }
 
-let dailyChart = null;
+let growthPeriod = 'day';
 
-async function loadAll() {
-  const [stats, funnel, daily, top] = await Promise.all([
-    api('/stats'), api('/funnel'), api('/daily'), api('/top-users')
-  ]);
-  renderStats(stats);
-  renderFunnel(funnel);
-  renderDaily(daily);
-  renderTop(top);
+function setGrowthPeriod(p) {
+  growthPeriod = p;
+  document.getElementById('growthDay').classList.toggle('active', p === 'day');
+  document.getElementById('growthWeek').classList.toggle('active', p === 'week');
+  loadGrowth();
 }
 
-function renderStats(s) {
+async function loadAll() {
+  const [overview, funnel, engagement, retention, features, users, content] = await Promise.all([
+    api('/overview'), api('/funnel'), api('/engagement'), api('/retention'),
+    api('/features'), api('/users'), api('/content'),
+  ]);
+  renderKPI(overview);
+  renderFunnel(funnel);
+  renderEngagement(engagement);
+  renderRetention(retention);
+  renderFeatures(features);
+  renderUsers(users);
+  renderContent(content);
+  renderActivity(content);
+  loadGrowth();
+}
+
+async function loadGrowth() {
+  const data = await api('/growth?period=' + growthPeriod);
+  renderGrowth(data);
+}
+
+function renderKPI(o) {
   const items = [
-    { label: 'Пользователей', value: s.totalUsers },
-    { label: 'Новых за 7 дн', value: s.newUsers7d },
-    { label: 'Сессий чата', value: s.totalSessions },
-    { label: 'Сообщений', value: s.totalMessages },
-    { label: 'Сообщений за 7 дн', value: s.messages7d },
-    { label: 'Сообщ./польз.', value: s.avgMessagesPerUser },
+    { label: 'Всего пользователей', value: o.totalUsers, delta: o.totalUsersDelta },
+    { label: 'WAU (7 дней)', value: o.wau, delta: o.wauDelta },
+    { label: 'MAU (30 дней)', value: o.mau, delta: o.mauDelta },
+    { label: 'Чатов за 30 дн', value: o.totalChats30d, delta: o.totalChats30dDelta },
+    { label: 'Сообщений за 30 дн', value: o.totalMessages30d, delta: o.totalMessages30dDelta },
+    { label: 'Сообщ./чат', value: o.avgMessagesPerChat, delta: o.avgMessagesPerChatDelta },
   ];
-  document.getElementById('statsGrid').innerHTML = items.map(i =>
-    `<div class="stat-card"><div class="label">${i.label}</div><div class="value">${i.value}</div></div>`
-  ).join('');
+  document.getElementById('kpiGrid').innerHTML = items.map(i => {
+    const cls = i.delta > 0 ? 'up' : i.delta < 0 ? 'down' : 'neutral';
+    const arrow = i.delta > 0 ? '&#9650;' : i.delta < 0 ? '&#9660;' : '';
+    const deltaText = i.delta !== null ? `<div class="delta ${cls}">${arrow} ${Math.abs(i.delta)}%</div>` : '';
+    return `<div class="kpi-card"><div class="label">${i.label}</div><div class="value">${fmt(i.value)}</div>${deltaText}</div>`;
+  }).join('');
+}
+
+function fmt(n) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+  return n;
+}
+
+function renderGrowth(data) {
+  const c = getChartColors();
+  if (charts.growth) charts.growth.destroy();
+  charts.growth = new Chart(document.getElementById('growthChart'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.date.slice(5)),
+      datasets: [
+        { label: 'Email/пароль', data: data.map(d => d.credential), backgroundColor: c.accent, stack: 's', borderRadius: 3 },
+        { label: 'Google', data: data.map(d => d.google), backgroundColor: '#4285f4', stack: 's', borderRadius: 3 },
+        { label: 'Yandex', data: data.map(d => d.yandex), backgroundColor: '#fc3f1d', stack: 's', borderRadius: 3 },
+      ],
+    },
+    options: {
+      responsive: true, interaction: { intersect: false, mode: 'index' },
+      plugins: { legend: { labels: { color: c.text, font: { size: 12 } } } },
+      scales: {
+        x: { stacked: true, ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } },
+        y: { stacked: true, ticks: { color: c.text }, grid: { color: c.grid }, beginAtZero: true },
+      },
+    },
+  });
+}
+
+function renderEngagement(data) {
+  const c = getChartColors();
+  if (charts.engagement) charts.engagement.destroy();
+  charts.engagement = new Chart(document.getElementById('engagementChart'), {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.day.slice(5)),
+      datasets: [
+        { label: 'Сообщения', data: data.map(d => d.messages), backgroundColor: c.accent + '99', borderRadius: 3, order: 2 },
+        { label: 'DAU', data: data.map(d => d.dau), type: 'line', borderColor: c.accent, backgroundColor: 'transparent', borderWidth: 2, pointRadius: 2, tension: 0.3, order: 1, yAxisID: 'y1' },
+      ],
+    },
+    options: {
+      responsive: true, interaction: { intersect: false, mode: 'index' },
+      plugins: { legend: { labels: { color: c.text, font: { size: 12 } } } },
+      scales: {
+        x: { ticks: { color: c.text, font: { size: 11 } }, grid: { color: c.grid } },
+        y: { ticks: { color: c.text }, grid: { color: c.grid }, beginAtZero: true, position: 'left', title: { display: true, text: 'Сообщения', color: c.text } },
+        y1: { ticks: { color: c.text }, grid: { display: false }, beginAtZero: true, position: 'right', title: { display: true, text: 'DAU', color: c.text } },
+      },
+    },
+  });
 }
 
 function renderFunnel(f) {
   const steps = [
     { label: 'Зарегистрированы', value: f.registered },
-    { label: 'Email подтверждён', value: f.verified },
-    { label: 'Есть сессия чата', value: f.withSession },
-    { label: '5+ сообщений', value: f.with5Messages },
+    { label: 'Email подтверждён', value: f.emailVerified },
+    { label: 'Авторизовались', value: f.loggedIn },
+    { label: 'Создали чат', value: f.createdChat },
+    { label: 'Отправили сообщение', value: f.sentMessage },
+    { label: 'Получили ответ', value: f.gotResponse },
+    { label: '5+ сообщений', value: f.sent5Messages },
   ];
   const max = Math.max(...steps.map(s => s.value), 1);
-  document.getElementById('funnelWrap').innerHTML = steps.map(s =>
-    `<div class="funnel-row">
+  document.getElementById('funnelWrap').innerHTML = steps.map((s, i) => {
+    const pct = i > 0 && steps[i - 1].value > 0 ? Math.round(s.value / steps[i - 1].value * 100) : 100;
+    return `<div class="funnel-row">
       <div class="funnel-label">${s.label}</div>
-      <div class="funnel-bar" style="width:${(s.value/max)*100}%"></div>
+      <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${(s.value / max) * 100}%"></div></div>
       <div class="funnel-value">${s.value}</div>
-    </div>`
-  ).join('');
+      <div class="funnel-pct">${i > 0 ? pct + '%' : ''}</div>
+    </div>`;
+  }).join('');
 }
 
-function renderDaily(data) {
-  const labels = data.map(d => d.day.slice(5));
-  if (dailyChart) dailyChart.destroy();
-  dailyChart = new Chart(document.getElementById('dailyChart'), {
+function renderRetention(r) {
+  const items = [
+    { label: 'D1', value: r.d1 },
+    { label: 'D7', value: r.d7 },
+    { label: 'D30', value: r.d30 },
+  ];
+  document.getElementById('retentionWrap').innerHTML = items.map(i => {
+    const cls = i.value >= 50 ? 'ret-green' : i.value >= 20 ? 'ret-yellow' : 'ret-red';
+    return `<div class="retention-card"><div class="ret-label">${i.label}</div><div class="ret-value ${cls}">${i.value}%</div></div>`;
+  }).join('') + `<div style="grid-column:1/-1;text-align:center;color:var(--text2);font-size:12px;margin-top:4px">Когорта: ${r.totalCohort} пользователей</div>`;
+}
+
+function renderFeatures(f) {
+  const providers = Object.entries(f.authProviders).map(([k, v]) => `${k}: ${v}`).join(', ');
+  document.getElementById('featuresWrap').innerHTML = `
+    <div class="mini-card"><div class="mini-label">Загрузка документов</div><div class="mini-value">${f.documentUploadRate}%</div></div>
+    <div class="mini-card"><div class="mini-label">Использование инструментов</div><div class="mini-value">${f.toolUsageRate}%</div></div>
+    <div class="mini-card"><div class="mini-label">Провайдеры авторизации</div><div style="margin-top:8px">
+      <canvas id="authPie" width="120" height="120" style="max-width:120px;margin:0 auto;display:block"></canvas>
+      <div style="font-size:11px;color:var(--text2);margin-top:6px">${providers}</div>
+    </div></div>
+  `;
+  const entries = Object.entries(f.authProviders);
+  if (entries.length > 0) {
+    const colors = { credential: getChartColors().accent, google: '#4285f4', yandex: '#fc3f1d' };
+    if (charts.authPie) charts.authPie.destroy();
+    charts.authPie = new Chart(document.getElementById('authPie'), {
+      type: 'doughnut',
+      data: {
+        labels: entries.map(e => e[0]),
+        datasets: [{ data: entries.map(e => e[1]), backgroundColor: entries.map(e => colors[e[0]] || '#999') }],
+      },
+      options: { responsive: false, plugins: { legend: { display: false } } },
+    });
+  }
+}
+
+function renderActivity(content) {
+  const c = getChartColors();
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+  const hourData = hours.map(h => { const found = content.activityByHour.find(a => a.hour === h); return found ? found.count : 0; });
+  const dowNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  const dowData = Array.from({ length: 7 }, (_, i) => { const found = content.activityByDayOfWeek.find(a => a.dow === i); return found ? found.count : 0; });
+
+  if (charts.hour) charts.hour.destroy();
+  charts.hour = new Chart(document.getElementById('hourChart'), {
     type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: 'Сообщения',
-          data: data.map(d => d.messages),
-          backgroundColor: 'rgba(99,102,241,0.7)',
-          borderRadius: 3,
-          order: 2,
-        },
-        {
-          label: 'Новые пользователи',
-          data: data.map(d => d.newUsers),
-          backgroundColor: 'rgba(34,197,94,0.7)',
-          borderRadius: 3,
-          order: 3,
-        },
-        {
-          label: 'Активные пользователи',
-          data: data.map(d => d.activeUsers),
-          type: 'line',
-          borderColor: '#eab308',
-          backgroundColor: 'transparent',
-          borderWidth: 2,
-          pointRadius: 2,
-          tension: 0.3,
-          order: 1,
-        },
-      ]
-    },
+    data: { labels: hours.map(h => h + ':00'), datasets: [{ label: 'Сообщения', data: hourData, backgroundColor: c.accent + '99', borderRadius: 3 }] },
     options: {
-      responsive: true,
-      interaction: { intersect: false, mode: 'index' },
-      plugins: { legend: { labels: { color: '#8b8fa3', font: { size: 12 } } } },
-      scales: {
-        x: { ticks: { color: '#8b8fa3', font: { size: 11 } }, grid: { color: 'rgba(42,45,58,0.5)' } },
-        y: { ticks: { color: '#8b8fa3' }, grid: { color: 'rgba(42,45,58,0.5)' }, beginAtZero: true },
-      }
-    }
+      responsive: true, plugins: { legend: { display: false }, title: { display: true, text: 'По часам дня', color: c.text } },
+      scales: { x: { ticks: { color: c.text, font: { size: 10 } }, grid: { color: c.grid } }, y: { ticks: { color: c.text }, grid: { color: c.grid }, beginAtZero: true } },
+    },
+  });
+
+  if (charts.dow) charts.dow.destroy();
+  charts.dow = new Chart(document.getElementById('dowChart'), {
+    type: 'bar',
+    data: { labels: dowNames, datasets: [{ label: 'Сообщения', data: dowData, backgroundColor: c.accent + '99', borderRadius: 3 }] },
+    options: {
+      responsive: true, plugins: { legend: { display: false }, title: { display: true, text: 'По дням недели', color: c.text } },
+      scales: { x: { ticks: { color: c.text }, grid: { color: c.grid } }, y: { ticks: { color: c.text }, grid: { color: c.grid }, beginAtZero: true } },
+    },
   });
 }
 
-function renderTop(users) {
+function renderUsers(data) {
+  document.getElementById('inactiveBadge').textContent = data.inactiveCount + ' неактивных';
   const tbody = document.querySelector('#topTable tbody');
-  tbody.innerHTML = users.map(u =>
-    `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.messageCount}</td><td>${u.sessionCount}</td></tr>`
-  ).join('');
+  tbody.innerHTML = data.top.map((u, i) => {
+    const la = u.lastActive ? new Date(u.lastActive).toLocaleDateString('ru-RU') : '—';
+    return `<tr><td>${i + 1}</td><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.messages}</td><td>${u.chats}</td><td>${la}</td></tr>`;
+  }).join('');
 }
 
-function esc(s) {
-  const d = document.createElement('div');
-  d.textContent = s || '';
-  return d.innerHTML;
+function renderContent(c) {
+  document.getElementById('contentStats').innerHTML = `
+    <div class="content-stat"><div class="cs-label">Средн. длина сообщения пользователя</div><div class="cs-value">${c.avgUserMessageLength} симв.</div></div>
+    <div class="content-stat"><div class="cs-label">Средн. длина ответа ассистента</div><div class="cs-value">${c.avgAssistantResponseLength} симв.</div></div>
+  `;
 }
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
 </script>
 </body>
 </html>
