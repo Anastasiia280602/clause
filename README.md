@@ -82,12 +82,9 @@ backend/           — API-сервер + AI-агент
     db/            — Drizzle схема и миграции
     services/      — DaData клиент
 admin/             — админ-панель (single HTML + Chart.js)
-addin/             — Word Add-in (Office.js интеграция)
 landing/           — лендинг (Astro)
 packages/shared/   — общие TypeScript типы
-golden/            — тестовые документы (.docx) + dataset
 infra/             — Docker Compose, Nginx, Dockerfiles
-e2e/               — E2E тесты (Playwright)
 ```
 
 ## Ключевые фичи (подробно)
