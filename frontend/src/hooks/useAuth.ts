@@ -136,17 +136,26 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
         return;
       }
 
-      // Сохраняем bearer token для add-in
-      if (env.isOffice && result.data?.token) {
-        saveBearerToken(result.data.token as string);
+      // Явно отправляем OTP (backend auto-send отключён — надёжнее контролировать с фронта)
+      const otpResult = await authClient.emailOtp.sendVerificationOtp({
+        email: data.email,
+        type: "email-verification",
+      });
+
+      if (otpResult.error) {
+        // Логируем, но не блокируем — пользователь сможет нажать "Отправить повторно"
+        console.error("Failed to send verification OTP:", otpResult.error.message);
       }
 
-      // OTP отправляется автоматически через sendVerificationOnSignUp
       setPendingEmail(data.email);
       setPendingVerification(data.email);
     },
     [],
   );
+
+  // Ref для стабильного доступа к session.refetch() внутри setInterval
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
 
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -195,8 +204,8 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
                 if (pollTimerRef.current) clearInterval(pollTimerRef.current);
                 pollTimerRef.current = null;
                 saveBearerToken(data.token);
-                // Обновляем сессию
-                session.refetch();
+                // Обновляем сессию (используем ref чтобы не зависеть от closure)
+                sessionRef.current.refetch();
               }
             } catch {
               // Продолжаем polling
@@ -235,6 +244,15 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
     const result = await authClient.emailOtp.verifyEmail({
       email,
       otp,
+      fetchOptions: env.isOffice
+        ? {
+            headers: { "x-request-token": "true" },
+            onResponse(ctx) {
+              const token = ctx.response.headers.get("set-auth-token");
+              if (token) saveBearerToken(token);
+            },
+          }
+        : undefined,
     });
 
     if (result.error) {
@@ -244,6 +262,11 @@ export function useAuth(_options?: UseAuthOptions): UseAuthReturn {
 
     clearPendingVerification();
     setPendingEmail(null);
+
+    // В аддине после верификации обновляем сессию с новым bearer-токеном
+    if (env.isOffice) {
+      sessionRef.current.refetch();
+    }
   }, []);
 
   const sendVerificationOtp = useCallback(async (email: string) => {
