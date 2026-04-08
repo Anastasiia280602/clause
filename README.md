@@ -4,6 +4,37 @@ AI-ассистент для юристов в РФ. Анализирует до
 
 **Продакшн:** https://getclause.ru
 
+## Установка Word Add-in
+
+> **Требования:** Microsoft 365 Word (подписка). Standalone Word без подписки не поддерживает web add-ins.
+
+### Mac
+
+1. Открыть Finder, нажать **Cmd+Shift+G**
+2. Вставить путь: `~/Library/Containers/com.microsoft.Word/Data/Documents/wef`
+3. Если папки `wef` нет — создать её
+4. Скопировать файл `frontend/manifest.prod.xml` в эту папку
+5. Перезапустить Word
+6. Открыть документ → на верхней панели появится кнопка **Clause**
+
+### Windows
+
+1. Нажать **Win+R**, ввести: `%LOCALAPPDATA%\Microsoft\Office\16.0\Wef\`
+2. Если папки `Wef` нет — создать её
+3. Скопировать файл `frontend/manifest.prod.xml` в эту папку
+4. Перезапустить Word
+5. Открыть документ → **Главная** → **Надстройки** → **Clause**
+
+### Word Online (в браузере)
+
+1. Открыть [word.new](https://word.new)
+2. **Home** → **Add-ins** → **Upload My Add-in**
+3. Выбрать файл `frontend/manifest.prod.xml`
+
+### Без Word
+
+Веб-версия доступна по адресу https://app.getclause.ru — полностью функциональна, работает в любом браузере.
+
 ## Что умеет
 
 - Анализ договоров — загрузите документ в Word, задайте вопрос, получите юридически обоснованный ответ с ссылками на конкретные пункты
