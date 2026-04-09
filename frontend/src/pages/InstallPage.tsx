@@ -131,9 +131,18 @@ export function InstallPage() {
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
           <span>
-            <strong>Mac:</strong> скопируйте файл в ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/<br />
-            <strong>Windows:</strong> скопируйте в %LOCALAPPDATA%\Microsoft\Office\16.0\Wef\<br />
-            Перезапустите Word — Clause появится в надстройках.
+            <strong>Mac:</strong><br />
+            1. Откройте Finder, нажмите Cmd+Shift+G<br />
+            2. Вставьте путь: ~/Library/Containers/com.microsoft.Word/Data/Documents/wef<br />
+            3. Если папки wef нет — создайте её<br />
+            4. Скопируйте скачанный файл в эту папку<br />
+            5. Перезапустите Word → на панели появится кнопка Clause<br />
+            <br />
+            <strong>Windows:</strong><br />
+            1. Нажмите Win+R, введите: %LOCALAPPDATA%\Microsoft\Office\16.0\Wef\<br />
+            2. Если папки Wef нет — создайте её<br />
+            3. Скопируйте скачанный файл в эту папку<br />
+            4. Перезапустите Word → Главная → Надстройки → Clause
           </span>
         </div>
       </div>
